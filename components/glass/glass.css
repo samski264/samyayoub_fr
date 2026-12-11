@@ -21,7 +21,20 @@
   display: block;
 }
 
+/* Fallback without WebGL2: flat, semi-opaque. */
 .glass-panel {
   border-radius: 20px;
   background: rgb(246 245 240 / 0.82);
+}
+
+/* The glass is drawn in the canvas. */
+.glass-on .glass-panel {
+  background: transparent;
+}
+
+/* Comparison mode: browser blur instead of GLSL. */
+.glass-css .glass-panel {
+  background: var(--glass-css-bg, rgb(246 245 240 / 0.65));
+  -webkit-backdrop-filter: blur(var(--glass-css-blur, 24px));
+  backdrop-filter: blur(var(--glass-css-blur, 24px));
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { StrictMode, useState } from "react";
+import { StrictMode, useState, type CSSProperties } from "react";
 import GlassCanvas from "@/components/glass/GlassCanvas";
 import GlassPanel from "@/components/glass/GlassPanel";
 import { defaults, type GlassSettings } from "@/components/glass/renderer";
@@ -34,12 +34,20 @@ function Lab() {
   const update = <K extends keyof GlassSettings>(key: K, value: GlassSettings[K]) =>
     setSettings((s) => ({ ...s, [key]: value }));
 
+  // CSS mode mirrors the GLSL settings: the 9-tap kernel is ~2 texels of sigma at 1/4 resolution.
+  const n = parseInt(settings.tint.slice(1), 16);
+  const cssGlass = {
+    "--glass-css-blur": `${(8 * settings.blur * Math.sqrt(settings.passes)) / settings.dpr}px`,
+    "--glass-css-bg": `rgb(${n >> 16} ${(n >> 8) & 255} ${n & 255} / ${settings.opacity})`,
+  } as CSSProperties;
+
   return (
     <GlassCanvas
       lang="fr"
       settings={settings}
       onStats={(fps, ms) => setStats([fps, ms])}
-      className="w-full flex-1"
+      className={settings.glass == "css" ? "glass-css w-full flex-1" : "w-full flex-1"}
+      style={cssGlass}
     >
       <main className="mx-auto flex min-h-[300lvh] max-w-5xl flex-col gap-[40lvh] px-6 py-[12lvh]">
         <GlassPanel id="intro" className="max-w-2xl p-10">
@@ -111,6 +119,37 @@ function Lab() {
         className="fixed right-4 bottom-4 z-10 w-64 rounded-xl border border-black/15 bg-white p-4 font-mono text-xs shadow-lg"
       >
         <fieldset>
+          <legend className="mb-1 font-semibold">Verre</legend>
+          {(
+            [
+              ["gl", "GLSL"],
+              ["css", "CSS"],
+              ["flat", "aplat"],
+            ] as const
+          ).map(([v, name]) => (
+            <label key={v} className="mr-3">
+              <input type="radio" name="glass" checked={settings.glass == v} onChange={() => update("glass", v)} />{" "}
+              {name}
+            </label>
+          ))}
+        </fieldset>
+        <Range label="Flou" min={0} max={4} step={0.25} value={settings.blur} onChange={(v) => update("blur", v)} />
+        <Range label="Itérations" min={1} max={6} step={1} value={settings.passes} onChange={(v) => update("passes", v)} />
+        <Range
+          label="Opacité teinte"
+          min={0}
+          max={1}
+          step={0.05}
+          value={settings.opacity}
+          onChange={(v) => update("opacity", v)}
+        />
+        <label className="mt-2 flex items-center justify-between">
+          Teinte
+          <input type="color" value={settings.tint} onChange={(e) => update("tint", e.target.value)} />
+        </label>
+        <Range label="Grain" min={0} max={0.2} step={0.01} value={settings.grain} onChange={(v) => update("grain", v)} />
+        <Range label="Liseré" min={0} max={1} step={0.05} value={settings.rim} onChange={(v) => update("rim", v)} />
+        <fieldset className="mt-3">
           <legend className="mb-1 font-semibold">Fond</legend>
           {(["shader", "image"] as const).map((v) => (
             <label key={v} className="mr-3">
