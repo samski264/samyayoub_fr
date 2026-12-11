@@ -1,0 +1,27 @@
+/* Every selector is prefixed: Next keeps global stylesheets loaded after client navigation. */
+
+/* Own stacking context, so the canvas (z-index: -1) paints above the body background but below the content. */
+.glass-root {
+  position: relative;
+  isolation: isolate;
+  /* The canvas is translated by scrollY; clip it so it never extends the page. */
+  overflow: clip;
+  background: #8f8f8b;
+  color: #111;
+}
+
+.glass-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100lvh;
+  z-index: -1;
+  pointer-events: none;
+  display: block;
+}
+
+.glass-panel {
+  border-radius: 20px;
+  background: rgb(246 245 240 / 0.82);
+}
