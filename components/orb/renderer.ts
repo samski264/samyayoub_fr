@@ -1,0 +1,1005 @@
+import { BLUR, ORB, POST, POST_COPY, VERT } from "./shaders";
+
+/**
+ * Effects of the pointer, followed over the whole window so that layers on top don't block it.
+ * They add to the other settings rather than replace them, and stop with reduced motion.
+ */
+export type OrbPointer = {
+  /** The ball turns its face towards the pointer, up to this angle in rad. */
+  follow: number;
+  /** The ball moves towards the pointer by this share of their distance; below 0 it moves away. */
+  parallax: number;
+  /** The window turns around the view axis to the pointer's side: 1 = all the way, -1 = to the opposite side. */
+  lightFollow: number;
+  /** Size gained with the pointer over the ball, as a share of the size. */
+  swell: number;
+  /** Glow added with the pointer over the ball. */
+  shine: number;
+  /** Grip of the pointer when it sweeps across the ball: 1 = the surface follows it, then spins on. */
+  brush: number;
+  /** Dimples added to the orb's own, carved in one after the other; 16 in all at most. Fixed, the pointer does not change it. */
+  hoverDimples: number;
+  /** Dimple radius, in ball radii. Above 0 it replaces the orb's own; the pointer does not change it. */
+  hoverDimpleSize: number;
+  /** Dimple shift per radius of pointer travel, in rad. The pattern stays where the movement left it. */
+  dimpleMove: number;
+  /** Distance past the ball's edge, in radii, over which swell, shine, brush and the dimple shift fade out. */
+  reach: number;
+  /** Response time of the effects, in s. */
+  ease: number;
+  /** 0 = settles without overshoot, towards 1 = springy. */
+  bounce: number;
+  /**
+   * The mosaic's tiles light up around the pointer and fade behind it; the grid effects below
+   * follow that heat, 0..1 per tile. Radius of the lit spot, as a share of the screen height.
+   */
+  gridSpot: number;
+  /** Time the lit tiles take to fade once the pointer has passed, in s; 0 = no trail. */
+  gridTrail: number;
+  /** Heat everywhere, pointer or not: the grid effects at this share across the whole mosaic. */
+  gridFloor: number;
+  /** Grid line strength added where the tiles are lit (see `lines`). */
+  gridLines: number;
+  /** Light of `gridColor` drawn on the grid lines where the tiles are lit, so they show on black too. */
+  gridGlow: number;
+  gridColor: string;
+  /** 0..1: the lit tiles melt back into the smooth image. */
+  gridReveal: number;
+  /** Tile relief added where the tiles are lit (see `tileRelief`). */
+  gridRelief: number;
+  /**
+   * Tile size at the pointer, in octaves. Above 0 the tiles there grow, still square, up to about
+   * 1.6, and push the ones around, which shrink to make room. Below 0 they split into 2 × 2, 4 × 4…
+   * squares on the same grid, for a finer image. Over about the spot (`gridSpot`); then they ease
+   * back as the trail fades (`gridTrail`).
+   */
+  gridSize: number;
+  /** Pointer speed giving the full `gridSize`, in screen heights per s; 0 = full size change at rest too. */
+  gridSpeed: number;
+};
+
+/**
+ * A grid drawn elsewhere on the page, in client px: a corner of one of its cells, and the two
+ * sides of a cell from there.
+ */
+export type Lattice = { o: [number, number]; u: [number, number]; v: [number, number] };
+
+export const noPointer: OrbPointer = {
+  follow: 0,
+  parallax: 0,
+  lightFollow: 0,
+  swell: 0,
+  shine: 0,
+  brush: 0,
+  hoverDimples: 0,
+  hoverDimpleSize: 0,
+  dimpleMove: 0,
+  reach: 1,
+  ease: 0.5,
+  bounce: 0,
+  gridSpot: 0.12,
+  gridTrail: 0.8,
+  gridFloor: 0,
+  gridLines: 0,
+  gridGlow: 0,
+  gridColor: "#598eff",
+  gridReveal: 0,
+  gridRelief: 0,
+  gridSize: 0,
+  gridSpeed: 2,
+};
+
+export type OrbSettings = OrbPointer & {
+  /** Ball radius, as a share of half the short side of the screen. */
+  size: number;
+  /** Height of the bumps, in ball radii; 0 = perfect sphere, much cheaper. */
+  relief: number;
+  /** Bump frequency over the ball. */
+  scale: number;
+  /** 0 = smooth lumps, 1 = rounded lumps split by sharp creases, as in ice. */
+  creases: number;
+  /** Noise octaves, 1 to 6: each adds finer detail and costs one more noise lookup. */
+  octaves: number;
+  /** Speed at which the relief morphs, 0 = frozen. */
+  flow: number;
+  /** Auto rotation, in rad/s. */
+  spin: number;
+  /** Up to 16; a fraction carves the last one in part. */
+  dimples: number;
+  /** Dimple radius, in ball radii. */
+  dimpleSize: number;
+  ior: number;
+  /** Index spread from red to violet; 0 = no rainbow fringes. */
+  dispersion: number;
+  /** Wavelength samples: more gives smoother fringes, each costs one environment lookup. */
+  samples: number;
+  /** Light absorbed per radius crossed, for the colours away from the tint. */
+  absorb: number;
+  tint: string;
+  reflect: number;
+  specular: number;
+  halo: number;
+  exposure: number;
+  /** Window direction around the view axis, in degrees (seen upside down through the ball). */
+  light: number;
+  mullions: number;
+  /** Softness of the light edges and mullions, as if out of focus; 0 = sharp. */
+  soft: number;
+  window: string;
+  windowPower: number;
+  warm: string;
+  warmPower: number;
+  ambient: string;
+  bg: string;
+  /** Ball render resolution, as a share of the canvas: the raymarch cost goes with its square. */
+  res: number;
+  /** Blur radius, in % of the screen height. */
+  blur: number;
+  /** Horizontal + vertical blur passes: more is smoother and wider. */
+  passes: number;
+  /** 0 = sharp image, 1 = only the blurred one. */
+  blurMix: number;
+  /** Blurred image added on top, as a bloom. */
+  glow: number;
+  /** Red and blue pulled apart towards the screen edges. */
+  aberration: number;
+  grain: number;
+  /** Grain cell, in device pixels. */
+  grainSize: number;
+  /** Mosaic tiles per screen height, 0 = no mosaic. */
+  tiles: number;
+  /**
+   * The grid the mosaic continues, asked at each frame with the frame's time; null = its own
+   * squares. Each cell of that grid is cut into n × n tiles, the n that brings them nearest to
+   * the size `tiles` sets.
+   */
+  lattice: ((t: number) => Lattice | null) | null;
+  /** 0 = smooth image, 1 = one flat colour per tile. */
+  pixel: number;
+  /** Grid line between tiles: above 0 brightens the tile's colour, below 0 darkens the gaps. */
+  lines: number;
+  /** Diagonal shading inside each tile, lit from the top left. */
+  tileRelief: number;
+  /** Device pixel ratio cap of the final image; the ball itself follows `res`. */
+  dpr: number;
+  /** Ball centre offset, as a share of the canvas width and height (y up). */
+  offsetX: number;
+  offsetY: number;
+  /** 1 = the final image flipped left to right, offset and mosaic included. */
+  mirror: number;
+  /** Starting tilt, in rad; dragging turns the ball from there. */
+  pitch: number;
+  /** Vertical gradient the image is screened over, as [colour, position from the top 0..1]; empty = none. */
+  ground: [string, number][];
+  /** Arches the gradient like a horizon at dusk: its edges sink by bend × (distance from the centre)², in screen heights. */
+  bend: number;
+};
+
+/** Clear ball refracting a window, as a crystal ball photographed out of focus in a dark room. */
+export const crystal: OrbSettings = {
+  size: 1.1,
+  relief: 0,
+  scale: 2.95,
+  creases: 1,
+  octaves: 3,
+  flow: 0,
+  spin: 0,
+  dimples: 8,
+  dimpleSize: 0.22,
+  ior: 1.41,
+  dispersion: 0.05,
+  samples: 5,
+  absorb: 0.25,
+  tint: "#171717",
+  reflect: 0.6,
+  specular: 0.4,
+  halo: 0.25,
+  exposure: 1.15,
+  light: -99,
+  mullions: 7,
+  soft: 0.5,
+  window: "#7aa4ff",
+  windowPower: 1.4,
+  warm: "#d67d00",
+  warmPower: 2.5,
+  ambient: "#171717",
+  bg: "#171717",
+  res: 0.3,
+  blur: 1.3,
+  passes: 2,
+  blurMix: 0.75,
+  glow: 0.35,
+  aberration: 0.3,
+  grain: 0.11,
+  grainSize: 1,
+  tiles: 70,
+  lattice: null,
+  pixel: 1,
+  lines: 0.4,
+  tileRelief: 0,
+  dpr: 1,
+  offsetX: 0,
+  offsetY: 0,
+  mirror: 0,
+  pitch: 0.3,
+  ground: [],
+  bend: 0,
+  ...noPointer,
+};
+
+/** Melted ice: lumps and creases, dimples, strong blue and orange fringes. */
+export const ice: OrbSettings = {
+  ...crystal,
+  size: 0.62,
+  relief: 0.11,
+  scale: 0.85,
+  creases: 0.9,
+  octaves: 3,
+  flow: 0.06,
+  spin: 0.1,
+  dimples: 5,
+  dimpleSize: 0.2,
+  ior: 1.45,
+  dispersion: 0.16,
+  samples: 7,
+  absorb: 0.15,
+  tint: "#e4ecff",
+  reflect: 1.6,
+  specular: 2.5,
+  halo: 0.2,
+  exposure: 1.7,
+  light: -60,
+  mullions: 3,
+  soft: 0.3,
+  window: "#e8eefc",
+  windowPower: 1.1,
+  warm: "#ff7a2e",
+  warmPower: 3,
+  ambient: "#242f45",
+  res: 0.35,
+  blur: 0.8,
+  blurMix: 0.45,
+  glow: 0.25,
+  aberration: 0.6,
+  grain: 0.16,
+  grainSize: 1,
+};
+
+/** What a frame of the orb is drawn from: its settings and the state they led to. */
+export type OrbFrame = {
+  s: OrbSettings;
+  /** Canvas size, then ball render size, in px. */
+  w: number;
+  h: number;
+  lw: number;
+  lh: number;
+  /** Device pixel ratio of the canvas. */
+  k: number;
+  morph: number;
+  rot: number[];
+  size: number;
+  /** Dimples and their radius. */
+  dimples: number;
+  dimpleSize: number;
+  /** Rotation of the dimple pattern in view space, column-major. */
+  cup: number[];
+  ox: number;
+  oy: number;
+  /** Window angle, in rad. */
+  light: number;
+  glow: number;
+  /** Grain frame, 0 = still. */
+  grain: number;
+  /** Tile size change at the pointer, as POST's uWarp. */
+  warp: number[];
+  /** Side of a mosaic tile in device px, 0 = no mosaic; then POST's uLat and uLatO. */
+  tile: number;
+  lat: number[];
+  latO: number[];
+  /** Heat of each mosaic tile (0..255), hw per row from tile latO[2], latO[3]. */
+  heat: Uint8Array;
+  hw: number;
+  /** Bumped when the heat changes, when the ball does, and when the image does other than by its grain. */
+  heatId: number;
+  scene: number;
+  version: number;
+};
+
+export type Orb = {
+  canvas: HTMLCanvasElement;
+  /** A new `pitch` resets the ball's tilt. */
+  set: (s: Partial<OrbSettings>) => void;
+  /** The state of the last frame, for an orbPainter in another context. */
+  frame: () => OrbFrame;
+  /** Calls `cb` after each frame whose image changed other than by its grain; returns the unsubscribe. */
+  listen: (cb: () => void) => () => void;
+  /** Frames drawn and CPU ms spent since the last call. */
+  stats: () => [number, number];
+  destroy: () => void;
+};
+
+export type OrbPainter = {
+  /**
+   * Draws `f` into `out` (null = the canvas), w × h px. A copy painter draws the orb canvas's box
+   * `rect` (x, y from the bottom, width, height, in out's px) over `page` (sRGB).
+   */
+  paint: (f: OrbFrame, out: WebGLFramebuffer | null, w: number, h: number, rect?: number[], page?: number[]) => void;
+};
+
+const UNIFORMS = [
+  "uResolution",
+  "uMorph",
+  "uRot",
+  "uCup",
+  "uShape",
+  "uDetail",
+  "uOptics",
+  "uLook",
+  "uLight",
+  "uTint",
+  "uWindow",
+  "uWarm",
+  "uAmbient",
+  "uBg",
+  "uTex",
+  "uDir",
+  "uScene",
+  "uBlur",
+  "uPost",
+  "uGrain",
+  "uMosaic",
+  "uPlace",
+  "uGround",
+  "uGrounds",
+  "uBend",
+  "uHeat",
+  "uGrid",
+  "uGridLight",
+  "uWarp",
+  "uLat",
+  "uLatO",
+  "uRect",
+  "uPage",
+] as const;
+
+// Settings the ball and its blur are drawn from; the others only reach the final pass.
+const SCENE: (keyof OrbSettings)[] = [
+  "relief",
+  "scale",
+  "creases",
+  "octaves",
+  "dimples",
+  "dimpleSize",
+  "ior",
+  "dispersion",
+  "samples",
+  "absorb",
+  "tint",
+  "reflect",
+  "specular",
+  "halo",
+  "exposure",
+  "mullions",
+  "soft",
+  "window",
+  "windowPower",
+  "warm",
+  "warmPower",
+  "ambient",
+  "bg",
+  "blur",
+  "passes",
+];
+
+const GROUND_STOPS = 8;
+
+type Program = { p: WebGLProgram; u: Record<(typeof UNIFORMS)[number], WebGLUniformLocation | null> };
+type Target = [WebGLFramebuffer, WebGLTexture];
+
+/** sRGB hex to linear RGB, times k. */
+const linear = (hex: string, k = 1): [number, number, number] => {
+  const n = parseInt(hex.slice(1), 16);
+  const c = (v: number) => (v / 255) ** 2.2 * k;
+  return [c(n >> 16), c((n >> 8) & 255), c(n & 255)];
+};
+
+const srgb = (hex: string): [number, number, number] => {
+  const n = parseInt(hex.slice(1, 7), 16);
+  return [(n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+};
+
+/** Angle in degrees, to [-180, 180]. */
+const wrap = (a: number) => a - 360 * Math.round(a / 360);
+
+const smoothstep = (a: number, b: number, x: number) => {
+  const t = Math.min(Math.max((x - a) / Math.max(b - a, 1e-3), 0), 1);
+  return t * t * (3 - 2 * t);
+};
+
+/** Whether the ground ends in white over the whole canvas, its bend included: the screen blend then gives white. */
+const covered = (s: OrbSettings, aspect: number) => {
+  const end = s.ground.at(-1);
+  return !!end && srgb(end[0]).every((v) => v == 1) && end[1] <= -Math.max(s.bend, 0) * (aspect / 2) ** 2;
+};
+
+/** Whether values moved by more than shows. */
+const moved = (a: number[], b: number[]) => a.length != b.length || a.some((v, i) => Math.abs(v - b[i]) > 1e-5);
+
+const compile = (gl: WebGL2RenderingContext, fs: string): Program => {
+  const p = gl.createProgram()!;
+  for (const [type, src] of [
+    [gl.VERTEX_SHADER, VERT],
+    [gl.FRAGMENT_SHADER, fs],
+  ] as const) {
+    const sh = gl.createShader(type)!;
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS) && !gl.isContextLost()) console.error(gl.getShaderInfoLog(sh));
+    gl.attachShader(p, sh);
+    gl.deleteShader(sh);
+  }
+  gl.linkProgram(p);
+  return { p, u: Object.fromEntries(UNIFORMS.map((n) => [n, gl.getUniformLocation(p, n)])) as Program["u"] };
+};
+
+const fbo = (gl: WebGL2RenderingContext, w: number, h: number): Target => {
+  const t = gl.createTexture()!;
+  gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, w, h);
+  const f = gl.createFramebuffer()!;
+  gl.bindFramebuffer(gl.FRAMEBUFFER, f);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+  return [f, t];
+};
+
+/**
+ * The orb's passes in a WebGL2 context, the ball and its blur redrawn only when `scene` changes.
+ * A copy is for glass, which blurs it far past its detail (see POST_COPY): another context draws
+ * it from the orb's frame rather than reading its canvas, which WebKit does through the CPU.
+ */
+export function orbPainter(gl: WebGL2RenderingContext, copy = false): OrbPainter {
+  const orb = compile(gl, ORB);
+  const blur = compile(gl, BLUR);
+  const post = compile(gl, copy ? POST_COPY : POST);
+  // Low-resolution ball, then two targets of the same size for the blur ping-pong.
+  let targets: Target[] = [];
+  let tw = 0;
+  let th = 0;
+  let scene = -1;
+  let heatId = -1;
+  const heatTex = gl.createTexture()!;
+  gl.bindTexture(gl.TEXTURE_2D, heatTex);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+
+  const bind = (f: WebGLFramebuffer | null, w: number, h: number) => {
+    gl.bindFramebuffer(gl.FRAMEBUFFER, f);
+    gl.viewport(0, 0, w, h);
+  };
+
+  return {
+    paint: (f, out, w, h, rect = [0, 0, w, h], page = [0, 0, 0]) => {
+      const { s, lw, lh } = f;
+      if (tw != lw || th != lh) {
+        for (const [fb, t] of targets) {
+          gl.deleteFramebuffer(fb);
+          gl.deleteTexture(t);
+        }
+        targets = [fbo(gl, lw, lh), fbo(gl, lw, lh), fbo(gl, lw, lh)];
+        tw = lw;
+        th = lh;
+        scene = -1;
+      }
+      const [sc, a, b] = targets;
+
+      if (f.scene != scene) {
+        scene = f.scene;
+        bind(sc[0], lw, lh);
+        gl.useProgram(orb.p);
+        const u = orb.u;
+        gl.uniform2f(u.uResolution, lw, lh);
+        gl.uniform1f(u.uMorph, f.morph);
+        gl.uniformMatrix3fv(u.uRot, false, f.rot);
+        gl.uniformMatrix3fv(u.uCup, false, f.cup);
+        gl.uniform4f(u.uShape, f.size, s.relief, s.scale, s.creases);
+        gl.uniform3f(u.uDetail, s.octaves, f.dimples, f.dimpleSize);
+        gl.uniform4f(u.uOptics, s.ior, s.dispersion, s.samples, s.absorb);
+        gl.uniform4f(u.uLook, s.reflect, s.specular, s.halo, s.exposure);
+        gl.uniform3f(u.uLight, f.light, s.mullions, s.soft);
+        gl.uniform3f(u.uTint, ...linear(s.tint));
+        gl.uniform3f(u.uWindow, ...linear(s.window, s.windowPower));
+        gl.uniform3f(u.uWarm, ...linear(s.warm, s.warmPower));
+        gl.uniform3f(u.uAmbient, ...linear(s.ambient));
+        gl.uniform3f(u.uBg, ...linear(s.bg));
+        gl.uniform3f(u.uPlace, f.ox, f.oy, s.mirror);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+        // The outer tap lands at the blur radius, in UV along each axis.
+        const step = (s.blur * 0.01) / 3.231;
+        gl.useProgram(blur.p);
+        gl.uniform2f(blur.u.uResolution, lw, lh);
+        let src = sc;
+        for (let i = 0; i < s.passes; i++) {
+          bind(a[0], lw, lh);
+          gl.bindTexture(gl.TEXTURE_2D, src[1]);
+          gl.uniform2f(blur.u.uDir, (step * lh) / lw, 0);
+          gl.drawArrays(gl.TRIANGLES, 0, 3);
+          bind(b[0], lw, lh);
+          gl.bindTexture(gl.TEXTURE_2D, a[1]);
+          gl.uniform2f(blur.u.uDir, 0, step);
+          gl.drawArrays(gl.TRIANGLES, 0, 3);
+          src = b;
+        }
+      }
+
+      if (f.heatId != heatId) {
+        heatId = f.heatId;
+        gl.bindTexture(gl.TEXTURE_2D, heatTex);
+        gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, f.hw, f.heat.length / f.hw, 0, gl.RED, gl.UNSIGNED_BYTE, f.heat);
+      }
+
+      bind(out, w, h);
+      gl.useProgram(post.p);
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D, (s.passes ? b : sc)[1]);
+      gl.activeTexture(gl.TEXTURE2);
+      gl.bindTexture(gl.TEXTURE_2D, heatTex);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, sc[1]);
+      gl.uniform1i(post.u.uScene, 0);
+      gl.uniform1i(post.u.uBlur, 1);
+      gl.uniform1i(post.u.uHeat, 2);
+      gl.uniform2f(post.u.uResolution, f.w, f.h);
+      gl.uniform4f(post.u.uPost, s.passes ? s.blurMix : 0, s.passes ? f.glow : 0, s.aberration, s.grain);
+      gl.uniform2f(post.u.uGrain, s.grainSize * f.k, f.grain);
+      gl.uniform4f(post.u.uMosaic, f.tile, s.pixel, s.lines, s.tileRelief);
+      gl.uniformMatrix2fv(post.u.uLat, false, f.lat);
+      gl.uniform4fv(post.u.uLatO, f.latO);
+      gl.uniform4f(post.u.uGrid, s.gridLines, s.gridGlow, s.gridReveal, s.gridRelief);
+      gl.uniform4f(post.u.uGridLight, ...srgb(s.gridColor), s.gridFloor);
+      gl.uniform4fv(post.u.uWarp, f.warp);
+      gl.uniform3f(post.u.uPlace, f.ox, f.oy, s.mirror);
+      gl.uniform4fv(post.u.uRect, rect);
+      gl.uniform3fv(post.u.uPage, page);
+      const stops = s.ground.slice(0, GROUND_STOPS);
+      gl.uniform1i(post.u.uGrounds, stops.length);
+      gl.uniform1f(post.u.uBend, s.bend);
+      if (stops.length) gl.uniform4fv(post.u.uGround, stops.flatMap(([c, p]) => [...srgb(c), p]));
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      // Unit 1 holds a blur target: unbound so the next blur doesn't render into a bound texture.
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D, null);
+      gl.activeTexture(gl.TEXTURE0);
+    },
+  };
+}
+
+export function createOrb(canvas: HTMLCanvasElement): Orb | null {
+  const gl = canvas.getContext("webgl2", { antialias: false, depth: false });
+  if (!gl) return null;
+
+  let s = { ...crystal };
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  let painter = orbPainter(gl);
+  let raf = 0;
+  let last = 0;
+  let morph = 0;
+  let tick = 0;
+  let frames = 0;
+  let cpu = 0;
+  let onScreen = true;
+  // Ball orientation and its angular velocity from a drag, which decays once released.
+  let yaw = 0;
+  let pitch = 0.3;
+  let vy = 0;
+  let vp = 0;
+  let drag: [number, number, number] | null = null;
+  // Pointer in client px, null once it has left the window; `seen` is where it was last frame.
+  let ptr: [number, number] | null = null;
+  let seen: [number, number] | null = null;
+  // Springs of the pointer effects, values and velocities: turn (yaw, pitch, rad), shift (x, y),
+  // window angle (deg) and hover (0..1).
+  const fx = [0, 0, 0, 0, 0, 0];
+  const fv = [0, 0, 0, 0, 0, 0];
+  // Dimple pattern, turned by the pointer's travel and left where that travel stopped.
+  let cupYaw = 0;
+  let cupPitch = 0;
+  // Heat of each mosaic tile, as OrbFrame's: hw × hh tiles from tile hx, hy.
+  let heat = new Float32Array(1);
+  let hh = 1;
+  let hx = 0;
+  let hy = 0;
+  // Tile size change at the pointer: its centre in the mosaic's space, and how much of it is on (0..1).
+  let warpAt = [0, 0];
+  let warp = 0;
+  const f: OrbFrame = {
+    s,
+    w: 1,
+    h: 1,
+    lw: 1,
+    lh: 1,
+    k: 1,
+    morph: 0,
+    rot: [1, 0, 0, 0, 1, 0, 0, 0, 1],
+    size: 0,
+    dimples: 0,
+    dimpleSize: 0,
+    cup: [1, 0, 0, 0, 1, 0, 0, 0, 1],
+    ox: 0,
+    oy: 0,
+    light: 0,
+    glow: 0,
+    grain: 0,
+    warp: [0, 0, 1, 0],
+    tile: 0,
+    lat: [1, 0, 0, 1],
+    latO: [0, 0, 0, 0],
+    heat: new Uint8Array(1),
+    hw: 1,
+    heatId: 0,
+    scene: 0,
+    version: 0,
+  };
+  // Settings changed since the last frame, for the whole image and for the ball; then what each was
+  // last drawn from, and the version on the canvas.
+  let dirty = true;
+  let sceneDirty = true;
+  let sceneKey: number[] = [];
+  let postKey: number[] = [];
+  let painted = -1;
+  const listeners = new Set<() => void>();
+
+  const frame = (now: number) => {
+    raf = 0;
+    const dt = last ? Math.min((now - last) / 1000, 0.1) : 0;
+    last = now;
+    const t0 = performance.now();
+    const still = motion.matches ? 0 : 1;
+    morph += dt * s.flow * still;
+    tick++;
+    if (!drag) {
+      yaw += (s.spin * still + vy) * dt;
+      pitch += vp * dt;
+      const k = Math.exp(-dt * 2.5);
+      vy *= k;
+      vp *= k;
+    }
+
+    // Pointer effects: goals from where the pointer is around the ball, reached by the springs.
+    const goal = [0, 0, 0, 0, 0, 0];
+    let turn = 0;
+    const hover = s.swell || s.shine || s.brush || s.dimpleMove;
+    if (still && ptr && (s.follow || s.parallax || s.lightFollow || hover)) {
+      const r = canvas.getBoundingClientRect();
+      const m = s.mirror ? -1 : 1;
+      const rad = Math.max((s.size * Math.min(r.width, r.height)) / 2, 1);
+      // From the ball's centre to the pointer, in px, as in the unmirrored image with y up.
+      const dx = m * (ptr[0] - r.left - r.width * (0.5 + m * s.offsetX));
+      const dy = r.top + r.height * (0.5 - s.offsetY) - ptr[1];
+      const d = Math.hypot(dx, dy) / rad;
+      const look = s.follow / rad / Math.sqrt(1 + d * d);
+      goal[0] = -dx * look;
+      goal[1] = dy * look;
+      goal[2] = (s.parallax * dx) / r.width;
+      goal[3] = (s.parallax * dy) / r.height;
+      // The ball shows the window upside down: it sits opposite the side the window lights it from.
+      // Near the centre the pointer's side is unclear, so the turn fades in over the first radius.
+      turn = wrap((Math.atan2(dy, dx) * 180) / Math.PI + 180 - s.light) * s.lightFollow * Math.min(d, 1);
+      goal[5] = 1 - smoothstep(1, 1 + s.reach, d);
+      if (seen && ptr != seen && dt && !drag) {
+        const step = (ptr[0] - seen[0]) / rad;
+        const rise = (seen[1] - ptr[1]) / rad;
+        if (s.brush) {
+          const grip = s.brush * goal[5];
+          vy += ((-m * step) / dt - vy) * grip;
+          vp += (rise / dt - vp) * grip;
+        }
+        // Screen axes: the image is mirrored afterwards, so x is flipped here to match it.
+        const slide = (s.dimpleMove || 0) * goal[5];
+        cupYaw -= m * step * slide;
+        cupPitch += rise * slide;
+      }
+    }
+    goal[4] = fx[4] + wrap(turn - fx[4]);
+    const prev = seen;
+    seen = ptr;
+    const om = 4 / Math.max(s.ease, 0.05);
+    const z = 1 - 0.9 * s.bounce;
+    // Small steps keep the spring stable however stiff it is.
+    for (let n = Math.ceil(dt * 240), h = dt / n; n > 0; n--)
+      for (let i = 0; i < 6; i++) {
+        fv[i] += (om * om * (goal[i] - fx[i]) - 2 * z * om * fv[i]) * h;
+        fx[i] += fv[i] * h;
+      }
+    const size = s.size * (1 + s.swell * fx[5]);
+    const dimples = Math.min(Math.max(s.dimples + s.hoverDimples, 0), 16);
+    const dimpleSize = s.hoverDimpleSize > 0 ? s.hoverDimpleSize : s.dimpleSize;
+    const [ccy, csy, ccp, csp] = [Math.cos(cupYaw), Math.sin(cupYaw), Math.cos(cupPitch), Math.sin(cupPitch)];
+    // Yaw then pitch, view space: +yaw sends the front toward +x, +pitch toward +y.
+    const yx = (x: number, y: number, z: number) => [ccy * x + csy * z, y, -csy * x + ccy * z];
+    const [c0, c1, c2] = [yx(1, 0, 0), yx(0, ccp, -csp), yx(0, csp, ccp)];
+    const cup = [c0[0], c0[1], c0[2], c1[0], c1[1], c1[2], c2[0], c2[1], c2[2]];
+    const ox = s.offsetX + fx[2];
+    const oy = s.offsetY + fx[3];
+
+    const k = Math.min(devicePixelRatio, s.dpr);
+    const w = Math.max(1, Math.round(canvas.clientWidth * k));
+    const h = Math.max(1, Math.round(canvas.clientHeight * k));
+    if (canvas.width != w || canvas.height != h) {
+      canvas.width = w;
+      canvas.height = h;
+    }
+
+    // The mosaic's lattice, in the mirrored image's device px with y up: a tile's corner (ox, oy)
+    // and its two sides (ux, uy), (wx, wy). `tile` is the side of the square of the same area.
+    let tile = s.tiles > 0 ? h / s.tiles : 0;
+    let [lox, loy, ux, uy, wx, wy] = [0, 0, tile, 0, 0, tile];
+    const box = canvas.getBoundingClientRect();
+    const mir = s.mirror ? -1 : 1;
+    const lattice = tile && s.lattice ? s.lattice(now) : null;
+    if (lattice) {
+      const { o, u, v } = lattice;
+      const cell = Math.sqrt(Math.abs(u[0] * v[1] - u[1] * v[0])) * k;
+      if (cell > 1) {
+        const n = Math.max(Math.round(cell / tile), 1);
+        const x = (o[0] - box.left) * k;
+        [lox, loy] = [s.mirror ? w - x : x, h - (o[1] - box.top) * k];
+        [ux, uy, wx, wy] = [(mir * u[0] * k) / n, (-u[1] * k) / n, (mir * v[0] * k) / n, (-v[1] * k) / n];
+        tile = cell / n;
+      }
+    }
+    // To the mosaic's space, where the tiles are squares, and back.
+    const kd = tile ? tile / (ux * wy - uy * wx) : 1;
+    const lat = tile ? [wy * kd, -uy * kd, -wx * kd, ux * kd] : [1, 0, 0, 1];
+    const into = (x: number, y: number) => [lat[0] * (x - lox) + lat[2] * (y - loy), lat[1] * (x - lox) + lat[3] * (y - loy)];
+    const back = (x: number, y: number) => [lox + (ux * x + wx * y) / tile, loy + (uy * x + wy * y) / tile];
+
+    // Mosaic heat: fades, then is stamped along the pointer's path since last frame.
+    let speed = 0;
+    if (tile && (s.gridLines || s.gridGlow || s.gridReveal || s.gridRelief || s.gridSize)) {
+      // The tiles the canvas shows. The heat covers them with PAD to spare, so that a lattice which
+      // turns keeps its trail: it is only laid out again once they pass its edge.
+      const PAD = 8;
+      const ends = [into(0, 0), into(w, 0), into(0, h), into(w, h)];
+      const span = (i: number) => {
+        const q = ends.map((e) => Math.floor(e[i] / tile));
+        return [Math.min(...q), Math.max(...q)];
+      };
+      const [x0, x1] = span(0);
+      const [y0, y1] = span(1);
+      const fits = x0 >= hx && y0 >= hy && x1 < hx + f.hw && y1 < hy + hh;
+      if (!fits || f.hw * hh != heat.length || f.hw > x1 - x0 + 1 + 4 * PAD || hh > y1 - y0 + 1 + 4 * PAD) {
+        const cols = x1 - x0 + 1 + 2 * PAD;
+        const rows = y1 - y0 + 1 + 2 * PAD;
+        const next = new Float32Array(cols * rows);
+        if (f.hw * hh == heat.length)
+          for (let ty = Math.max(hy, y0 - PAD); ty < Math.min(hy + hh, y0 - PAD + rows); ty++)
+            for (let tx = Math.max(hx, x0 - PAD); tx < Math.min(hx + f.hw, x0 - PAD + cols); tx++)
+              next[(ty - y0 + PAD) * cols + tx - x0 + PAD] = heat[(ty - hy) * f.hw + tx - hx];
+        heat = next;
+        f.heat = new Uint8Array(cols * rows);
+        f.hw = cols;
+        [hh, hx, hy] = [rows, x0 - PAD, y0 - PAD];
+        f.heatId++;
+      }
+      const cols = f.hw;
+      const fade = s.gridTrail > 0 ? Math.exp(-dt / s.gridTrail) : 0;
+      for (let i = 0; i < heat.length; i++) heat[i] *= fade;
+      if (still && ptr) {
+        // Client px to the image's device px: mirrored like the image, y up.
+        const at = (p: [number, number]) => {
+          const x = (p[0] - box.left) * k;
+          return [s.mirror ? w - x : x, h - (p[1] - box.top) * k];
+        };
+        const [bx, by] = at(ptr);
+        const [ax, ay] = at(prev ?? ptr);
+        warpAt = into(bx, by);
+        speed = s.gridSpeed > 0 ? Math.min(Math.hypot(bx - ax, by - ay) / (dt || 1) / (s.gridSpeed * h), 1) : 1;
+        const rad = Math.max(s.gridSpot * h, tile * 0.5);
+        // The spot is round on screen: in the mosaic's space it reaches at most `far` from its centre.
+        const far = rad * Math.hypot(...lat);
+        const n = Math.min(Math.ceil(Math.hypot(bx - ax, by - ay) / (rad * 0.5)), 64) || 1;
+        for (let j = 1; j <= n; j++) {
+          const x = ax + ((bx - ax) * j) / n;
+          const y = ay + ((by - ay) * j) / n;
+          const [mx, my] = into(x, y);
+          const tx0 = Math.max(Math.floor((mx - far) / tile) - hx, 0);
+          const tx1 = Math.min(Math.floor((mx + far) / tile) - hx, cols - 1);
+          const ty0 = Math.max(Math.floor((my - far) / tile) - hy, 0);
+          const ty1 = Math.min(Math.floor((my + far) / tile) - hy, hh - 1);
+          for (let ty = ty0; ty <= ty1; ty++)
+            for (let tx = tx0; tx <= tx1; tx++) {
+              const [cx, cy] = back((tx + hx + 0.5) * tile, (ty + hy + 0.5) * tile);
+              const v = 1 - smoothstep(0, rad, Math.hypot(cx - x, cy - y));
+              const i = ty * cols + tx;
+              if (v > heat[i]) heat[i] = v;
+            }
+        }
+      }
+      let hot = false;
+      for (let i = 0; i < heat.length; i++) {
+        const v = (heat[i] * 255) | 0;
+        if (v != f.heat[i]) {
+          f.heat[i] = v;
+          hot = true;
+        }
+      }
+      if (hot) f.heatId++;
+    }
+    // Quick to rise with the speed, then fades like the trail; frames without a pointer event read 0.
+    if (speed > warp) warp += (speed - warp) * (1 - Math.exp(-dt / 0.08));
+    else warp = speed + (warp - speed) * Math.exp(-dt / Math.max(s.gridTrail, 0.2));
+    // Bigger: tiles at the pointer 1 + a times as big, a up to 2.1, past 2.2 their neighbours would vanish.
+    // Finer: a is minus the octaves, the tiles split over the whole spot.
+    const grow = s.gridSize > 0;
+    const push = grow ? Math.min(2 ** (s.gridSize * warp) - 1, 2.1) : s.gridSize * warp;
+    const lw = Math.max(1, Math.round(canvas.clientWidth * s.res));
+    const lh = Math.max(1, Math.round(canvas.clientHeight * s.res));
+    const [ay, ap] = [yaw + fx[0], pitch + fx[1]];
+    const [cy, sy, cp, sp] = [Math.cos(ay), Math.sin(ay), Math.cos(ap), Math.sin(ap)];
+    const light = ((s.light + fx[4]) * Math.PI) / 180;
+    const glow = s.glow + s.shine * fx[5];
+
+    const sk = [lw, lh, morph, ay, ap, size, dimples, dimpleSize, cupYaw, cupPitch, ox, oy, light];
+    const pk = [w, h, glow, push, push && warpAt[0], push && warpAt[1], f.heatId, tile, lox, loy, ...lat];
+    if (sceneDirty || moved(sk, sceneKey)) {
+      sceneKey = sk;
+      f.scene++;
+      dirty = true;
+    }
+    if (dirty || moved(pk, postKey)) {
+      postKey = pk;
+      f.version++;
+    }
+    dirty = sceneDirty = false;
+    Object.assign(f, {
+      s,
+      w,
+      h,
+      lw,
+      lh,
+      k,
+      morph,
+      rot: [cy, sp * sy, -cp * sy, 0, cp, sp, sy, -sp * cy, cp * cy],
+      size,
+      dimples,
+      dimpleSize,
+      cup,
+      ox,
+      oy,
+      light,
+      glow,
+      grain: still ? tick : 0,
+      warp: [warpAt[0], warpAt[1], Math.max(s.gridSpot * h * (grow ? 0.5 : 1), 1), push],
+      tile,
+      lat,
+      latO: [lox, loy, hx, hy],
+    });
+
+    // Under a white ground the image stays white: drawn once, then the loop waits for new settings.
+    const white = covered(s, w / h);
+    const changed = f.version != painted;
+    if (changed || (f.grain && s.grain && !white)) {
+      painter.paint(f, null, w, h);
+      frames++;
+      painted = f.version;
+    }
+    if (changed) for (const cb of listeners) cb();
+    cpu += performance.now() - t0;
+    if (!white) start();
+    else last = 0;
+  };
+
+  const start = () => {
+    if (!raf && onScreen && !gl.isContextLost()) raf = requestAnimationFrame(frame);
+  };
+  const stop = () => {
+    cancelAnimationFrame(raf);
+    raf = 0;
+    last = 0;
+  };
+
+  // Drag to turn the ball; the release speed carries on and fades.
+  const down = (e: PointerEvent) => {
+    canvas.setPointerCapture(e.pointerId);
+    drag = [e.clientX, e.clientY, e.timeStamp];
+    vy = vp = 0;
+  };
+  const move = (e: PointerEvent) => {
+    if (!drag) return;
+    const dt = Math.max((e.timeStamp - drag[2]) / 1000, 1e-3);
+    const dx = (e.clientX - drag[0]) * 0.006;
+    const dy = (e.clientY - drag[1]) * 0.006;
+    yaw += dx;
+    pitch += dy;
+    vy = vy * 0.6 + (dx / dt) * 0.4;
+    vp = vp * 0.6 + (dy / dt) * 0.4;
+    drag = [e.clientX, e.clientY, e.timeStamp];
+  };
+  const up = () => {
+    drag = null;
+  };
+  const point = (e: PointerEvent) => {
+    ptr = [e.clientX, e.clientY];
+  };
+  // A lifted finger, or a mouse out of the window, lets the effects settle back.
+  const lift = (e: PointerEvent) => {
+    if (e.pointerType != "mouse") ptr = null;
+  };
+  const out = (e: MouseEvent) => {
+    if (!e.relatedTarget) ptr = null;
+  };
+  const lost = (e: Event) => {
+    e.preventDefault();
+    stop();
+  };
+  const restored = () => {
+    painter = orbPainter(gl);
+    painted = -1;
+    start();
+  };
+  const io = new IntersectionObserver(([e]) => {
+    onScreen = e.isIntersecting;
+    if (onScreen) start();
+    else stop();
+  });
+
+  canvas.addEventListener("pointerdown", down);
+  canvas.addEventListener("pointermove", move);
+  canvas.addEventListener("pointerup", up);
+  canvas.addEventListener("pointercancel", up);
+  canvas.addEventListener("webglcontextlost", lost);
+  canvas.addEventListener("webglcontextrestored", restored);
+  addEventListener("pointermove", point, { passive: true });
+  addEventListener("pointerdown", point, { passive: true });
+  addEventListener("pointerup", lift);
+  addEventListener("pointercancel", lift);
+  document.addEventListener("mouseout", out);
+  io.observe(canvas);
+  start();
+
+  return {
+    canvas,
+    set: (next) => {
+      if (next.pitch != null && next.pitch != s.pitch) {
+        pitch = next.pitch;
+        vp = 0;
+      }
+      if (SCENE.some((key) => key in next && next[key] !== s[key])) sceneDirty = true;
+      dirty = true;
+      s = { ...s, ...next };
+      start();
+    },
+    frame: () => f,
+    listen: (cb) => {
+      listeners.add(cb);
+      return () => listeners.delete(cb);
+    },
+    stats: () => {
+      const r: [number, number] = [frames, cpu];
+      frames = cpu = 0;
+      return r;
+    },
+    destroy: () => {
+      stop();
+      io.disconnect();
+      listeners.clear();
+      canvas.removeEventListener("pointerdown", down);
+      canvas.removeEventListener("pointermove", move);
+      canvas.removeEventListener("pointerup", up);
+      canvas.removeEventListener("pointercancel", up);
+      canvas.removeEventListener("webglcontextlost", lost);
+      canvas.removeEventListener("webglcontextrestored", restored);
+      removeEventListener("pointermove", point);
+      removeEventListener("pointerdown", point);
+      removeEventListener("pointerup", lift);
+      removeEventListener("pointercancel", lift);
+      document.removeEventListener("mouseout", out);
+      gl.getExtension("WEBGL_lose_context")?.loseContext();
+    },
+  };
+}

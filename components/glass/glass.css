@@ -10,6 +10,22 @@
   color: #111;
 }
 
+/*
+ * Image background (--glass-bg, set by GlassCanvas): fixed, so the compositor keeps it still
+ * while scrolling. Cover-fitted to the top 100lvh, like the canvas copy the glass blurs.
+ */
+.glass-root::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100lvh;
+  z-index: -2;
+  pointer-events: none;
+  background: var(--glass-bg, none) center / cover no-repeat;
+}
+
 .glass-canvas {
   position: absolute;
   top: 0;
@@ -21,10 +37,82 @@
   display: block;
 }
 
-/* Fallback without WebGL2: flat, semi-opaque. */
+/* -1 entering from below, 0 in view, 1 leaving at the top. */
+@property --glass-scroll {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+/* Design system card (ProjectHeader). Without WebGL2: flat white at 74 %. */
 .glass-panel {
-  border-radius: 20px;
-  background: rgb(246 245 240 / 0.82);
+  border-radius: 14px;
+  background: rgb(255 255 255 / 0.74);
+  /*
+   * Unitless tuning, set on the root:
+   * --glass-perspective (px);
+   * --glass-rotate-x / -y / -z (deg), --glass-skew (deg), --glass-scale: resting transform;
+   * --glass-enter-y (vh), -rotate (deg), -scale, -fade: offsets at the start of the entry and the end of the exit.
+   */
+  --s: max(var(--glass-scroll), -1 * var(--glass-scroll));
+  transform: perspective(calc(var(--glass-perspective, 1200) * 1px))
+    translateY(calc(var(--glass-scroll) * var(--glass-enter-y, 0) * -1vh))
+    rotateX(calc((var(--glass-scroll) * var(--glass-enter-rotate, 0) + var(--glass-rotate-x, 0)) * 1deg))
+    rotateY(calc(var(--glass-rotate-y, 0) * 1deg))
+    rotateZ(calc(var(--glass-rotate-z, 0) * 1deg))
+    skewX(calc(var(--glass-skew, 0) * 1deg))
+    scale(calc((1 - var(--s) * var(--glass-enter-scale, 0)) * var(--glass-scale, 1)));
+  opacity: calc(1 - var(--s) * var(--glass-enter-fade, 0));
+}
+
+@keyframes glass-in {
+  from {
+    --glass-scroll: -1;
+  }
+  to {
+    --glass-scroll: 0;
+  }
+}
+
+@keyframes glass-out {
+  from {
+    --glass-scroll: 0;
+  }
+  to {
+    --glass-scroll: 1;
+  }
+}
+
+/*
+ * Entry: from the moment the panel's top reaches the bottom edge until --glass-enter-end % of its
+ * crossing of the viewport. Exit (opt-in): while it leaves at the top; later in the list, so it wins.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .glass-scroll .glass-panel {
+      animation: glass-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover calc(var(--glass-enter-end, 20) * 1%);
+    }
+
+    .glass-scroll.glass-scroll-out .glass-panel {
+      animation:
+        glass-in linear both,
+        glass-out linear forwards;
+      animation-timeline: view(), view();
+      animation-range:
+        entry 0% cover calc(var(--glass-enter-end, 20) * 1%),
+        exit 0% exit 100%;
+    }
+  }
+}
+
+/* Surface highlights lit from the top left; in GLSL mode the shader draws them. */
+.glass-root:not(.glass-on) .glass-panel {
+  box-shadow:
+    inset 1.5px 1.5px 0 rgb(255 255 255 / 0.55),
+    inset 0 0 0 1px rgb(255 255 255 / 0.2),
+    inset -1px -1px 0 rgb(255 255 255 / 0.06);
 }
 
 /* The glass is drawn in the canvas. */
@@ -34,7 +122,7 @@
 
 /* Comparison mode: browser blur instead of GLSL. */
 .glass-css .glass-panel {
-  background: var(--glass-css-bg, rgb(246 245 240 / 0.65));
+  background: var(--glass-css-bg, rgb(255 255 255 / 0.74));
   -webkit-backdrop-filter: blur(var(--glass-css-blur, 24px));
   backdrop-filter: blur(var(--glass-css-blur, 24px));
 }
