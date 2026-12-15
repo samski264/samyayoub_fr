@@ -1,0 +1,2070 @@
+{
+  "version": "2.28",
+  "children": [
+    {
+      "type": "page",
+      "id": "page",
+      "name": "Page 1",
+      "children": [
+        {
+          "type": "frame",
+          "id": "Q1SU4d",
+          "x": 0,
+          "y": 0,
+          "name": "Scroll 1 — la première carte arrive, vide",
+          "width": 1440,
+          "height": 900,
+          "fill": "#f4f4f4",
+          "layout": "none",
+          "clip": true,
+          "children": [
+            {
+              "type": "frame",
+              "id": "AbYlK",
+              "x": 96,
+              "y": 80,
+              "name": "Print Queue",
+              "width": 360,
+              "layout": "vertical",
+              "gap": 28,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "UA0HM",
+                  "name": "Queue Label",
+                  "fill": "#0a0a0c99",
+                  "fontFamily": "Surt",
+                  "fontSize": 15,
+                  "fontWeight": "normal",
+                  "letterSpacing": -0.4,
+                  "content": "Work"
+                },
+                {
+                  "type": "frame",
+                  "id": "v5B26n",
+                  "name": "Queue standard +",
+                  "width": "fill_container",
+                  "gap": 16,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "script",
+                      "id": "mz6Xq",
+                      "name": "Queue Signal",
+                      "width": 48,
+                      "height": 48,
+                      "scriptUri": "assets/scripts/led-glyph.js",
+                      "inputs": {
+                        "glyph": "plus",
+                        "color": "#424fff",
+                        "grid": 11
+                      }
+                    },
+                    {
+                      "type": "frame",
+                      "id": "cpukD",
+                      "name": "Queue Text",
+                      "layout": "vertical",
+                      "gap": 2,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "PiPn3",
+                          "name": "Queue Name",
+                          "fill": "#0a0a0c",
+                          "fontFamily": "Surt",
+                          "fontSize": 28,
+                          "fontWeight": "300",
+                          "letterSpacing": -1.6,
+                          "content": "standard +"
+                        },
+                        {
+                          "type": "text",
+                          "id": "slH5u",
+                          "name": "Queue Status",
+                          "fill": "#424fff",
+                          "fontFamily": "Surt",
+                          "fontSize": 14,
+                          "fontWeight": "normal",
+                          "letterSpacing": -0.4,
+                          "content": "Printing · 4 %"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "m12OSi",
+                  "name": "Queue Immatis",
+                  "width": "fill_container",
+                  "gap": 16,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "script",
+                      "id": "k1qcnR",
+                      "name": "Queue Signal",
+                      "width": 48,
+                      "height": 48,
+                      "scriptUri": "assets/scripts/led-glyph.js",
+                      "inputs": {
+                        "glyph": "arrow",
+                        "color": "#ffffff26",
+                        "grid": 11
+                      }
+                    },
+                    {
+                      "type": "frame",
+                      "id": "SlDkx",
+                      "name": "Queue Text",
+                      "layout": "vertical",
+                      "gap": 2,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "VqWcv",
+                          "name": "Queue Name",
+                          "fill": "#0a0a0c59",
+                          "fontFamily": "Surt",
+                          "fontSize": 28,
+                          "fontWeight": "300",
+                          "letterSpacing": -1.6,
+                          "content": "Immatis"
+                        },
+                        {
+                          "type": "text",
+                          "id": "AjnwM",
+                          "name": "Queue Status",
+                          "fill": "#0a0a0c99",
+                          "fontFamily": "Surt",
+                          "fontSize": 14,
+                          "fontWeight": "normal",
+                          "letterSpacing": -0.4,
+                          "content": "Queued"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "xLekR",
+                  "name": "Queue DDB",
+                  "width": "fill_container",
+                  "gap": 16,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "script",
+                      "id": "uOaL6",
+                      "name": "Queue Signal",
+                      "width": 48,
+                      "height": 48,
+                      "scriptUri": "assets/scripts/led-glyph.js",
+                      "inputs": {
+                        "glyph": "disc",
+                        "color": "#ffffff26",
+                        "grid": 11
+                      }
+                    },
+                    {
+                      "type": "frame",
+                      "id": "RC8B9",
+                      "name": "Queue Text",
+                      "layout": "vertical",
+                      "gap": 2,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "vjgD3",
+                          "name": "Queue Name",
+                          "fill": "#0a0a0c59",
+                          "fontFamily": "Surt",
+                          "fontSize": 28,
+                          "fontWeight": "300",
+                          "letterSpacing": -1.6,
+                          "content": "DDB"
+                        },
+                        {
+                          "type": "text",
+                          "id": "NqMMu",
+                          "name": "Queue Status",
+                          "fill": "#0a0a0c99",
+                          "fontFamily": "Surt",
+                          "fontSize": 14,
+                          "fontWeight": "normal",
+                          "letterSpacing": -0.4,
+                          "content": "Queued"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "DQOcD",
+              "x": 560,
+              "y": 80,
+              "name": "Stack Card standard +",
+              "width": 780,
+              "effect": {
+                "type": "shadow",
+                "shadowType": "outer",
+                "color": "#0000000f",
+                "offset": {
+                  "x": 0,
+                  "y": -8
+                },
+                "blur": 24
+              },
+              "stroke": "#0a0a0c1f",
+              "strokeWidth": 1,
+              "fill": "#ffffff",
+              "cornerRadius": 14,
+              "layout": "vertical",
+              "gap": 20,
+              "padding": [
+                20,
+                24,
+                24,
+                24
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "hzI77",
+                  "name": "Card Header",
+                  "width": "fill_container",
+                  "gap": 16,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "script",
+                      "id": "ZwV4O",
+                      "name": "Card Signal",
+                      "width": 56,
+                      "height": 56,
+                      "scriptUri": "assets/scripts/led-glyph.js",
+                      "inputs": {
+                        "glyph": "plus",
+                        "color": "#424fff",
+                        "grid": 13
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "id": "NUfTA",
+                      "name": "Card Title",
+                      "width": "fill_container",
+                      "fill": "#424fff",
+                      "fontFamily": "Surt",
+                      "fontSize": 33,
+                      "fontWeight": "normal",
+                      "letterSpacing": -2.64,
+                      "content": "standard +",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "text",
+                      "id": "Tk6sw",
+                      "name": "Card Year",
+                      "fill": "#0a0a0c99",
+                      "fontFamily": "Surt",
+                      "fontSize": 14,
+                      "fontWeight": "normal",
+                      "letterSpacing": -0.4,
+                      "content": "2023 – 2026"
+                    }
+                  ]
+                },
+                {
+                  "type": "rectangle",
+                  "id": "JWSLY",
+                  "name": "Card Picture",
+                  "width": "fill_container",
+                  "height": 412,
+                  "fill": [
+                    {
+                      "type": "image",
+                      "enabled": true,
+                      "url": "assets/images/std-cover.webp",
+                      "mode": "cover"
+                    },
+                    {
+                      "type": "shader",
+                      "enabled": true,
+                      "url": "assets/shaders/led-image.glsl",
+                      "uniforms": {
+                        "u_mix": 1,
+                        "u_cells": 52,
+                        "u_dot": 0.8,
+                        "u_gain": 1,
+                        "u_contrast": 1.9,
+                        "u_bg": "#050507",
+                        "u_color": "#424fff",
+                        "u_mono": 1,
+                        "u_invert": 1,
+                        "u_threshold": 0.07,
+                        "u_print": 0.04
+                      }
+                    }
+                  ],
+                  "cornerRadius": 12
+                },
+                {
+                  "type": "frame",
+                  "id": "oh1qX",
+                  "name": "Card Footer",
+                  "width": "fill_container",
+                  "gap": 24,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "v4PxR",
+                      "name": "Card Description",
+                      "width": "fill_container",
+                      "fill": "#0a0a0c",
+                      "fontFamily": "Surt",
+                      "fontSize": 16,
+                      "fontWeight": "300",
+                      "letterSpacing": -0.4,
+                      "lineHeight": 1.35,
+                      "content": "Founder of a design + additive manufacturing startup. End-to-end shipped product.",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "BSlNH",
+                      "name": "Signal Button",
+                      "fill": "#0a0a0c",
+                      "cornerRadius": 40,
+                      "gap": 10,
+                      "padding": [
+                        6,
+                        16,
+                        6,
+                        6
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "script",
+                          "id": "P04sNd",
+                          "name": "Button Signal",
+                          "width": 32,
+                          "height": 32,
+                          "scriptUri": "assets/scripts/led-glyph.js",
+                          "inputs": {
+                            "glyph": "disc",
+                            "color": "#ff3b30",
+                            "grid": 11
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "id": "wJoWj",
+                          "name": "Button Label",
+                          "fill": "#ffffff",
+                          "fontFamily": "Surt",
+                          "fontSize": 14,
+                          "fontWeight": "600",
+                          "letterSpacing": -0.4,
+                          "content": "Printing"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "h2tCx",
+          "x": 1560,
+          "y": 0,
+          "name": "Scroll 2 — elle s’imprime ligne par ligne",
+          "width": 1440,
+          "height": 900,
+          "fill": "#f4f4f4",
+          "layout": "none",
+          "clip": true,
+          "children": [
+            {
+              "type": "frame",
+              "id": "v6943",
+              "x": 96,
+              "y": 80,
+              "name": "Print Queue",
+              "width": 360,
+              "layout": "vertical",
+              "gap": 28,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "gXqFi",
+                  "name": "Queue Label",
+                  "fill": "#0a0a0c99",
+                  "fontFamily": "Surt",
+                  "fontSize": 15,
+                  "fontWeight": "normal",
+                  "letterSpacing": -0.4,
+                  "content": "Work"
+                },
+                {
+                  "type": "frame",
+                  "id": "SCMfL",
+                  "name": "Queue standard +",
+                  "width": "fill_container",
+                  "gap": 16,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "script",
+                      "id": "FA1jj",
+                      "name": "Queue Signal",
+                      "width": 48,
+                      "height": 48,
+                      "scriptUri": "assets/scripts/led-glyph.js",
+                      "inputs": {
+                        "glyph": "plus",
+                        "color": "#424fff",
+                        "grid": 11
+                      }
+                    },
+                    {
+                      "type": "frame",
+                      "id": "sfk3s",
+                      "name": "Queue Text",
+                      "layout": "vertical",
+                      "gap": 2,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "iwksZ",
+                          "name": "Queue Name",
+                          "fill": "#0a0a0c",
+                          "fontFamily": "Surt",
+                          "fontSize": 28,
+                          "fontWeight": "300",
+                          "letterSpacing": -1.6,
+                          "content": "standard +"
+                        },
+                        {
+                          "type": "text",
+                          "id": "r7JTO",
+                          "name": "Queue Status",
+                          "fill": "#424fff",
+                          "fontFamily": "Surt",
+                          "fontSize": 14,
+                          "fontWeight": "normal",
+                          "letterSpacing": -0.4,
+                          "content": "Printing · 60 %"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "oE56i",
+                  "name": "Queue Immatis",
+                  "width": "fill_container",
+                  "gap": 16,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "script",
+                      "id": "tesO4",
+                      "name": "Queue Signal",
+                      "width": 48,
+                      "height": 48,
+                      "scriptUri": "assets/scripts/led-glyph.js",
+                      "inputs": {
+                        "glyph": "arrow",
+                        "color": "#ffffff26",
+                        "grid": 11
+                      }
+                    },
+                    {
+                      "type": "frame",
+                      "id": "bg9cG",
+                      "name": "Queue Text",
+                      "layout": "vertical",
+                      "gap": 2,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "igWWk",
+                          "name": "Queue Name",
+                          "fill": "#0a0a0c59",
+                          "fontFamily": "Surt",
+                          "fontSize": 28,
+                          "fontWeight": "300",
+                          "letterSpacing": -1.6,
+                          "content": "Immatis"
+                        },
+                        {
+                          "type": "text",
+                          "id": "i7s3zr",
+                          "name": "Queue Status",
+                          "fill": "#0a0a0c99",
+                          "fontFamily": "Surt",
+                          "fontSize": 14,
+                          "fontWeight": "normal",
+                          "letterSpacing": -0.4,
+                          "content": "Queued"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "RTPDI",
+                  "name": "Queue DDB",
+                  "width": "fill_container",
+                  "gap": 16,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "script",
+                      "id": "WurLX",
+                      "name": "Queue Signal",
+                      "width": 48,
+                      "height": 48,
+                      "scriptUri": "assets/scripts/led-glyph.js",
+                      "inputs": {
+                        "glyph": "disc",
+                        "color": "#ffffff26",
+                        "grid": 11
+                      }
+                    },
+                    {
+                      "type": "frame",
+                      "id": "RfARY",
+                      "name": "Queue Text",
+                      "layout": "vertical",
+                      "gap": 2,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "ilMRG",
+                          "name": "Queue Name",
+                          "fill": "#0a0a0c59",
+                          "fontFamily": "Surt",
+                          "fontSize": 28,
+                          "fontWeight": "300",
+                          "letterSpacing": -1.6,
+                          "content": "DDB"
+                        },
+                        {
+                          "type": "text",
+                          "id": "Saehs",
+                          "name": "Queue Status",
+                          "fill": "#0a0a0c99",
+                          "fontFamily": "Surt",
+                          "fontSize": 14,
+                          "fontWeight": "normal",
+                          "letterSpacing": -0.4,
+                          "content": "Queued"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "oRqQl",
+              "x": 560,
+              "y": 80,
+              "name": "Stack Card standard +",
+              "width": 780,
+              "effect": {
+                "type": "shadow",
+                "shadowType": "outer",
+                "color": "#0000000f",
+                "offset": {
+                  "x": 0,
+                  "y": -8
+                },
+                "blur": 24
+              },
+              "stroke": "#0a0a0c1f",
+              "strokeWidth": 1,
+              "fill": "#ffffff",
+              "cornerRadius": 14,
+              "layout": "vertical",
+              "gap": 20,
+              "padding": [
+                20,
+                24,
+                24,
+                24
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "JN44f",
+                  "name": "Card Header",
+                  "width": "fill_container",
+                  "gap": 16,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "script",
+                      "id": "SQZJ4",
+                      "name": "Card Signal",
+                      "width": 56,
+                      "height": 56,
+                      "scriptUri": "assets/scripts/led-glyph.js",
+                      "inputs": {
+                        "glyph": "plus",
+                        "color": "#424fff",
+                        "grid": 13
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "id": "i47WUp",
+                      "name": "Card Title",
+                      "width": "fill_container",
+                      "fill": "#424fff",
+                      "fontFamily": "Surt",
+                      "fontSize": 33,
+                      "fontWeight": "normal",
+                      "letterSpacing": -2.64,
+                      "content": "standard +",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "text",
+                      "id": "YRXWS",
+                      "name": "Card Year",
+                      "fill": "#0a0a0c99",
+                      "fontFamily": "Surt",
+                      "fontSize": 14,
+                      "fontWeight": "normal",
+                      "letterSpacing": -0.4,
+                      "content": "2023 – 2026"
+                    }
+                  ]
+                },
+                {
+                  "type": "rectangle",
+                  "id": "FvVas",
+                  "name": "Card Picture",
+                  "width": "fill_container",
+                  "height": 412,
+                  "fill": [
+                    {
+                      "type": "image",
+                      "enabled": true,
+                      "url": "assets/images/std-cover.webp",
+                      "mode": "cover"
+                    },
+                    {
+                      "type": "shader",
+                      "enabled": true,
+                      "url": "assets/shaders/led-image.glsl",
+                      "uniforms": {
+                        "u_mix": 1,
+                        "u_cells": 52,
+                        "u_dot": 0.8,
+                        "u_gain": 1,
+                        "u_contrast": 1.9,
+                        "u_bg": "#050507",
+                        "u_color": "#424fff",
+                        "u_mono": 1,
+                        "u_invert": 1,
+                        "u_threshold": 0.07,
+                        "u_print": 0.6
+                      }
+                    }
+                  ],
+                  "cornerRadius": 12
+                },
+                {
+                  "type": "frame",
+                  "id": "jJV7o",
+                  "name": "Card Footer",
+                  "width": "fill_container",
+                  "gap": 24,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "x0OMIX",
+                      "name": "Card Description",
+                      "width": "fill_container",
+                      "fill": "#0a0a0c",
+                      "fontFamily": "Surt",
+                      "fontSize": 16,
+                      "fontWeight": "300",
+                      "letterSpacing": -0.4,
+                      "lineHeight": 1.35,
+                      "content": "Founder of a design + additive manufacturing startup. End-to-end shipped product.",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "qbYLc",
+                      "name": "Signal Button",
+                      "fill": "#0a0a0c",
+                      "cornerRadius": 40,
+                      "gap": 10,
+                      "padding": [
+                        6,
+                        16,
+                        6,
+                        6
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "script",
+                          "id": "j1dNj",
+                          "name": "Button Signal",
+                          "width": 32,
+                          "height": 32,
+                          "scriptUri": "assets/scripts/led-glyph.js",
+                          "inputs": {
+                            "glyph": "disc",
+                            "color": "#ff3b30",
+                            "grid": 11
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "id": "g5cl5i",
+                          "name": "Button Label",
+                          "fill": "#ffffff",
+                          "fontFamily": "Surt",
+                          "fontSize": 14,
+                          "fontWeight": "600",
+                          "letterSpacing": -0.4,
+                          "content": "Printing"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "Tyve3",
+          "x": 3120,
+          "y": 0,
+          "name": "Scroll 3 — imprimée, elle s’empile ; la suivante démarre",
+          "width": 1440,
+          "height": 900,
+          "fill": "#f4f4f4",
+          "layout": "none",
+          "clip": true,
+          "children": [
+            {
+              "type": "frame",
+              "id": "e1Xxa",
+              "x": 96,
+              "y": 80,
+              "name": "Print Queue",
+              "width": 360,
+              "layout": "vertical",
+              "gap": 28,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "ofWiW",
+                  "name": "Queue Label",
+                  "fill": "#0a0a0c99",
+                  "fontFamily": "Surt",
+                  "fontSize": 15,
+                  "fontWeight": "normal",
+                  "letterSpacing": -0.4,
+                  "content": "Work"
+                },
+                {
+                  "type": "frame",
+                  "id": "vpQ7O",
+                  "name": "Queue standard +",
+                  "width": "fill_container",
+                  "gap": 16,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "script",
+                      "id": "g4x109",
+                      "name": "Queue Signal",
+                      "width": 48,
+                      "height": 48,
+                      "scriptUri": "assets/scripts/led-glyph.js",
+                      "inputs": {
+                        "glyph": "plus",
+                        "color": "#424fff",
+                        "grid": 11
+                      }
+                    },
+                    {
+                      "type": "frame",
+                      "id": "f2bYgT",
+                      "name": "Queue Text",
+                      "layout": "vertical",
+                      "gap": 2,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "HLIMi",
+                          "name": "Queue Name",
+                          "fill": "#0a0a0c",
+                          "fontFamily": "Surt",
+                          "fontSize": 28,
+                          "fontWeight": "300",
+                          "letterSpacing": -1.6,
+                          "content": "standard +"
+                        },
+                        {
+                          "type": "text",
+                          "id": "M5mnqe",
+                          "name": "Queue Status",
+                          "fill": "#0a0a0c99",
+                          "fontFamily": "Surt",
+                          "fontSize": 14,
+                          "fontWeight": "normal",
+                          "letterSpacing": -0.4,
+                          "content": "Printed"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "dxu7g",
+                  "name": "Queue Immatis",
+                  "width": "fill_container",
+                  "gap": 16,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "script",
+                      "id": "UjhwY",
+                      "name": "Queue Signal",
+                      "width": 48,
+                      "height": 48,
+                      "scriptUri": "assets/scripts/led-glyph.js",
+                      "inputs": {
+                        "glyph": "arrow",
+                        "color": "#ff8c00",
+                        "grid": 11
+                      }
+                    },
+                    {
+                      "type": "frame",
+                      "id": "E6heAd",
+                      "name": "Queue Text",
+                      "layout": "vertical",
+                      "gap": 2,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "p8Tk0t",
+                          "name": "Queue Name",
+                          "fill": "#0a0a0c",
+                          "fontFamily": "Surt",
+                          "fontSize": 28,
+                          "fontWeight": "300",
+                          "letterSpacing": -1.6,
+                          "content": "Immatis"
+                        },
+                        {
+                          "type": "text",
+                          "id": "GZihL",
+                          "name": "Queue Status",
+                          "fill": "#ff8c00",
+                          "fontFamily": "Surt",
+                          "fontSize": 14,
+                          "fontWeight": "normal",
+                          "letterSpacing": -0.4,
+                          "content": "Printing · 35 %"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "FrGmj",
+                  "name": "Queue DDB",
+                  "width": "fill_container",
+                  "gap": 16,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "script",
+                      "id": "H6WkC",
+                      "name": "Queue Signal",
+                      "width": 48,
+                      "height": 48,
+                      "scriptUri": "assets/scripts/led-glyph.js",
+                      "inputs": {
+                        "glyph": "disc",
+                        "color": "#ffffff26",
+                        "grid": 11
+                      }
+                    },
+                    {
+                      "type": "frame",
+                      "id": "F1Xcq",
+                      "name": "Queue Text",
+                      "layout": "vertical",
+                      "gap": 2,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "kCLPF",
+                          "name": "Queue Name",
+                          "fill": "#0a0a0c59",
+                          "fontFamily": "Surt",
+                          "fontSize": 28,
+                          "fontWeight": "300",
+                          "letterSpacing": -1.6,
+                          "content": "DDB"
+                        },
+                        {
+                          "type": "text",
+                          "id": "b8xfA",
+                          "name": "Queue Status",
+                          "fill": "#0a0a0c99",
+                          "fontFamily": "Surt",
+                          "fontSize": 14,
+                          "fontWeight": "normal",
+                          "letterSpacing": -0.4,
+                          "content": "Queued"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "FDswV",
+              "x": 560,
+              "y": 80,
+              "name": "Stack Card standard +",
+              "width": 780,
+              "effect": {
+                "type": "shadow",
+                "shadowType": "outer",
+                "color": "#0000000f",
+                "offset": {
+                  "x": 0,
+                  "y": -8
+                },
+                "blur": 24
+              },
+              "stroke": "#0a0a0c1f",
+              "strokeWidth": 1,
+              "fill": "#ffffff",
+              "cornerRadius": 14,
+              "layout": "vertical",
+              "gap": 20,
+              "padding": [
+                20,
+                24,
+                24,
+                24
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "ENHC1",
+                  "name": "Card Header",
+                  "width": "fill_container",
+                  "gap": 16,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "script",
+                      "id": "SfGEd",
+                      "name": "Card Signal",
+                      "width": 56,
+                      "height": 56,
+                      "scriptUri": "assets/scripts/led-glyph.js",
+                      "inputs": {
+                        "glyph": "plus",
+                        "color": "#424fff",
+                        "grid": 13
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "id": "hHUya",
+                      "name": "Card Title",
+                      "width": "fill_container",
+                      "fill": "#424fff",
+                      "fontFamily": "Surt",
+                      "fontSize": 33,
+                      "fontWeight": "normal",
+                      "letterSpacing": -2.64,
+                      "content": "standard +",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "text",
+                      "id": "Pgogm",
+                      "name": "Card Year",
+                      "fill": "#0a0a0c99",
+                      "fontFamily": "Surt",
+                      "fontSize": 14,
+                      "fontWeight": "normal",
+                      "letterSpacing": -0.4,
+                      "content": "2023 – 2026"
+                    }
+                  ]
+                },
+                {
+                  "type": "rectangle",
+                  "id": "VtNG2",
+                  "name": "Card Picture",
+                  "width": "fill_container",
+                  "height": 412,
+                  "fill": [
+                    {
+                      "type": "image",
+                      "enabled": true,
+                      "url": "assets/images/std-cover.webp",
+                      "mode": "cover"
+                    },
+                    {
+                      "type": "shader",
+                      "enabled": true,
+                      "url": "assets/shaders/led-image.glsl",
+                      "uniforms": {
+                        "u_mix": 1,
+                        "u_cells": 52,
+                        "u_dot": 0.8,
+                        "u_gain": 1,
+                        "u_contrast": 1.9,
+                        "u_bg": "#050507",
+                        "u_color": "#424fff",
+                        "u_mono": 1,
+                        "u_invert": 1,
+                        "u_threshold": 0.07,
+                        "u_print": 1
+                      }
+                    }
+                  ],
+                  "cornerRadius": 12
+                },
+                {
+                  "type": "frame",
+                  "id": "Xxmru",
+                  "name": "Card Footer",
+                  "width": "fill_container",
+                  "gap": 24,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "r944m1",
+                      "name": "Card Description",
+                      "width": "fill_container",
+                      "fill": "#0a0a0c",
+                      "fontFamily": "Surt",
+                      "fontSize": 16,
+                      "fontWeight": "300",
+                      "letterSpacing": -0.4,
+                      "lineHeight": 1.35,
+                      "content": "Founder of a design + additive manufacturing startup. End-to-end shipped product.",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "zb1aB",
+                      "name": "Signal Button",
+                      "fill": "#0a0a0c",
+                      "cornerRadius": 40,
+                      "gap": 10,
+                      "padding": [
+                        6,
+                        16,
+                        6,
+                        6
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "script",
+                          "id": "LTVgm",
+                          "name": "Button Signal",
+                          "width": 32,
+                          "height": 32,
+                          "scriptUri": "assets/scripts/led-glyph.js",
+                          "inputs": {
+                            "glyph": "arrow",
+                            "color": "#46f0cf",
+                            "grid": 11
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "id": "a7LUuw",
+                          "name": "Button Label",
+                          "fill": "#46f0cf",
+                          "fontFamily": "Surt",
+                          "fontSize": 14,
+                          "fontWeight": "600",
+                          "letterSpacing": -0.4,
+                          "content": "Open"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "F0N5xQ",
+              "x": 560,
+              "y": 176,
+              "name": "Stack Card Immatis",
+              "width": 780,
+              "effect": {
+                "type": "shadow",
+                "shadowType": "outer",
+                "color": "#0000000f",
+                "offset": {
+                  "x": 0,
+                  "y": -8
+                },
+                "blur": 24
+              },
+              "stroke": "#0a0a0c1f",
+              "strokeWidth": 1,
+              "fill": "#ffffff",
+              "cornerRadius": 14,
+              "layout": "vertical",
+              "gap": 20,
+              "padding": [
+                20,
+                24,
+                24,
+                24
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "SOYHL",
+                  "name": "Card Header",
+                  "width": "fill_container",
+                  "gap": 16,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "script",
+                      "id": "E6cXcy",
+                      "name": "Card Signal",
+                      "width": 56,
+                      "height": 56,
+                      "scriptUri": "assets/scripts/led-glyph.js",
+                      "inputs": {
+                        "glyph": "arrow",
+                        "color": "#ff8c00",
+                        "grid": 13
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "id": "f2AoB",
+                      "name": "Card Title",
+                      "width": "fill_container",
+                      "fill": "#ff8c00",
+                      "fontFamily": "Surt",
+                      "fontSize": 33,
+                      "fontWeight": "normal",
+                      "letterSpacing": -2.64,
+                      "content": "Immatis",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "text",
+                      "id": "iCoyr",
+                      "name": "Card Year",
+                      "fill": "#0a0a0c99",
+                      "fontFamily": "Surt",
+                      "fontSize": 14,
+                      "fontWeight": "normal",
+                      "letterSpacing": -0.4,
+                      "content": "2026"
+                    }
+                  ]
+                },
+                {
+                  "type": "rectangle",
+                  "id": "TT9m6",
+                  "name": "Card Picture",
+                  "width": "fill_container",
+                  "height": 412,
+                  "fill": [
+                    {
+                      "type": "image",
+                      "enabled": true,
+                      "url": "assets/screenshots/Capture%20d%E2%80%99e%CC%81cran%202026-12-15%20a%CC%80%2000.23.44.png",
+                      "mode": "cover",
+                      "transform": [
+                        1.5552099533437014,
+                        0,
+                        0,
+                        1,
+                        -0.3265940902021773,
+                        0
+                      ]
+                    },
+                    {
+                      "type": "shader",
+                      "enabled": true,
+                      "url": "assets/shaders/led-image.glsl",
+                      "uniforms": {
+                        "u_mix": 1,
+                        "u_cells": 52,
+                        "u_dot": 0.8,
+                        "u_gain": 1,
+                        "u_contrast": 1.9,
+                        "u_bg": "#050507",
+                        "u_color": "#ff8c00",
+                        "u_mono": 1,
+                        "u_invert": 1,
+                        "u_threshold": 0.07,
+                        "u_print": 0.35
+                      }
+                    }
+                  ],
+                  "cornerRadius": 12
+                },
+                {
+                  "type": "frame",
+                  "id": "vTiUI",
+                  "name": "Card Footer",
+                  "width": "fill_container",
+                  "gap": 24,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "w9JgB",
+                      "name": "Card Description",
+                      "width": "fill_container",
+                      "fill": "#0a0a0c",
+                      "fontFamily": "Surt",
+                      "fontSize": 16,
+                      "fontWeight": "300",
+                      "letterSpacing": -0.4,
+                      "lineHeight": 1.35,
+                      "content": "Reads a foreign car’s registration and gives the French administration’s verdict before you buy.",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "QYr1l",
+                      "name": "Signal Button",
+                      "fill": "#0a0a0c",
+                      "cornerRadius": 40,
+                      "gap": 10,
+                      "padding": [
+                        6,
+                        16,
+                        6,
+                        6
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "script",
+                          "id": "Ovyut",
+                          "name": "Button Signal",
+                          "width": 32,
+                          "height": 32,
+                          "scriptUri": "assets/scripts/led-glyph.js",
+                          "inputs": {
+                            "glyph": "disc",
+                            "color": "#ff3b30",
+                            "grid": 11
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "id": "DRHHM",
+                          "name": "Button Label",
+                          "fill": "#ffffff",
+                          "fontFamily": "Surt",
+                          "fontSize": 14,
+                          "fontWeight": "600",
+                          "letterSpacing": -0.4,
+                          "content": "Printing"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "lf9o8",
+          "x": 4680,
+          "y": 0,
+          "name": "Scroll 4 — pile complète",
+          "width": 1440,
+          "height": 900,
+          "fill": "#f4f4f4",
+          "layout": "none",
+          "clip": true,
+          "children": [
+            {
+              "type": "frame",
+              "id": "BsOh6",
+              "x": 96,
+              "y": 80,
+              "name": "Print Queue",
+              "width": 360,
+              "layout": "vertical",
+              "gap": 28,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "q9SDZ",
+                  "name": "Queue Label",
+                  "fill": "#0a0a0c99",
+                  "fontFamily": "Surt",
+                  "fontSize": 15,
+                  "fontWeight": "normal",
+                  "letterSpacing": -0.4,
+                  "content": "Work"
+                },
+                {
+                  "type": "frame",
+                  "id": "ohknK",
+                  "name": "Queue standard +",
+                  "width": "fill_container",
+                  "gap": 16,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "script",
+                      "id": "adcZi",
+                      "name": "Queue Signal",
+                      "width": 48,
+                      "height": 48,
+                      "scriptUri": "assets/scripts/led-glyph.js",
+                      "inputs": {
+                        "glyph": "plus",
+                        "color": "#424fff",
+                        "grid": 11
+                      }
+                    },
+                    {
+                      "type": "frame",
+                      "id": "hDxcl",
+                      "name": "Queue Text",
+                      "layout": "vertical",
+                      "gap": 2,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "rVbGh",
+                          "name": "Queue Name",
+                          "fill": "#0a0a0c",
+                          "fontFamily": "Surt",
+                          "fontSize": 28,
+                          "fontWeight": "300",
+                          "letterSpacing": -1.6,
+                          "content": "standard +"
+                        },
+                        {
+                          "type": "text",
+                          "id": "wqusi",
+                          "name": "Queue Status",
+                          "fill": "#0a0a0c99",
+                          "fontFamily": "Surt",
+                          "fontSize": 14,
+                          "fontWeight": "normal",
+                          "letterSpacing": -0.4,
+                          "content": "Printed"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "fhGzz",
+                  "name": "Queue Immatis",
+                  "width": "fill_container",
+                  "gap": 16,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "script",
+                      "id": "M8gpN",
+                      "name": "Queue Signal",
+                      "width": 48,
+                      "height": 48,
+                      "scriptUri": "assets/scripts/led-glyph.js",
+                      "inputs": {
+                        "glyph": "arrow",
+                        "color": "#ff8c00",
+                        "grid": 11
+                      }
+                    },
+                    {
+                      "type": "frame",
+                      "id": "ojubP",
+                      "name": "Queue Text",
+                      "layout": "vertical",
+                      "gap": 2,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "egfmr",
+                          "name": "Queue Name",
+                          "fill": "#0a0a0c",
+                          "fontFamily": "Surt",
+                          "fontSize": 28,
+                          "fontWeight": "300",
+                          "letterSpacing": -1.6,
+                          "content": "Immatis"
+                        },
+                        {
+                          "type": "text",
+                          "id": "yZo7F",
+                          "name": "Queue Status",
+                          "fill": "#0a0a0c99",
+                          "fontFamily": "Surt",
+                          "fontSize": 14,
+                          "fontWeight": "normal",
+                          "letterSpacing": -0.4,
+                          "content": "Printed"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "U5yNu",
+                  "name": "Queue DDB",
+                  "width": "fill_container",
+                  "gap": 16,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "script",
+                      "id": "ic9aG",
+                      "name": "Queue Signal",
+                      "width": 48,
+                      "height": 48,
+                      "scriptUri": "assets/scripts/led-glyph.js",
+                      "inputs": {
+                        "glyph": "disc",
+                        "color": "#ffb020",
+                        "grid": 11
+                      }
+                    },
+                    {
+                      "type": "frame",
+                      "id": "jXrq2",
+                      "name": "Queue Text",
+                      "layout": "vertical",
+                      "gap": 2,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "IqBNn",
+                          "name": "Queue Name",
+                          "fill": "#0a0a0c",
+                          "fontFamily": "Surt",
+                          "fontSize": 28,
+                          "fontWeight": "300",
+                          "letterSpacing": -1.6,
+                          "content": "DDB"
+                        },
+                        {
+                          "type": "text",
+                          "id": "ZDkqM",
+                          "name": "Queue Status",
+                          "fill": "#0a0a0c99",
+                          "fontFamily": "Surt",
+                          "fontSize": 14,
+                          "fontWeight": "normal",
+                          "letterSpacing": -0.4,
+                          "content": "Printed"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "cQfil",
+              "x": 560,
+              "y": 80,
+              "name": "Stack Card standard +",
+              "width": 780,
+              "effect": {
+                "type": "shadow",
+                "shadowType": "outer",
+                "color": "#0000000f",
+                "offset": {
+                  "x": 0,
+                  "y": -8
+                },
+                "blur": 24
+              },
+              "stroke": "#0a0a0c1f",
+              "strokeWidth": 1,
+              "fill": "#ffffff",
+              "cornerRadius": 14,
+              "layout": "vertical",
+              "gap": 20,
+              "padding": [
+                20,
+                24,
+                24,
+                24
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "Jb1PJ",
+                  "name": "Card Header",
+                  "width": "fill_container",
+                  "gap": 16,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "script",
+                      "id": "E0tGL",
+                      "name": "Card Signal",
+                      "width": 56,
+                      "height": 56,
+                      "scriptUri": "assets/scripts/led-glyph.js",
+                      "inputs": {
+                        "glyph": "plus",
+                        "color": "#424fff",
+                        "grid": 13
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "id": "RR6bc",
+                      "name": "Card Title",
+                      "width": "fill_container",
+                      "fill": "#424fff",
+                      "fontFamily": "Surt",
+                      "fontSize": 33,
+                      "fontWeight": "normal",
+                      "letterSpacing": -2.64,
+                      "content": "standard +",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "text",
+                      "id": "L6vs1",
+                      "name": "Card Year",
+                      "fill": "#0a0a0c99",
+                      "fontFamily": "Surt",
+                      "fontSize": 14,
+                      "fontWeight": "normal",
+                      "letterSpacing": -0.4,
+                      "content": "2023 – 2026"
+                    }
+                  ]
+                },
+                {
+                  "type": "rectangle",
+                  "id": "d90dyC",
+                  "name": "Card Picture",
+                  "width": "fill_container",
+                  "height": 412,
+                  "fill": [
+                    {
+                      "type": "image",
+                      "enabled": true,
+                      "url": "assets/images/std-cover.webp",
+                      "mode": "cover"
+                    },
+                    {
+                      "type": "shader",
+                      "enabled": true,
+                      "url": "assets/shaders/led-image.glsl",
+                      "uniforms": {
+                        "u_mix": 1,
+                        "u_cells": 52,
+                        "u_dot": 0.8,
+                        "u_gain": 1,
+                        "u_contrast": 1.9,
+                        "u_bg": "#050507",
+                        "u_color": "#424fff",
+                        "u_mono": 1,
+                        "u_invert": 1,
+                        "u_threshold": 0.07,
+                        "u_print": 1
+                      }
+                    }
+                  ],
+                  "cornerRadius": 12
+                },
+                {
+                  "type": "frame",
+                  "id": "n5YT55",
+                  "name": "Card Footer",
+                  "width": "fill_container",
+                  "gap": 24,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "x0brLN",
+                      "name": "Card Description",
+                      "width": "fill_container",
+                      "fill": "#0a0a0c",
+                      "fontFamily": "Surt",
+                      "fontSize": 16,
+                      "fontWeight": "300",
+                      "letterSpacing": -0.4,
+                      "lineHeight": 1.35,
+                      "content": "Founder of a design + additive manufacturing startup. End-to-end shipped product.",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "hgjqO",
+                      "name": "Signal Button",
+                      "fill": "#0a0a0c",
+                      "cornerRadius": 40,
+                      "gap": 10,
+                      "padding": [
+                        6,
+                        16,
+                        6,
+                        6
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "script",
+                          "id": "fyrTE",
+                          "name": "Button Signal",
+                          "width": 32,
+                          "height": 32,
+                          "scriptUri": "assets/scripts/led-glyph.js",
+                          "inputs": {
+                            "glyph": "arrow",
+                            "color": "#46f0cf",
+                            "grid": 11
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "id": "THnfW",
+                          "name": "Button Label",
+                          "fill": "#46f0cf",
+                          "fontFamily": "Surt",
+                          "fontSize": 14,
+                          "fontWeight": "600",
+                          "letterSpacing": -0.4,
+                          "content": "Open"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "nG2DA",
+              "x": 560,
+              "y": 176,
+              "name": "Stack Card Immatis",
+              "width": 780,
+              "effect": {
+                "type": "shadow",
+                "shadowType": "outer",
+                "color": "#0000000f",
+                "offset": {
+                  "x": 0,
+                  "y": -8
+                },
+                "blur": 24
+              },
+              "stroke": "#0a0a0c1f",
+              "strokeWidth": 1,
+              "fill": "#ffffff",
+              "cornerRadius": 14,
+              "layout": "vertical",
+              "gap": 20,
+              "padding": [
+                20,
+                24,
+                24,
+                24
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "g06bm9",
+                  "name": "Card Header",
+                  "width": "fill_container",
+                  "gap": 16,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "script",
+                      "id": "R8na7",
+                      "name": "Card Signal",
+                      "width": 56,
+                      "height": 56,
+                      "scriptUri": "assets/scripts/led-glyph.js",
+                      "inputs": {
+                        "glyph": "arrow",
+                        "color": "#ff8c00",
+                        "grid": 13
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "id": "tlPoE",
+                      "name": "Card Title",
+                      "width": "fill_container",
+                      "fill": "#ff8c00",
+                      "fontFamily": "Surt",
+                      "fontSize": 33,
+                      "fontWeight": "normal",
+                      "letterSpacing": -2.64,
+                      "content": "Immatis",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "text",
+                      "id": "C6fAf",
+                      "name": "Card Year",
+                      "fill": "#0a0a0c99",
+                      "fontFamily": "Surt",
+                      "fontSize": 14,
+                      "fontWeight": "normal",
+                      "letterSpacing": -0.4,
+                      "content": "2026"
+                    }
+                  ]
+                },
+                {
+                  "type": "rectangle",
+                  "id": "hHItx",
+                  "name": "Card Picture",
+                  "width": "fill_container",
+                  "height": 412,
+                  "fill": [
+                    {
+                      "type": "image",
+                      "enabled": true,
+                      "url": "assets/screenshots/Capture%20d%E2%80%99e%CC%81cran%202026-12-15%20a%CC%80%2000.23.44.png",
+                      "mode": "cover",
+                      "transform": [
+                        1.5552099533437014,
+                        0,
+                        0,
+                        1,
+                        -0.3265940902021773,
+                        0
+                      ]
+                    },
+                    {
+                      "type": "shader",
+                      "enabled": true,
+                      "url": "assets/shaders/led-image.glsl",
+                      "uniforms": {
+                        "u_mix": 1,
+                        "u_cells": 52,
+                        "u_dot": 0.8,
+                        "u_gain": 1,
+                        "u_contrast": 1.9,
+                        "u_bg": "#050507",
+                        "u_color": "#ff8c00",
+                        "u_mono": 1,
+                        "u_invert": 1,
+                        "u_threshold": 0.07,
+                        "u_print": 1
+                      }
+                    }
+                  ],
+                  "cornerRadius": 12
+                },
+                {
+                  "type": "frame",
+                  "id": "dfW8Q",
+                  "name": "Card Footer",
+                  "width": "fill_container",
+                  "gap": 24,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "h4wndA",
+                      "name": "Card Description",
+                      "width": "fill_container",
+                      "fill": "#0a0a0c",
+                      "fontFamily": "Surt",
+                      "fontSize": 16,
+                      "fontWeight": "300",
+                      "letterSpacing": -0.4,
+                      "lineHeight": 1.35,
+                      "content": "Reads a foreign car’s registration and gives the French administration’s verdict before you buy.",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Tq1yg",
+                      "name": "Signal Button",
+                      "fill": "#0a0a0c",
+                      "cornerRadius": 40,
+                      "gap": 10,
+                      "padding": [
+                        6,
+                        16,
+                        6,
+                        6
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "script",
+                          "id": "a6bYi",
+                          "name": "Button Signal",
+                          "width": 32,
+                          "height": 32,
+                          "scriptUri": "assets/scripts/led-glyph.js",
+                          "inputs": {
+                            "glyph": "arrow",
+                            "color": "#46f0cf",
+                            "grid": 11
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "id": "NaO4A",
+                          "name": "Button Label",
+                          "fill": "#46f0cf",
+                          "fontFamily": "Surt",
+                          "fontSize": 14,
+                          "fontWeight": "600",
+                          "letterSpacing": -0.4,
+                          "content": "Open"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "mbmRL",
+              "x": 560,
+              "y": 272,
+              "name": "Stack Card DDB",
+              "width": 780,
+              "effect": {
+                "type": "shadow",
+                "shadowType": "outer",
+                "color": "#0000000f",
+                "offset": {
+                  "x": 0,
+                  "y": -8
+                },
+                "blur": 24
+              },
+              "stroke": "#0a0a0c1f",
+              "strokeWidth": 1,
+              "fill": "#ffffff",
+              "cornerRadius": 14,
+              "layout": "vertical",
+              "gap": 20,
+              "padding": [
+                20,
+                24,
+                24,
+                24
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "JjOc4",
+                  "name": "Card Header",
+                  "width": "fill_container",
+                  "gap": 16,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "script",
+                      "id": "hv5X1",
+                      "name": "Card Signal",
+                      "width": 56,
+                      "height": 56,
+                      "scriptUri": "assets/scripts/led-glyph.js",
+                      "inputs": {
+                        "glyph": "disc",
+                        "color": "#ffb020",
+                        "grid": 13
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "id": "Z7OWEM",
+                      "name": "Card Title",
+                      "width": "fill_container",
+                      "fill": "#ffb020",
+                      "fontFamily": "Surt",
+                      "fontSize": 33,
+                      "fontWeight": "normal",
+                      "letterSpacing": -2.64,
+                      "content": "DDB",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "text",
+                      "id": "aS8Lo",
+                      "name": "Card Year",
+                      "fill": "#0a0a0c99",
+                      "fontFamily": "Surt",
+                      "fontSize": 14,
+                      "fontWeight": "normal",
+                      "letterSpacing": -0.4,
+                      "content": "2020"
+                    }
+                  ]
+                },
+                {
+                  "type": "rectangle",
+                  "id": "wXv8g",
+                  "name": "Card Picture",
+                  "width": "fill_container",
+                  "height": 412,
+                  "fill": [
+                    {
+                      "type": "image",
+                      "enabled": true,
+                      "url": "assets/images/ddb-header.png",
+                      "mode": "cover"
+                    },
+                    {
+                      "type": "shader",
+                      "enabled": true,
+                      "url": "assets/shaders/led-image.glsl",
+                      "uniforms": {
+                        "u_mix": 1,
+                        "u_cells": 52,
+                        "u_dot": 0.8,
+                        "u_gain": 1,
+                        "u_contrast": 1.9,
+                        "u_bg": "#050507",
+                        "u_color": "#ffb020",
+                        "u_mono": 1,
+                        "u_invert": 0,
+                        "u_threshold": 0.12,
+                        "u_print": 1
+                      }
+                    }
+                  ],
+                  "cornerRadius": 12
+                },
+                {
+                  "type": "frame",
+                  "id": "p1HvK",
+                  "name": "Card Footer",
+                  "width": "fill_container",
+                  "gap": 24,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "D2Zax2",
+                      "name": "Card Description",
+                      "width": "fill_container",
+                      "fill": "#0a0a0c",
+                      "fontFamily": "Surt",
+                      "fontSize": 16,
+                      "fontWeight": "300",
+                      "letterSpacing": -0.4,
+                      "lineHeight": 1.35,
+                      "content": "Multi-brand social creative production.",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Ttar9",
+                      "name": "Signal Button",
+                      "fill": "#0a0a0c",
+                      "cornerRadius": 40,
+                      "gap": 10,
+                      "padding": [
+                        6,
+                        16,
+                        6,
+                        6
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "script",
+                          "id": "jkJv0",
+                          "name": "Button Signal",
+                          "width": 32,
+                          "height": 32,
+                          "scriptUri": "assets/scripts/led-glyph.js",
+                          "inputs": {
+                            "glyph": "arrow",
+                            "color": "#46f0cf",
+                            "grid": 11
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "id": "O7ugO",
+                          "name": "Button Label",
+                          "fill": "#46f0cf",
+                          "fontFamily": "Surt",
+                          "fontSize": 14,
+                          "fontWeight": "600",
+                          "letterSpacing": -0.4,
+                          "content": "Open"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
