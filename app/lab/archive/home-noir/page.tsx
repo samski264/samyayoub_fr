@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import LedGlyph, { type Glyph } from "@/components/pen/LedGlyph";
-import PenShader from "@/components/pen/PenShader";
-import { readShader } from "@/components/pen/read-shader";
+import PenShader from "@/app/lab/archive/_shared/pen/PenShader";
+import { readShader } from "@/app/lab/archive/_shared/pen/read-shader";
 import styles from "./noir.module.css";
 
 export const metadata: Metadata = {

@@ -2,6 +2,10 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   reactStrictMode: false,
+  // Route navigations run React's <ViewTransition> (home ↔ standard + / Immatis).
+  experimental: {
+    viewTransition: true,
+  },
   // Dev server opened from a phone on the local network.
   allowedDevOrigins: ["192.168.1.25"],
   async rewrites() {

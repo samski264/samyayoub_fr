@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
-import { address } from "@/components/ledger/renderer";
+import { address } from "@/app/lab/archive/_shared/ledger/renderer";
 import { createPivot, DATASETS, type Grid, type Pivot, type PivotSettings, type Reading } from "./renderer";
 
 const number = (v: number) => Math.round(v).toLocaleString("fr-FR");

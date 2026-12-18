@@ -4,6 +4,7 @@ import Link from "next/link";
 import GlassPanel from "@/components/glass/GlassPanel";
 import LiveLed from "@/components/home-lab/LiveLed";
 import PointerLab from "@/components/home-lab/PointerLab";
+import { PROJECT_TRANSITION, ProjectCard, ProjectPage, ProjectTitle } from "@/components/ProjectTransition";
 import { DS } from "@/components/home-lab/palette";
 import Home from "./Home";
 import styles from "./page.module.css";
@@ -25,6 +26,8 @@ type Project = {
   /** Size in the 1872 px column of the design. */
   width: number;
   height: number;
+  /** Id shared with the project page: on "Open" the card changes into its header card (ProjectTransition). */
+  transitionId?: string;
 };
 
 // The projects' rows as in samy.pen, the first spaced wider than the others.
@@ -39,6 +42,7 @@ const ROWS: Project[][] = [
       image: "/images/lab/std-cover.webp",
       width: 1164,
       height: 1110,
+      transitionId: "standard-plus",
     },
     {
       title: "Immatis",
@@ -49,6 +53,7 @@ const ROWS: Project[][] = [
       image: "/images/lab/immatis-moulins.png",
       width: 608,
       height: 1110,
+      transitionId: "immatis",
     },
   ],
   [
@@ -97,73 +102,83 @@ const COLUMN = 1872;
 const share = (n: number) => `${(n / COLUMN) * 100}%`;
 
 /** Glass project card: the picture, then the title and its description, the year, the kind and the way in. */
-function Card({ title, description, year, kind, href, image, width, height }: Project) {
+function Card({ title, description, year, kind, href, image, width, height, transitionId }: Project) {
   return (
-    <GlassPanel
-      className={styles.card}
-      style={{ width: share(width), aspectRatio: `${width} / ${height}` }}
-    >
-      <div className={styles.picture}>
-        <Image src={image} alt="" fill sizes={`${Math.round((width / 2376) * 100)}vw`} />
-      </div>
-      <div className={styles.footer}>
-        <div className={styles.text}>
-          <h2 className={styles.title}>{title}</h2>
-          <p className={styles.description}>{description}</p>
+    <ProjectCard id={transitionId}>
+      <GlassPanel
+        className={styles.card}
+        style={{ width: share(width), aspectRatio: `${width} / ${height}` }}
+      >
+        <div className={styles.picture}>
+          <Image src={image} alt="" fill sizes={`${Math.round((width / 2376) * 100)}vw`} />
         </div>
-        {/* Under the title when the card is too narrow for both. */}
-        <div className={styles.actions}>
-          {year && <p className={styles.year}>{year}</p>}
-          <span className={styles.button}>
-            <LiveLed glyph="disc" color={DS.signalRed} grid={11} />
-            {kind}
-          </span>
-          <Link href={href} className={`${styles.button} ${styles.open}`}>
-            <LiveLed glyph="arrow" color={DS.signalMint} grid={11} />
-            Open
-          </Link>
+        <div className={styles.footer}>
+          <div className={styles.text}>
+            <h2 className={styles.title}>
+              <ProjectTitle id={transitionId}>{title}</ProjectTitle>
+            </h2>
+            <p className={styles.description}>{description}</p>
+          </div>
+          {/* Under the title when the card is too narrow for both. */}
+          <div className={styles.actions}>
+            {year && <p className={styles.year}>{year}</p>}
+            <span className={styles.button}>
+              <LiveLed glyph="disc" color={DS.signalRed} grid={11} />
+              {kind}
+            </span>
+            <Link
+              href={href}
+              transitionTypes={transitionId ? [PROJECT_TRANSITION] : undefined}
+              className={`${styles.button} ${styles.open}`}
+            >
+              <LiveLed glyph="arrow" color={DS.signalMint} grid={11} />
+              Open
+            </Link>
+          </div>
         </div>
-      </div>
-    </GlassPanel>
+      </GlassPanel>
+    </ProjectCard>
   );
 }
 
 /** The / page of samy.pen, with the pointer and schema settings of its hero in the lab's panel. */
 export default function LabHomePage() {
   return (
-    <PointerLab>
-      <Home>
-        <div className={styles.content}>
-          <div className={styles.entries}>
-            {ROWS.map((row, i) => (
-              <div
-                key={i}
-                className={i == 0 ? `${styles.row} ${styles.first}` : styles.row}
-                style={{ columnGap: share(i == 0 ? 100 : 24) }}
-              >
-                {row.map((project) => (
-                  <Card key={project.title} {...project} />
-                ))}
-              </div>
-            ))}
-          </div>
-          <footer className={styles.siteFooter}>
-            <p className={styles.callout}>Let’s do something new !</p>
-            <div className={styles.meta}>
-              <span>Samy Ayoub Fawaz</span>
-              <div className={styles.links}>
-                <a href="https://www.linkedin.com/in/ayoubsamy/" target="_blank" rel="noopener noreferrer">
-                  Linkedin
-                </a>
-                <a href="https://github.com/samski264" target="_blank" rel="noopener noreferrer">
-                  Github
-                </a>
-                <a href="mailto:ayoubsamy26@gmail.com">ayoubsamy26@gmail.com</a>
-              </div>
+    <ProjectPage>
+      <PointerLab>
+        <Home>
+          <div className={styles.content}>
+            <div className={styles.entries}>
+              {ROWS.map((row, i) => (
+                <div
+                  key={i}
+                  className={i == 0 ? `${styles.row} ${styles.first}` : styles.row}
+                  style={{ columnGap: share(i == 0 ? 100 : 24) }}
+                >
+                  {row.map((project) => (
+                    <Card key={project.title} {...project} />
+                  ))}
+                </div>
+              ))}
             </div>
-          </footer>
-        </div>
-      </Home>
-    </PointerLab>
+            <footer className={styles.siteFooter}>
+              <p className={styles.callout}>Let’s do something new !</p>
+              <div className={styles.meta}>
+                <span>Samy Ayoub Fawaz</span>
+                <div className={styles.links}>
+                  <a href="https://www.linkedin.com/in/ayoubsamy/" target="_blank" rel="noopener noreferrer">
+                    Linkedin
+                  </a>
+                  <a href="https://github.com/samski264" target="_blank" rel="noopener noreferrer">
+                    Github
+                  </a>
+                  <a href="mailto:ayoubsamy26@gmail.com">ayoubsamy26@gmail.com</a>
+                </div>
+              </div>
+            </footer>
+          </div>
+        </Home>
+      </PointerLab>
+    </ProjectPage>
   );
 }

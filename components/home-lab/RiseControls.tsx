@@ -58,6 +58,10 @@ export type Rise = {
   offsetY: number;
   windowPower: number;
   glow: number;
+  reflect: number;
+  specular: number;
+  reflectEnd: number;
+  specularEnd: number;
   /**
    * The orb's colours (see OrbSettings): the window and strip lights it refracts, the room, its
    * glass, the screen. Before the scroll, then (…End) once the rise is over.
@@ -135,6 +139,10 @@ export const RISE: Rise = {
   offsetY: 0.05,
   windowPower: 3.55,
   glow: 0.46,
+  reflect: 0.54,
+  specular: 0.5,
+  reflectEnd: 0.6,
+  specularEnd: 0.4,
   window: DS.orbBlue,
   warm: DS.orbWarm,
   ambient: "#141414",
@@ -169,6 +177,7 @@ export const ORB_COLORS = [
 
 type Props = {
   value: Rise;
+  defaults: Rise;
   onChange: (v: Rise) => void;
   /** More settings, after these. */
   children?: ReactNode;
@@ -177,6 +186,7 @@ type Props = {
 // Memoized: the page around it re-renders on every scroll frame.
 export default memo(function RiseControls({
   value,
+  defaults,
   onChange,
   children,
 }: Props) {
@@ -275,7 +285,7 @@ export default memo(function RiseControls({
         <button
           type="button"
           className="underline"
-          onClick={() => onChange(RISE)}
+          onClick={() => onChange(defaults)}
         >
           Réinitialiser
         </button>
@@ -371,6 +381,15 @@ export default memo(function RiseControls({
         {range("offsetY", "Décalage Y", -1, 1, 0.01)}
         {range("windowPower", "Intensité fenêtre", 0, 6, 0.05)}
         {range("glow", "Glow", 0, 1.5, 0.01)}
+      </Section>
+
+      <Section title="Reflets de l’orbe">
+        <p className="mt-3 font-semibold">Au départ</p>
+        {range("reflect", "Reflet", 0, 3, 0.01)}
+        {range("specular", "Spéculaire", 0, 4, 0.01)}
+        <p className="mt-3 font-semibold">Une fois le blanc monté</p>
+        {range("reflectEnd", "Reflet après défilement", 0, 3, 0.01)}
+        {range("specularEnd", "Spéculaire après défilement", 0, 4, 0.01)}
       </Section>
 
       <Section title="Couleurs de l’orbe">

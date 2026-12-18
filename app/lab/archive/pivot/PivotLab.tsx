@@ -1,8 +1,8 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
-import PivotCanvas, { status } from "@/components/pivot/PivotCanvas";
-import { anchor, DATASETS, defaults, type Reading } from "@/components/pivot/renderer";
+import PivotCanvas, { status } from "@/app/lab/archive/_shared/pivot/PivotCanvas";
+import { anchor, DATASETS, defaults, type Reading } from "@/app/lab/archive/_shared/pivot/renderer";
 import PivotControls from "./PivotControls";
 
 export default function PivotLab() {

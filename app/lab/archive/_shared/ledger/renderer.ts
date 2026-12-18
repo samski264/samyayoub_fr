@@ -1,4 +1,4 @@
-import { program, rgb } from "@/components/signal/renderer";
+import { program, rgb } from "@/app/lab/archive/_shared/signal/renderer";
 import { GLYPH_CHARS, LEDGER } from "./shaders";
 
 /** The charts, in the shader's order, laid out 3 × 2 over the screen: each takes over under the pointer. */

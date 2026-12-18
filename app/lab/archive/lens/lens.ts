@@ -1,5 +1,5 @@
-import { blend, GLYPHS, program, rgb, toLinear, weights } from "./renderer";
-import { LENS } from "./shaders";
+import { blend, GLYPHS, program, rgb, toLinear, weights } from "@/app/lab/archive/_shared/signal/renderer";
+import { LENS } from "@/app/lab/archive/_shared/signal/shaders";
 
 export type LensSettings = {
   /** Distance between two signal heads, as a share of half the short side of the screen. */

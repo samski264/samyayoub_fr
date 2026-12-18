@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { THEMES, type PivotSettings } from "@/components/pivot/renderer";
+import { THEMES, type PivotSettings } from "@/app/lab/archive/_shared/pivot/renderer";
 import { Color, Range, Section } from "@/components/home-lab/controls";
 
 const AA = [1, 2, 4];

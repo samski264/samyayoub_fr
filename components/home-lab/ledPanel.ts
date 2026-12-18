@@ -1,4 +1,4 @@
-import { program } from "@/components/signal/renderer";
+import { VERT } from "@/components/orb/shaders";
 
 // Cells lit in the orb's mosaic: one square cell per texel of uTex, uShape.z mosaic tiles along
 // its side, lit in the texel's colour by its alpha, with the mosaic's line along the edges of its
@@ -79,8 +79,7 @@ export type LedPainter = {
    * Draws `cols` × `rows` cells into the framebuffer bound, `box.w` × `box.h` px: `cells` is RGBA,
    * a byte each, rows from the bottom; `column` is the tracked one and `strength` how much it
    * shows, 0 to 1; `fade` dims the whole, 0 to 1.
-   * With `clip` (x, y from the bottom, width, height, in px) only there, screened over what is
-   * drawn: as the panel's own canvas would be, with mix-blend-mode: screen.
+   * Only within `clip` (x, y from the bottom, width, height, in px), screened over what is drawn.
    */
   draw(
     cells: Uint8Array,
@@ -90,30 +89,30 @@ export type LedPainter = {
     look: Look,
     column: number,
     strength: number,
-    fade?: number,
-    clip?: number[],
+    fade: number,
+    clip: number[],
   ): void;
-};
-
-export type LedPanel = {
-  /** As LedPainter.draw, into the panel's canvas, sized to `box`. */
-  draw(
-    cells: Uint8Array,
-    cols: number,
-    rows: number,
-    box: Box,
-    look: Look,
-    column: number,
-    strength: number,
-  ): void;
-  destroy(): void;
 };
 
 /** The cells of the orb's mosaic, drawn in `gl`, which may draw other things too. */
 export function ledPainter(gl: WebGL2RenderingContext): LedPainter {
-  const u = program(gl, PANEL, UNIFORMS);
-  // program() leaves it in use: kept, to use it again among the context's other programs.
-  const p = gl.getParameter(gl.CURRENT_PROGRAM) as WebGLProgram;
+  const p = gl.createProgram()!;
+  for (const [type, src] of [
+    [gl.VERTEX_SHADER, VERT],
+    [gl.FRAGMENT_SHADER, PANEL],
+  ] as const) {
+    const sh = gl.createShader(type)!;
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS) && !gl.isContextLost()) console.error(gl.getShaderInfoLog(sh));
+    gl.attachShader(p, sh);
+    gl.deleteShader(sh);
+  }
+  gl.linkProgram(p);
+  const u = Object.fromEntries(UNIFORMS.map((n) => [n, gl.getUniformLocation(p, n)])) as Record<
+    (typeof UNIFORMS)[number],
+    WebGLUniformLocation | null
+  >;
   const tex = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, tex);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
@@ -123,7 +122,7 @@ export function ledPainter(gl: WebGL2RenderingContext): LedPainter {
   let frame = 0;
 
   return {
-    draw(cells, cols, rows, box, look, column, strength, fade = 1, clip) {
+    draw(cells, cols, rows, box, look, column, strength, fade, clip) {
       gl.viewport(0, 0, box.w, box.h);
       gl.useProgram(p);
       gl.activeTexture(gl.TEXTURE0);
@@ -146,38 +145,14 @@ export function ledPainter(gl: WebGL2RenderingContext): LedPainter {
       gl.uniform2f(u.uCursor, column, strength);
       gl.uniform2f(u.uGrain, look.grain, frame++);
       gl.uniform1f(u.uFade, fade);
-      if (clip) {
-        gl.enable(gl.SCISSOR_TEST);
-        gl.scissor(clip[0], clip[1], clip[2], clip[3]);
-        // Screen: what is there, lightened by the cells' light, as much as that light is.
-        gl.enable(gl.BLEND);
-        gl.blendFuncSeparate(gl.ONE, gl.ONE_MINUS_SRC_COLOR, gl.ZERO, gl.ONE);
-      }
+      gl.enable(gl.SCISSOR_TEST);
+      gl.scissor(clip[0], clip[1], clip[2], clip[3]);
+      // Screen: what is there, lightened by the cells' light, as much as that light is.
+      gl.enable(gl.BLEND);
+      gl.blendFuncSeparate(gl.ONE, gl.ONE_MINUS_SRC_COLOR, gl.ZERO, gl.ONE);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
-      if (clip) {
-        gl.disable(gl.BLEND);
-        gl.disable(gl.SCISSOR_TEST);
-      }
-    },
-  };
-}
-
-/** Cells of the orb's mosaic drawn into `canvas`, in a context of their own. */
-export function createLedPanel(canvas: HTMLCanvasElement): LedPanel | null {
-  const gl = canvas.getContext("webgl2", { antialias: false, depth: false });
-  if (!gl) return null;
-  const painter = ledPainter(gl);
-
-  return {
-    draw(cells, cols, rows, box, look, column, strength) {
-      if (canvas.width != box.w || canvas.height != box.h) {
-        canvas.width = box.w;
-        canvas.height = box.h;
-      }
-      painter.draw(cells, cols, rows, box, look, column, strength);
-    },
-    destroy() {
-      gl.getExtension("WEBGL_lose_context")?.loseContext();
+      gl.disable(gl.BLEND);
+      gl.disable(gl.SCISSOR_TEST);
     },
   };
 }

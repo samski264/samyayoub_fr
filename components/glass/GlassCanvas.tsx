@@ -7,7 +7,6 @@ import {
   useMemo,
   useRef,
   type ComponentPropsWithoutRef,
-  type CSSProperties,
 } from "react";
 import type { Orb } from "../orb/renderer";
 import { createRenderer, type GlassSettings, type Layer, type Renderer } from "./renderer";
@@ -17,7 +16,7 @@ type Props = ComponentPropsWithoutRef<"div"> & {
   settings?: Partial<GlassSettings>;
   /** Called every second with frames rendered per second and mean CPU ms per frame. */
   onStats?: (fps: number, ms: number) => void;
-  /** Live orb under the glass, for source "orb". */
+  /** Live orb under the glass. */
   backdrop?: Orb | null;
   /**
    * The page's single WebGL context: with a hosted orb as backdrop (see OrbBackdrop), the WebGL
@@ -92,15 +91,12 @@ export default function GlassCanvas({ settings, onStats, backdrop, host = false,
     renderer.current?.backdrop(backdrop ?? null);
   }, [backdrop]);
 
-  // The sharp image is CSS, so it also shows without WebGL2 or before the renderer starts.
-  const bg = settings?.source == "image" && settings.image ? `url("${settings.image}")` : undefined;
-
   return (
     <Layers value={host ? added : null}>
       <div
         ref={root}
         className={className ? `glass-root ${className}` : "glass-root"}
-        style={{ ...style, "--glass-bg": bg } as CSSProperties}
+        style={style}
         {...rest}
       />
     </Layers>

@@ -51,8 +51,17 @@ export const ORBIT: OrbitSettings = {
  */
 export const ball = { x: 0, y: 0, away: 0 };
 
-const inside = (r: DOMRect, x: number, y: number) =>
-  x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+// Keep the return to a sphere quicker than the rest of the orbit.
+const RETURN_EASE = 0.55;
+
+const pointerSide = (r: DOMRect, [x, y]: [number, number]) => {
+  const dx = (x - r.left) / r.width - 0.5;
+  const dy = (y - r.top) / r.height - 0.5;
+  // Near the centre there is no clear side; don't flip on tiny pointer movements.
+  return Math.hypot(dx, dy) < 0.08 ? null : Math.atan2(dy, dx);
+};
+
+const corner = (el: HTMLElement) => parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0;
 
 const unmerge = (cards: Map<HTMLElement, number>) => {
   for (const el of cards.keys()) el.style.removeProperty("--orb-merge");
@@ -69,8 +78,8 @@ const smoothstep = (t: number) => {
  * by its glass, half out of it: the card last pointed at while it is on the screen, else the one
  * nearest to the screen's centre. While the pointer is over that card the ball comes to its centre
  * and takes its shape, then one with the card: a single outline, the card's, in the orb's glass;
- * with `wrap` at 0 the pointer draws the ball to its side instead. Without a card on the screen,
- * and back up in the hero, the orb returns to its place.
+ * it rounds up on the pointer's exit side before turning again. With `wrap` at 0 the pointer draws
+ * the ball to its side instead. Without a card on the screen, or back in the hero, it returns home.
  */
 export default function GlassOrbit({
   orb,
@@ -80,29 +89,34 @@ export default function GlassOrbit({
   settings: OrbitSettings;
 }) {
   const conf = useRef(settings);
-  const aim = useRef<(() => number[] | null) | null>(null);
+  const configureAim = useRef<(() => void) | null>(null);
   // Each card's --orb-merge, as last set.
   const cards = useRef(new Map<HTMLElement, number>());
   useEffect(() => {
     conf.current = settings;
-    orb?.aim(orb && settings.on ? aim.current : null, settings.ease);
-    if (!settings.on) unmerge(cards.current);
-  }, [orb, settings]);
+    configureAim.current?.();
+  }, [settings]);
 
   useEffect(() => {
     if (!orb) return;
     const still = matchMedia("(prefers-reduced-motion: reduce)");
     let pointer: [number, number] | null = null;
-    let held: Element | null = null;
+    let held: HTMLElement | null = null;
+    let active: HTMLElement | null = null;
+    let wrapped = false;
+    let releaseUntil = 0;
     let angle = -Math.PI / 4;
     let last = 0;
     const merged = cards.current;
-    const move = (e: PointerEvent) => (pointer = [e.clientX, e.clientY]);
+    const move = (e: PointerEvent) => {
+      if (e.pointerType !== "touch") pointer = [e.clientX, e.clientY];
+    };
     const leave = () => (pointer = null);
     addEventListener("pointermove", move, { passive: true });
+    addEventListener("blur", leave);
     document.addEventListener("pointerleave", leave);
 
-    aim.current = () => {
+    const target = () => {
       const s = conf.current;
       const now = performance.now();
       const dt = last ? Math.min((now - last) / 1000, 0.1) : 0;
@@ -137,66 +151,94 @@ export default function GlassOrbit({
       }
 
       let to: number[] | null = null;
-      if (scrollY / innerHeight >= s.from) {
-        const cards = glass.filter(([, r]) => r.bottom > 0 && r.top < innerHeight);
-        const pointed = pointer && cards.find(([, r]) => inside(r, ...pointer!));
-        if (pointed) held = pointed[0];
-        const centre = ([, r]: (typeof cards)[number]) =>
+      const visible = scrollY / innerHeight >= s.from
+        ? glass.filter(([, r]) =>
+            r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight &&
+            r.right > 0 && r.left < innerWidth)
+        : [];
+      if (visible.length) {
+        const hit = pointer && document.elementFromPoint(...pointer)?.closest("[data-glass]");
+        const pointed = visible.find(([el]) => el === hit);
+        const previous = visible.find(([el]) => el === held);
+        held = (pointed ?? previous)?.[0] ?? null;
+        const centre = ([, r]: (typeof visible)[number]) =>
           Math.hypot(r.left + r.width / 2 - innerWidth / 2, r.top + r.height / 2 - innerHeight / 2);
-        const card =
-          cards.find(([el]) => el == held) ??
-          cards.reduce<(typeof cards)[number] | null>((a, b) => (a && centre(a) <= centre(b) ? a : b), null);
-        if (card) {
-          const r = card[1];
-          const round = (el: Element) => parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0;
-          if (still.matches) angle = -Math.PI / 4;
-          else if (pointed == card && s.pull > 0 && !s.wrap) {
-            // To the pointer's side, by the shorter way: the ball stays on the card's edge, in sight.
-            const side = Math.atan2(
-              (pointer![1] - r.top) / r.height - 0.5,
-              (pointer![0] - r.left) / r.width - 0.5,
-            );
+        const [el, r] = pointed ?? previous ?? visible.reduce((a, b) => (centre(a) <= centre(b) ? a : b));
+        if (el !== active) {
+          active = el;
+          wrapped = false;
+          releaseUntil = 0;
+        }
+        const wrapping = !!pointed && s.wrap > 0;
+        const leaving = wrapped && !wrapping;
+        wrapped = wrapping;
+        if (wrapping) releaseUntil = 0;
+        if (leaving) releaseUntil = now + s.ease * RETURN_EASE * 1000;
+        const side = pointer ? pointerSide(r, pointer) : null;
+        if (still.matches) angle = -Math.PI / 4;
+        else if (wrapping || leaving) angle = side ?? angle;
+        else if (pointed && s.pull > 0) {
+          // To the pointer's side, by the shorter way: the ball stays on the card's edge, in sight.
+          if (side !== null) {
             const turn = side - angle - 2 * Math.PI * Math.round((side - angle) / (2 * Math.PI));
             angle += turn * (1 - Math.exp(-dt * 8 * s.pull));
-          } else if (s.period > 0) angle += (dt * 2 * Math.PI) / s.period;
-          if (pointed == card && s.wrap > 0) {
-            // The card's shape, its outline on the card's: the ball as wide as its corners.
-            const k = round(card[0]);
-            to = [r.left + r.width / 2, r.top + r.height / 2, Math.max(2 * k, 2), r.width, r.height];
-            to.push(r.left, r.top, r.width, r.height, k);
-          } else {
-            const d = s.size * Math.min(r.width, r.height);
-            to = [
-              r.left + (r.width / 2) * (1 + s.radius * Math.cos(angle)),
-              r.top + (r.height / 2) * (1 + s.radius * Math.sin(angle)),
-              d,
-              d,
-              d,
-            ];
-            // Still a ball, and the card it melts into: the nearest to where it is now, so that on
-            // its way to another card it changes when far from both.
-            const far = ([, c]: (typeof cards)[number]) =>
-              Math.hypot(
-                Math.max(c.left - ball.x, 0, ball.x - c.right),
-                Math.max(c.top - ball.y, 0, ball.y - c.bottom),
-              );
-            const [el, c] = cards.reduce((a, b) => (far(a) <= far(b) ? a : b));
-            to.push(c.left, c.top, c.width, c.height, round(el));
           }
-          to.push(merge);
+        } else if (now >= releaseUntil && s.period > 0) angle += (dt * 2 * Math.PI) / s.period;
+
+        if (wrapping) {
+          // The card's shape, its outline on the card's: the ball as wide as its corners.
+          const k = corner(el);
+          to = [r.left + r.width / 2, r.top + r.height / 2, Math.max(2 * k, 2), r.width, r.height];
+          to.push(r.left, r.top, r.width, r.height, k);
+        } else {
+          const d = s.size * Math.min(r.width, r.height);
+          to = [
+            r.left + (r.width / 2) * (1 + s.radius * Math.cos(angle)),
+            r.top + (r.height / 2) * (1 + s.radius * Math.sin(angle)),
+            d,
+            d,
+            d,
+          ];
+          // Still a ball, and the card it melts into: the nearest to where it is now, so that on
+          // its way to another card it changes when far from both.
+          const far = ([, c]: (typeof visible)[number]) =>
+            Math.hypot(
+              Math.max(c.left - ball.x, 0, ball.x - c.right),
+              Math.max(c.top - ball.y, 0, ball.y - c.bottom),
+            );
+          const [near, c] = visible.reduce((a, b) => (far(a) <= far(b) ? a : b));
+          to.push(c.left, c.top, c.width, c.height, corner(near));
         }
+        to.push(merge);
+      } else {
+        held = active = null;
+        wrapped = false;
+        releaseUntil = 0;
       }
       ball.away += ((to ? 1 : 0) - ball.away) * (1 - Math.exp(-dt / 0.4));
       return to;
     };
-    orb.aim(conf.current.on ? aim.current : null, conf.current.ease);
+    const ease = () => conf.current.ease * (last < releaseUntil ? RETURN_EASE : 1);
+    const configure = () => {
+      if (conf.current.on) orb.aim(target, ease);
+      else {
+        orb.aim(null, conf.current.ease);
+        held = active = null;
+        wrapped = false;
+        releaseUntil = last = ball.away = 0;
+        unmerge(merged);
+      }
+    };
+    configureAim.current = configure;
+    configure();
 
     return () => {
       orb.aim(null);
-      aim.current = null;
+      configureAim.current = null;
       ball.away = 0;
       unmerge(merged);
       removeEventListener("pointermove", move);
+      removeEventListener("blur", leave);
       document.removeEventListener("pointerleave", leave);
     };
   }, [orb]);
@@ -227,7 +269,7 @@ export function OrbitControls({ value, onChange }: Props) {
     <div className="mt-4 border-t-2 border-black/25 pt-3">
       <p className="font-semibold">Orbite autour du verre</p>
       <p className="mt-1 text-black/60">
-        Passé le hero, l’orbe tourne autour de la carte survolée, sinon de la plus proche du centre de l’écran.
+        Passé le hero, l’orbe rejoint la carte survolée et reprend sa forme du côté où la souris sort.
       </p>
       <Section title="Orbite">
         {range("on", "Active (0 = l’orbe reste à sa place)", 0, 1, 1)}

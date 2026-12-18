@@ -10,7 +10,7 @@ import {
   THEMES,
   type Ledger,
   type LedgerSettings,
-} from "@/components/ledger/renderer";
+} from "@/app/lab/archive/_shared/ledger/renderer";
 import { Color, Range, Section } from "@/components/home-lab/controls";
 
 export default function LedgerLab() {

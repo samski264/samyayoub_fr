@@ -167,13 +167,6 @@ o=texture(uTex,uv)*.227
 // With uBehind, the ball itself (the scene's alpha) stays opaque in front of the gradient.
 // uPost: blur mix, glow, aberration, grain. uGrain: grain cell size (px), frame.
 // uMosaic: tile side in px (0 = off), pixelation (0 = smooth, 1 = flat tiles), grid line, tile relief.
-// The mosaic's lattice: mosaic() takes a pixel to the mosaic's own space, where the tiles are
-// squares of that side. Far from uLatC.xy that is a linear map M, which makes parallelograms of
-// them on screen, of the same area; near it, it is uLatP, the nearest map that keeps them upright
-// squares. In between, from radius r0 to r1, it is exp(t·uLat)·uLatP, with uLat = log(M·uLatP⁻¹)
-// and t easing from 0 to 1 with log r: the grid twists from one to the other, and never folds.
-// uLatC.zw: where uLatC.xy lands. uTwist: log r0, log r1 (r1 <= r0 = M everywhere), then δ and
-// the kind of uLat for its exponential: uLat² = -δ² (kind 1) or δ² (kind -1).
 // uHeatO: tile of the heat's first texel.
 // uPlace: ball offset (share of the size, for the aberration centre), mirror (1 = flipped left to right).
 // uGround: up to 8 stops, colour (sRGB) and position from the top; uGrounds: their count, 0 = none.
@@ -184,7 +177,7 @@ o=texture(uTex,uv)*.227
 // uHeat: one texel per tile, lit around the pointer (0..1), raised to at least uGridLight.a.
 // uGrid: line strength, line light, reveal (pixelation taken off), tile relief, each added at full heat.
 // uGridLight.rgb: colour of that line light (sRGB).
-// uWarp: pointer, width σ and strength a of the push, in the mosaic's space. Each tile stays a square: its centre,
+// uWarp: pointer, width σ and strength a of the push, in px. Each tile stays a square: its centre,
 // at t from the pointer, moves out to t·(1 + g), g = a·exp(-|t|²/2σ²), and its side follows the room
 // left there, the smaller of the radial and the tangential stretch. So the tiles at the pointer are
 // 1 + a times as big, those around shrink to make room, and past ~4σ the grid is untouched.
@@ -215,12 +208,11 @@ export const POST = `#version 300 es
 precision highp float;
 uniform sampler2D uScene,uBlur,uHeat;
 uniform vec2 uResolution,uGrain;
-uniform vec4 uPost,uMosaic,uGround[8],uGrid,uGridLight,uWarp,uRect,uLatC,uTwist,uMeshShape,uMeshPlace;
+uniform vec4 uPost,uMosaic,uGround[8],uGrid,uGridLight,uWarp,uRect,uMeshShape,uMeshPlace;
 uniform vec3 uMeshCol[5],uMeshOn,uBallLens,uBallEdge;
 uniform vec4 uBall,uCard;
 uniform float uCardR,uMerge;
 uniform vec2 uHeatO,uBallBox;
-uniform mat2 uLat,uLatP;
 uniform vec3 uPlace,uPage;
 uniform int uGrounds;
 uniform vec3 uBend;
@@ -231,20 +223,7 @@ vec2 pcg(uvec3 v){v=v*1664525u+1013904223u;v.x+=v.y*v.z;v.y+=v.z*v.x;v.z+=v.x*v.
 v.x+=v.y*v.z;v.y+=v.z*v.x;v.z+=v.x*v.y;return vec2(v.xy)/4294967295.;}
 float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 vec4 at(vec2 uv){vec4 a=texture(uScene,uv),b=texture(uBlur,uv);return vec4(mix(a.rgb,b.rgb,uPost.x)+b.rgb*uPost.y,mix(a.a,b.a,uPost.x));}
-// Pixel p in the mosaic's space, and J, how that moves with p.
-vec2 mosaic(vec2 p,out mat2 J){
-vec2 d=p-uLatC.xy;
-float r=max(length(d),1e-3),t=1.,dt=0.;
-if(uTwist.y>uTwist.x){
-float l=clamp((log(r)-uTwist.x)/(uTwist.y-uTwist.x),0.,1.);
-t=l*l*(3.-2.*l);dt=6.*l*(1.-l)/(uTwist.y-uTwist.x);}
-float a=t*uTwist.z;
-mat2 G=mat2(1)+t*uLat;
-if(uTwist.z>1e-4)G=uTwist.w>0.?cos(a)*mat2(1)+sin(a)/uTwist.z*uLat:cosh(a)*mat2(1)+sinh(a)/uTwist.z*uLat;
-vec2 g=G*(uLatP*d);
-J=G*uLatP+outerProduct(uLat*g,d)*(dt/(r*r));
-return g+uLatC.zw;}
-// Tile i of the grid once pushed: centre and half side, in the mosaic's space.
+// Tile i of the grid once pushed: centre and half side, in px.
 vec3 tile(vec2 i,float s){
 vec2 t=(i+.5)*s-uWarp.xy;
 float r2=dot(t,t)/(uWarp.z*uWarp.z),g=uWarp.w*exp(-.5*r2);
@@ -308,38 +287,35 @@ vec3 lit=vec3(0);
 vec2 gp=fc;
 if(uMosaic.x>0.){
 float s=uMosaic.x;
-mat2 J;
-vec2 m=mosaic(px,J);
 #ifdef COPY
 // Share of the tile within the ~1.5 px of line along its edges.
-float h=max(texelFetch(uHeat,ivec2(max(floor(m/s)-uHeatO,0.)),0).r,uGridLight.a),g=max(1.-1.5/s,0.),line=1.-g*g;
+float h=max(texelFetch(uHeat,ivec2(max(floor(px/s)-uHeatO,0.)),0).r,uGridLight.a),g=max(1.-1.5/s,0.),line=1.-g*g;
 #else
-vec2 n=floor(m/s),a=n*s,b=a+s,u=m-uWarp.xy;
+vec2 n=floor(px/s),a=n*s,b=a+s,u=px-uWarp.xy;
 if(uWarp.w<0.){
 vec2 t=a+.5*s-uWarp.xy;
 float ss=s*exp2(-floor(-uWarp.w*exp(-.5*dot(t,t)/(uWarp.z*uWarp.z))+.5));
-a=floor(m/ss)*ss;
+a=floor(px/ss)*ss;
 b=a+ss;}
 else if(uWarp.w>0.&&dot(u,u)<16.*uWarp.z*uWarp.z){
-// Where m sat before the push, by fixed point along the ray from the pointer; then the nearest
+// Where px sat before the push, by fixed point along the ray from the pointer; then the nearest
 // of the squares around that tile, in units of their half side.
 float p=length(u),r=p,best=1e9;
 for(int i=0;i<6;i++)r=p/(1.+uWarp.w*exp(-.5*r*r/(uWarp.z*uWarp.z)));
 vec2 n0=floor((uWarp.xy+u*(p>0.?r/p:1.))/s);
 for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){
 vec3 q=tile(n0+vec2(i,j),s);
-vec2 dd=abs(m-q.xy)/q.z;
+vec2 dd=abs(px-q.xy)/q.z;
 if(max(dd.x,dd.y)<best){best=max(dd.x,dd.y);n=n0+vec2(i,j);a=q.xy-q.z;b=q.xy+q.z;}}}
-// From the mosaic's space back to px; e: px to the tile's edges, across them.
-mat2 I=inverse(J);
-vec2 f=clamp((m-a)/(b-a),0.,1.),e=max(min(m-a,b-m),0.)*abs(determinant(I))/vec2(length(I[1]),length(I[0]));
+// e: px to the tile's edges.
+vec2 f=clamp((px-a)/(b-a),0.,1.),e=max(min(px-a,b-px),0.);
 float h=max(texelFetch(uHeat,ivec2(max(n-uHeatO,0.)),0).r,uGridLight.a);
 float line=1.-smoothstep(0.,1.5,min(e.x,e.y));
-uv=mix(uv,(px+I*((a+b)*.5-m))/uResolution,clamp(uMosaic.y-uGrid.z*h,0.,1.));
+uv=mix(uv,(a+b)*.5/uResolution,clamp(uMosaic.y-uGrid.z*h,0.,1.));
 k=1.+(uMosaic.w+uGrid.w*h)*.12*(f.y-f.x);
 if(uRise.x+uRise.y>0.){
 float cw=max(uRise.z,1.);
-gp=px+I*((a+b)*.5-m);
+gp=(a+b)*.5;
 jit=uRise.x*(h2(n)-.5)+uRise.y*(.6*h2(vec2(floor(n.x/cw),7.))+.4*h2(vec2(floor(n.x/(cw*3.)),71.))-.5);}
 #endif
 k*=max(1.+(uMosaic.z+uGrid.x*h)*2.*line,0.);

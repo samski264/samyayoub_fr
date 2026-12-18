@@ -1,4 +1,4 @@
-import { GLYPH_CHARS } from "@/components/ledger/shaders";
+import { GLYPH_CHARS } from "@/app/lab/archive/_shared/ledger/shaders";
 
 // A pivot table as a 3D bar chart, drawn like the plates of a printed data page: a block of
 // uGrid.xy bars standing on a sheet, each one cell wide less the gap, seen in axonometry (parallel

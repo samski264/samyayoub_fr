@@ -4,10 +4,10 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import GlassPanel from "@/components/glass/GlassPanel";
 import LedGlyph, { type Glyph } from "@/components/pen/LedGlyph";
-import PenShader from "@/components/pen/PenShader";
-import type { PenImage } from "@/components/pen/shader";
-import styles from "./home.module.css";
-import { place } from "./units";
+import PenShader from "@/app/lab/archive/_shared/pen/PenShader";
+import type { PenImage } from "@/app/lab/archive/_shared/pen/shader";
+import styles from "@/components/home-lab/home.module.css";
+import { place } from "@/app/lab/archive/_shared/units";
 
 type Props = {
   /** led-image.glsl */

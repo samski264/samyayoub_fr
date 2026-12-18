@@ -78,12 +78,6 @@ export type OrbPointer = {
   gridSpeed: number;
 };
 
-/**
- * A grid drawn elsewhere on the page, in client px: a corner of one of its cells, and the two
- * sides of a cell from there.
- */
-export type Lattice = { o: [number, number]; u: [number, number]; v: [number, number] };
-
 export const noPointer: OrbPointer = {
   follow: 0,
   parallax: 0,
@@ -202,17 +196,6 @@ export type OrbSettings = OrbPointer & {
   grainSize: number;
   /** Mosaic tiles per screen height, 0 = no mosaic. */
   tiles: number;
-  /**
-   * The grid the mosaic continues, asked at each frame with the frame's time; null = its own
-   * squares. Each cell of that grid is cut into n × n tiles, the n that brings them nearest to
-   * the size `tiles` sets.
-   */
-  lattice: ((t: number) => Lattice | null) | null;
-  /**
-   * With a lattice: the tiles stay upright squares within the first radius around the ball, then
-   * the grid twists to join the lattice at the second, in ball radii. [0, 0] = the lattice everywhere.
-   */
-  straight: [number, number];
   /** 0 = smooth image, 1 = one flat colour per tile. */
   pixel: number;
   /** Grid line between tiles: above 0 brightens the tile's colour, below 0 darkens the gaps. */
@@ -305,8 +288,6 @@ export const crystal: OrbSettings = {
   grain: 0.11,
   grainSize: 1,
   tiles: 70,
-  lattice: null,
-  straight: [0, 0],
   pixel: 1,
   lines: 0.4,
   tileRelief: 0,
@@ -400,12 +381,8 @@ export type OrbFrame = {
   grain: number;
   /** Tile size change at the pointer, as POST's uWarp. */
   warp: number[];
-  /** Side of a mosaic tile in device px, 0 = no mosaic; then POST's uLat, uLatP, uLatC, uTwist and uHeatO. */
+  /** Side of a mosaic tile in device px, 0 = no mosaic; then POST's uHeatO. */
   tile: number;
-  lat: number[];
-  latP: number[];
-  latC: number[];
-  twist: number[];
   heatO: number[];
   /** Heat of each mosaic tile (0..255), hw per row from tile heatO. */
   heat: Uint8Array;
@@ -439,10 +416,10 @@ export type Orb = {
    * diameter, which is that of its rounded edges and corners. After those, the glass card by the
    * ball, which it melts into (see meshLightEdge): its left, top, width, height and corner radius,
    * in client px. Last, how much its outline lies on a card's, 0 to 1 (see outline): its own
-   * outline's light gives way to the card's. It gets there in about `ease`
-   * seconds, at once with reduced motion. null = back to its settings for good.
+   * outline's light gives way to the card's. It gets there in about `ease` seconds (a function
+   * can choose a duration each frame), at once with reduced motion. null = back to its settings for good.
    */
-  aim: (to: (() => number[] | null) | null, ease?: number) => void;
+  aim: (to: (() => number[] | null) | null, ease?: number | (() => number)) => void;
   /** Calls `cb` after each frame whose image changed other than by its grain; returns the unsubscribe. */
   listen: (cb: () => void) => () => void;
   /** Frames drawn and CPU ms spent since the last call. */
@@ -507,10 +484,6 @@ const UNIFORMS = [
   "uGrid",
   "uGridLight",
   "uWarp",
-  "uLat",
-  "uLatP",
-  "uLatC",
-  "uTwist",
   "uHeatO",
   "uRect",
   "uPage",
@@ -592,22 +565,6 @@ const covered = (s: OrbSettings, aspect: number) => {
 };
 
 /** Whether values moved by more than shows. */
-/** 2 × 2 matrices, by columns: a × b. */
-const mul = (a: number[], b: number[]) => [
-  a[0] * b[0] + a[2] * b[1],
-  a[1] * b[0] + a[3] * b[1],
-  a[0] * b[2] + a[2] * b[3],
-  a[1] * b[2] + a[3] * b[3],
-];
-// The maps that keep a square grid on itself: the quarter turns, then the same mirrored.
-const TURNS = [
-  [1, 0, 0, 1],
-  [0, 1, -1, 0],
-  [-1, 0, 0, -1],
-  [0, -1, 1, 0],
-];
-const FLIPS = TURNS.map((p) => [-p[0], p[1], -p[2], p[3]]);
-
 const moved = (a: number[], b: number[]) => a.length != b.length || a.some((v, i) => Math.abs(v - b[i]) > 1e-5);
 
 const compile = (gl: WebGL2RenderingContext, fs: string): Program => {
@@ -745,10 +702,6 @@ export function orbPainter(gl: WebGL2RenderingContext, copy = false): OrbPainter
       gl.uniform4f(post.u.uPost, s.passes ? s.blurMix : 0, s.passes ? f.glow : 0, s.aberration, s.grain);
       gl.uniform2f(post.u.uGrain, s.grainSize * f.k, f.grain);
       gl.uniform4f(post.u.uMosaic, f.tile, s.pixel, s.lines, s.tileRelief);
-      gl.uniformMatrix2fv(post.u.uLat, false, f.lat);
-      gl.uniformMatrix2fv(post.u.uLatP, false, f.latP);
-      gl.uniform4fv(post.u.uLatC, f.latC);
-      gl.uniform4fv(post.u.uTwist, f.twist);
       gl.uniform2fv(post.u.uHeatO, f.heatO);
       gl.uniform4f(post.u.uGrid, s.gridLines, s.gridGlow, s.gridReveal, s.gridRelief);
       gl.uniform4f(post.u.uGridLight, ...srgb(s.gridColor), s.gridFloor);
@@ -827,7 +780,7 @@ export function createOrb(canvas: HTMLElement, hosted = false): Orb | null {
   // Where the ball is sent (see Orb.aim), and how far it has got: its shift from the settings'
   // place (x, y, shares of the canvas) and its size as a ratio of theirs; values, then velocities.
   let aim: (() => number[] | null) | null = null;
-  let aimEase = 1;
+  let aimEase: number | (() => number) = 1;
   const av = [0, 0, 1, 0, 0, 0];
   // How far its edge is drawn out past the ball's along x and y, as a share of the canvas's short
   // side, then the velocities (OrbFrame.box follows from it).
@@ -843,7 +796,7 @@ export function createOrb(canvas: HTMLElement, hosted = false): Orb | null {
   let hh = 1;
   let hx = 0;
   let hy = 0;
-  // Tile size change at the pointer: its centre in the mosaic's space, and how much of it is on (0..1).
+  // Tile size change at the pointer: its centre in the image's device px, and how much of it is on (0..1).
   let warpAt = [0, 0];
   let warp = 0;
   const f: OrbFrame = {
@@ -866,10 +819,6 @@ export function createOrb(canvas: HTMLElement, hosted = false): Orb | null {
     grain: 0,
     warp: [0, 0, 1, 0],
     tile: 0,
-    lat: [0, 0, 0, 0],
-    latP: [1, 0, 0, 1],
-    latC: [0, 0, 0, 0],
-    twist: [0, 0, 0, 1],
     heatO: [0, 0],
     box: [0, 0],
     card: [0, 0, 0, 0, 0],
@@ -932,7 +881,7 @@ export function createOrb(canvas: HTMLElement, hosted = false): Orb | null {
       sent[1] = 0.5 - (to[1] - r.top) / r.height - s.offsetY;
       sent[2] = to[2] / Math.min(r.width, r.height) / s.size;
     }
-    const ao = 4 / Math.max(aimEase, 0.05);
+    const ao = 4 / Math.max(typeof aimEase === "function" ? aimEase() : aimEase, 0.05);
     for (let n = Math.ceil(dt * 240), h = dt / n; n > 0; n--)
       for (let i = 0; i < 3; i++) {
         av[i + 3] += (ao * ao * (sent[i] - av[i]) - 2 * ao * av[i + 3]) * h;
@@ -1027,83 +976,22 @@ export function createOrb(canvas: HTMLElement, hosted = false): Orb | null {
       canvas.height = h;
     }
 
-    // The mosaic's lattice, in the mirrored image's device px with y up: a tile's corner (ox, oy)
-    // and its two sides (ux, uy), (wx, wy). `tile` is the side of the square of the same area.
-    let tile = s.tiles > 0 ? h / s.tiles : 0;
-    let [lox, loy, ux, uy, wx, wy] = [0, 0, tile, 0, 0, tile];
+    // The mosaic: square tiles from the image's bottom left corner, in its device px with y up,
+    // mirrored with it.
+    const tile = s.tiles > 0 ? h / s.tiles : 0;
     const box = canvas.getBoundingClientRect();
-    const mir = s.mirror ? -1 : 1;
     const card =
       to && to.length > 9
         ? [(to[5] + to[7] / 2 - box.left) * k, h - (to[6] + to[8] / 2 - box.top) * k, (to[7] / 2) * k, (to[8] / 2) * k, to[9] * k]
         : [0, 0, 0, 0, 0];
     const merge = to && to.length > 10 ? to[10] : 0;
-    const lattice = tile && s.lattice ? s.lattice(now) : null;
-    if (lattice) {
-      const { o, u, v } = lattice;
-      const cell = Math.sqrt(Math.abs(u[0] * v[1] - u[1] * v[0])) * k;
-      if (cell > 1) {
-        const n = Math.max(Math.round(cell / tile), 1);
-        const x = (o[0] - box.left) * k;
-        [lox, loy] = [s.mirror ? w - x : x, h - (o[1] - box.top) * k];
-        [ux, uy, wx, wy] = [(mir * u[0] * k) / n, (-u[1] * k) / n, (mir * v[0] * k) / n, (-v[1] * k) / n];
-        tile = cell / n;
-      }
-    }
-    // As POST's mosaic(): M far from the ball, the upright squares P nearest to it around the ball.
-    const kd = tile ? tile / (ux * wy - uy * wx) : 1;
-    const M = tile ? [wy * kd, -uy * kd, -wx * kd, ux * kd] : [1, 0, 0, 1];
-    const P = (M[0] * M[3] < M[1] * M[2] ? FLIPS : TURNS)
-      .map((p) => [p, M[0] * p[0] + M[1] * p[1] + M[2] * p[2] + M[3] * p[3]] as const)
-      .reduce((a, b) => (b[1] > a[1] ? b : a))[0];
-    // L = log(M × P⁻¹), a matrix of determinant 1 whose trace, the largest of four that sum to 0, is not below 0.
-    const N = mul(M, [P[0], P[2], P[1], P[3]]);
-    const half = (N[0] + N[3]) / 2;
-    const kind = half > 1 ? -1 : 1;
-    const delta = kind > 0 ? Math.acos(Math.min(half, 1)) : Math.acosh(half);
-    const kl = delta > 1e-4 ? delta / (kind > 0 ? Math.sin(delta) : Math.sinh(delta)) : 1;
-    const L = [(N[0] - half) * kl, N[1] * kl, N[2] * kl, (N[3] - half) * kl];
-    const ball = (spot[2] * Math.min(w, h)) / 2;
-    const [bcx, bcy] = [w * (0.5 + spot[0]), h * (0.5 + spot[1])];
-    const bent = !!lattice && s.straight[0] > 0 && s.straight[1] > s.straight[0];
-    const [l0, l1] = bent ? [Math.log(s.straight[0] * ball), Math.log(s.straight[1] * ball)] : [0, 0];
-    const latC = [bcx, bcy, M[0] * (bcx - lox) + M[2] * (bcy - loy), M[1] * (bcx - lox) + M[3] * (bcy - loy)];
-    /** Image px to the mosaic's space, then how that moves with the pixel, by columns. */
-    const into = (x: number, y: number) => {
-      const [dx, dy] = [x - bcx, y - bcy];
-      const r = Math.max(Math.hypot(dx, dy), 1e-3);
-      let [t, dt] = [1, 0];
-      if (bent) {
-        const l = Math.min(Math.max((Math.log(r) - l0) / (l1 - l0), 0), 1);
-        t = l * l * (3 - 2 * l);
-        dt = (6 * l * (1 - l)) / (l1 - l0);
-      }
-      const a = t * delta;
-      const [c, sn] = delta <= 1e-4 ? [1, t] : kind > 0 ? [Math.cos(a), Math.sin(a) / delta] : [Math.cosh(a), Math.sinh(a) / delta];
-      const G = [c + sn * L[0], sn * L[1], sn * L[2], c + sn * L[3]];
-      const J = mul(G, P);
-      const [gx, gy] = [J[0] * dx + J[2] * dy, J[1] * dx + J[3] * dy];
-      const [ex, ey] = [((L[0] * gx + L[2] * gy) * dt) / (r * r), ((L[1] * gx + L[3] * gy) * dt) / (r * r)];
-      return [gx + latC[2], gy + latC[3], J[0] + ex * dx, J[1] + ey * dx, J[2] + ex * dy, J[3] + ey * dy];
-    };
 
     // Mosaic heat: fades, then is stamped along the pointer's path since last frame.
     let speed = 0;
     if (tile && (s.gridLines || s.gridGlow || s.gridReveal || s.gridRelief || s.gridSize)) {
-      // The tiles the canvas shows, from points along its edges. The heat covers them with PAD to
-      // spare, so that a lattice which turns keeps its trail: it is only laid out again once they pass its edge.
+      // The tiles the canvas shows; the heat covers them with PAD to spare around them.
       const PAD = 8;
-      const ends: number[][] = [];
-      for (let i = 0; i <= 16; i++) {
-        const [x, y] = [(w * i) / 16, (h * i) / 16];
-        ends.push(into(x, 0), into(x, h), into(0, y), into(w, y));
-      }
-      const span = (i: number) => {
-        const q = ends.map((e) => Math.floor(e[i] / tile));
-        return [Math.min(...q), Math.max(...q)];
-      };
-      const [x0, x1] = span(0);
-      const [y0, y1] = span(1);
+      const [x0, x1, y0, y1] = [0, Math.floor(w / tile), 0, Math.floor(h / tile)];
       const fits = x0 >= hx && y0 >= hy && x1 < hx + f.hw && y1 < hy + hh;
       if (!fits || f.hw * hh != heat.length || f.hw > x1 - x0 + 1 + 4 * PAD || hh > y1 - y0 + 1 + 4 * PAD) {
         const cols = x1 - x0 + 1 + 2 * PAD;
@@ -1130,26 +1018,21 @@ export function createOrb(canvas: HTMLElement, hosted = false): Orb | null {
         };
         const [bx, by] = at(ptr);
         const [ax, ay] = at(prev ?? ptr);
-        warpAt = into(bx, by).slice(0, 2);
+        warpAt = [bx, by];
         speed = s.gridSpeed > 0 ? Math.min(Math.hypot(bx - ax, by - ay) / (dt || 1) / (s.gridSpeed * h), 1) : 1;
         const rad = Math.max(s.gridSpot * h, tile * 0.5);
         const n = Math.min(Math.ceil(Math.hypot(bx - ax, by - ay) / (rad * 0.5)), 64) || 1;
         for (let j = 1; j <= n; j++) {
           const x = ax + ((bx - ax) * j) / n;
           const y = ay + ((by - ay) * j) / n;
-          // The spot is round on screen: around it the mosaic's space is taken as the linear map J,
-          // where it reaches at most `far` from its centre.
-          const [mx, my, ...J] = into(x, y);
-          const det = J[0] * J[3] - J[1] * J[2];
-          const far = rad * Math.hypot(...J);
-          const tx0 = Math.max(Math.floor((mx - far) / tile) - hx, 0);
-          const tx1 = Math.min(Math.floor((mx + far) / tile) - hx, cols - 1);
-          const ty0 = Math.max(Math.floor((my - far) / tile) - hy, 0);
-          const ty1 = Math.min(Math.floor((my + far) / tile) - hy, hh - 1);
+          const tx0 = Math.max(Math.floor((x - rad) / tile) - hx, 0);
+          const tx1 = Math.min(Math.floor((x + rad) / tile) - hx, cols - 1);
+          const ty0 = Math.max(Math.floor((y - rad) / tile) - hy, 0);
+          const ty1 = Math.min(Math.floor((y + rad) / tile) - hy, hh - 1);
           for (let ty = ty0; ty <= ty1; ty++)
             for (let tx = tx0; tx <= tx1; tx++) {
-              const [qx, qy] = [(tx + hx + 0.5) * tile - mx, (ty + hy + 0.5) * tile - my];
-              const v = 1 - smoothstep(0, rad, Math.hypot(J[3] * qx - J[2] * qy, J[0] * qy - J[1] * qx) / Math.abs(det));
+              const [qx, qy] = [(tx + hx + 0.5) * tile - x, (ty + hy + 0.5) * tile - y];
+              const v = 1 - smoothstep(0, rad, Math.hypot(qx, qy));
               const i = ty * cols + tx;
               if (v > heat[i]) heat[i] = v;
             }
@@ -1180,7 +1063,7 @@ export function createOrb(canvas: HTMLElement, hosted = false): Orb | null {
     const glow = s.glow + s.shine * fx[5];
 
     const sk = [lw, lh, morph, ay, ap, size, dimples, dimpleSize, ...drawnOut, cupYaw, cupPitch, s.dimpleBack || 0, s.dimpleGather ?? 0.2, s.dimpleVary ?? 0.225, ox, oy, light];
-    const pk = [w, h, glow, push, push && warpAt[0], push && warpAt[1], f.heatId, tile, ...L, ...P, ...latC, l0, l1, ...card, merge];
+    const pk = [w, h, glow, push, push && warpAt[0], push && warpAt[1], f.heatId, tile, ...card, merge];
     if (sceneDirty || moved(sk, sceneKey)) {
       sceneKey = sk;
       f.scene++;
@@ -1214,10 +1097,6 @@ export function createOrb(canvas: HTMLElement, hosted = false): Orb | null {
       grain: still ? tick : 0,
       warp: [warpAt[0], warpAt[1], Math.max(s.gridSpot * h * (grow ? 0.5 : 1), 1), push],
       tile,
-      lat: L,
-      latP: P,
-      latC,
-      twist: [l0, l1, delta, kind],
       heatO: [hx, hy],
     });
 

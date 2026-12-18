@@ -17,6 +17,7 @@ import {
   ExtraControls,
   useExtraControls,
 } from "@/components/home-lab/ExtraControls";
+import { RISE, type Rise } from "@/components/home-lab/RiseControls";
 import SchemaControls from "@/components/home-lab/SchemaControls";
 import SignalHero, {
   SCHEMAS,
@@ -39,6 +40,25 @@ const LINES: [string, string[]][] = [
 // Renewed with the design system's colours, so those kept from before do not mask them.
 const KEY = "home-schemas-2";
 const ORBIT_KEY = "home-orbit-5";
+const RISE_DEFAULTS: Rise = {
+  ...RISE,
+  rise: 0.55,
+  ease: 0,
+  band: 0.4,
+  bendShape: 1,
+  scatter: 0.02,
+  column: 1,
+  colors: ["#000000", "#04276c", "#1920f5", "#ffffff", "#ffffff"],
+  stops: [0, 0.18, 0.35, 1, 1],
+  tail: 1.16,
+  orbEnd: 0.45,
+  orbLens: 0.65,
+  orbPull: 0,
+  orbGlow: 1.05,
+  orbMerge: 0.9,
+  reflect: 0,
+  specular: 0,
+};
 
 /** Settings kept in the browser under `key`, over the defaults; only the keys those still have. */
 const load = <T extends object>(key: string, defaults: T): T => {
@@ -104,6 +124,7 @@ export default function Home({ children }: { children: ReactNode }) {
       <HomeLab
         wide
         rise
+        riseDefaults={RISE_DEFAULTS}
         title={
           <>
             I’m Samy,

@@ -32,8 +32,8 @@ export const ORB: OrbSettings = {
   relief: 0,
   creases: 1,
   absorb: 1.44,
-  reflect: 0.54,
-  specular: 0.5,
+  reflect: RISE.reflect,
+  specular: RISE.specular,
   halo: 1,
   window: DS.orbBlue,
   windowPower: 3.55,
@@ -52,8 +52,6 @@ export const ORB: OrbSettings = {
 const ORB_END = {
   scale: 2.95,
   absorb: 0.25,
-  reflect: 0.6,
-  specular: 0.4,
   halo: 0.25,
   light: -90,
   soft: 0.29,
@@ -117,7 +115,7 @@ const STATIC: OrbSettings = {
   ground: band(RISE.colors, RISE.stops, (0.5 * 732) / 903, (0.5 * 732) / 903),
 };
 
-// White tint and a 33 px blur at 2.5 (8 × blur × √passes / dpr), no glow or grain.
+// White tint and a 33 px blur at 2.5 (8 × blur × √passes / dpr).
 const glass = ({
   opacity,
   blur,
@@ -127,12 +125,9 @@ const glass = ({
   mergedOpacity,
   light,
 }: Rise): Partial<GlassSettings> => ({
-  source: "orb",
   tint: "#ffffff",
   opacity,
   blur,
-  glow: 0,
-  grain: 0,
   thick: 10,
   mergedThick,
   // The orb's own blue, in the light.
@@ -155,6 +150,8 @@ type Props = {
    * Otherwise a 732 px hero that scrolls away.
    */
   rise?: boolean;
+  /** Initial and reset settings for the rise panel. */
+  riseDefaults?: Rise;
   /**
    * More of the hero, drawn over the orb: given the orb, the scroll, in screen heights, and when
    * wide, the schemas' room in the introduction's block.
@@ -179,6 +176,7 @@ export default function HomeLab({
   height,
   intro,
   rise = false,
+  riseDefaults = RISE,
   hero,
   title = (
     <>
@@ -189,7 +187,7 @@ export default function HomeLab({
   children,
 }: Props) {
   const [backdrop, setBackdrop] = useState<Orb | null>(null);
-  const [tune, setTune] = useState(RISE);
+  const [tune, setTune] = useState(riseDefaults);
   const extra = useExtraControls();
   const slot = useRef<HTMLDivElement>(null);
   // Scroll, in screen heights, and the screen's width / height (rise mode).
@@ -221,6 +219,7 @@ export default function HomeLab({
       const t = Math.min(Math.max((q - from) / (to - from), 0), 1);
       return t * t * (3 - 2 * t);
     };
+    const end = turn(0.35, 0.85);
     const settings: OrbSettings = {
       ...ORB,
       ...(view.aspect < 0.8
@@ -236,15 +235,17 @@ export default function HomeLab({
           blend(
             tune[key],
             tune[`${key}End`],
-            key == "bg" ? turn(0.8, 1) : turn(0.35, 0.85),
+            key == "bg" ? turn(0.8, 1) : end,
           ),
         ]),
       ) as Pick<OrbSettings, (typeof ORB_COLORS)[number][0]>),
       // Its glass and light turn with them.
+      reflect: tune.reflect + (tune.reflectEnd - tune.reflect) * end,
+      specular: tune.specular + (tune.specularEnd - tune.specular) * end,
       ...(Object.fromEntries(
-        Object.entries(ORB_END).map(([key, end]) => {
+        Object.entries(ORB_END).map(([key, to]) => {
           const from = ORB[key as keyof typeof ORB_END];
-          return [key, from + (end - from) * turn(0.35, 0.85)];
+          return [key, from + (to - from) * end];
         }),
       ) as typeof ORB_END),
       // By equal ratios, so the tiles grow at an even pace.
@@ -265,13 +266,13 @@ export default function HomeLab({
       ),
       // The page's background, once the band has brought it, is the light.
       meshLight: tune.light,
-      meshLightBall: 1 + (tune.orbEnd - 1) * turn(0.35, 0.85),
+      meshLightBall: 1 + (tune.orbEnd - 1) * end,
       // And the orb melts into it.
-      meshLightFuse: tune.orbFuse * turn(0.35, 0.85),
+      meshLightFuse: tune.orbFuse * end,
       meshLightLens: [tune.orbLens, tune.orbPull, tune.orbGlow],
       meshLightEdge: [tune.orbGhost, tune.orbEdge, tune.orbMerge],
     };
-    return [settings, turn(0.35, 0.85)];
+    return [settings, end];
   }, [rise, tune, view]);
   const pointer = useOrbPointer();
   const endPointer = useMemo(
@@ -343,7 +344,7 @@ export default function HomeLab({
         {children}
       </div>
       {rise && (
-        <RiseControls value={tune} onChange={setTune}>
+        <RiseControls value={tune} defaults={riseDefaults} onChange={setTune}>
           {extra}
         </RiseControls>
       )}

@@ -50,6 +50,8 @@ type HeaderElementProps = {
   bannerHeight?: number
   /** Top padding in px before the ProjectEncart card (default 229) */
   encartPaddingTop?: number
+  /** Id shared with the home card: see ProjectHeader. */
+  transitionId?: string
 }
 
 export default function HeaderElement({
@@ -65,6 +67,7 @@ export default function HeaderElement({
   banner,
   bannerHeight = 281,
   encartPaddingTop = 229,
+  transitionId,
 }: HeaderElementProps) {
   const hasIntro = Boolean(introText || bullets?.length)
 
@@ -104,6 +107,7 @@ export default function HeaderElement({
           primaryButton={primaryButton}
           secondaryButton={secondaryButton}
           titleColor={titleColor}
+          transitionId={transitionId}
         />
       </div>
 

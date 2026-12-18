@@ -3,7 +3,7 @@
 import { useEffect, useRef, type RefObject } from "react";
 import type { Orb } from "@/components/orb/renderer";
 import { useGlassLayers } from "@/components/glass/GlassCanvas";
-import { createLedPanel, ledPainter, type LedPainter, type Look } from "./ledPanel";
+import { ledPainter, type LedPainter, type Look } from "./ledPanel";
 import { DS } from "./palette";
 
 export type SchemaSettings = Look & {
@@ -192,8 +192,8 @@ type Props = {
  * definition of their own: the data behind each of its lines in turn, signals from machines, chips and
  * sensors, builds rising to the spec, the commits of a team and its branches. The line pointed at
  * picks the scene, one replaces another cell by cell, and the column under the pointer is tracked.
- * Held on the screen like the mosaic, and screened over it; fades on scroll, before the gradient
- * reaches it.
+ * Held on the screen like the mosaic, and screened over it in the GlassCanvas that hosts the page's
+ * WebGL (none without one); fades on scroll, before the gradient reaches it.
  */
 export default function SignalHero({
   orb,
@@ -203,7 +203,6 @@ export default function SignalHero({
   scroll,
   slot,
 }: Props) {
-  const root = useRef<HTMLDivElement>(null);
   const here = 1 - clamp((scroll - 0.03) / 0.27);
   const shown = useRef(here);
   const conf = useRef(settings);
@@ -212,10 +211,11 @@ export default function SignalHero({
     conf.current = settings;
   }, [here, settings]);
 
-  // The glass canvas that hosts the page's WebGL, if one does.
+  // The glass canvas that hosts the page's WebGL: the schemas are drawn in it, over the orb.
   const glass = useGlassLayers();
 
   useEffect(() => {
+    if (!glass) return;
     // In the block's room when there is one, scrolling with the text; otherwise held on the screen.
     const room = slot?.current;
     const still = matchMedia("(prefers-reduced-motion: reduce)");
@@ -355,98 +355,36 @@ export default function SignalHero({
       return { W, H, left, bottom, cell, look: { ...s, per }, strength: tracked * s.track };
     };
 
-    const quit = () => {
+    // Screened over the orb.
+    let painter: LedPainter | null = null;
+    let made = -1;
+    const remove = glass.add((gl, now, [w, h, kx, ky], generation) => {
+      const d = schemas(now);
+      if (!d) return false;
+      if (generation != made) {
+        painter = ledPainter(gl);
+        made = generation;
+      }
+      // Their first cell's corner, from the canvas's bottom left.
+      const x = d.left * kx;
+      const y = h - d.bottom * ky;
+      const [x0, y0] = [Math.floor(x), Math.floor(y)];
+      const clip = [
+        x0,
+        y0,
+        Math.ceil(x + d.W * d.cell * kx) - x0,
+        Math.ceil(y + d.H * d.cell * ky) - y0,
+      ];
+      const box = { w, h, x, y, cell: d.cell * kx };
+      painter!.draw(cells, d.W, d.H, box, d.look, column, d.strength, room ? 1 : shown.current, clip);
+      return true;
+    });
+    return () => {
+      remove();
       removeEventListener("pointermove", move);
       document.removeEventListener("pointerleave", leave);
     };
-
-    if (glass) {
-      // In the glass's canvas, over the orb: as their own canvas would be, screened over it.
-      let painter: LedPainter | null = null;
-      let made = -1;
-      const remove = glass.add((gl, now, [w, h, kx, ky], generation) => {
-        const d = schemas(now);
-        if (!d) return false;
-        if (generation != made) {
-          painter = ledPainter(gl);
-          made = generation;
-        }
-        // Their first cell's corner, from the canvas's bottom left.
-        const x = d.left * kx;
-        const y = h - d.bottom * ky;
-        const [x0, y0] = [Math.floor(x), Math.floor(y)];
-        const clip = [
-          x0,
-          y0,
-          Math.ceil(x + d.W * d.cell * kx) - x0,
-          Math.ceil(y + d.H * d.cell * ky) - y0,
-        ];
-        const box = { w, h, x, y, cell: d.cell * kx };
-        painter!.draw(cells, d.W, d.H, box, d.look, column, d.strength, room ? 1 : shown.current, clip);
-        return true;
-      });
-      return () => {
-        remove();
-        quit();
-      };
-    }
-
-    // Created here rather than rendered by React: a remount must get a fresh canvas.
-    const canvas = document.createElement("canvas");
-    canvas.className = room
-      ? "pointer-events-none absolute hidden mix-blend-screen md:block"
-      : "block";
-    (room ?? root.current!).prepend(canvas);
-    const panel = createLedPanel(canvas);
-    if (!panel) {
-      canvas.remove();
-      return quit;
-    }
-    let raf = 0;
-    const frame = (now: number) => {
-      raf = requestAnimationFrame(frame);
-      const d = schemas(now);
-      if (!d) return;
-      const { W, H, left, bottom, cell } = d;
-      const r = room?.getBoundingClientRect();
-      // The canvas on whole device pixels around them, so that it is not resampled.
-      const k = devicePixelRatio;
-      const x0 = Math.floor(left * k);
-      const y0 = Math.floor((bottom - H * cell) * k);
-      const box = {
-        w: Math.ceil((left + W * cell) * k) - x0,
-        h: Math.ceil(bottom * k) - y0,
-        x: left * k - x0,
-        y: Math.ceil(bottom * k) - bottom * k,
-        cell: cell * k,
-      };
-      const at = (r ? canvas : root.current!).style;
-      at.left = `${x0 / k - (r?.left ?? 0)}px`;
-      at.top = `${y0 / k - (r?.top ?? 0)}px`;
-      canvas.style.width = `${box.w / k}px`;
-      canvas.style.height = `${box.h / k}px`;
-      panel.draw(cells, W, H, box, d.look, column, d.strength);
-    };
-    raf = requestAnimationFrame(frame);
-
-    return () => {
-      cancelAnimationFrame(raf);
-      quit();
-      panel.destroy();
-      canvas.remove();
-    };
   }, [orb, lines, onActive, slot, glass]);
 
-  return (
-    <div
-      ref={root}
-      aria-hidden="true"
-      className="pointer-events-none fixed hidden mix-blend-screen md:block"
-      style={{
-        zIndex: -2,
-        opacity: here,
-        visibility: here ? "visible" : "hidden",
-      }}
-    />
-  );
+  return null;
 }

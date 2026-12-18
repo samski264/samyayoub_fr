@@ -24,6 +24,17 @@
 .DS_Store
 *.pem
 
+# Design exports and reference assets stay local; keep source files, scripts and shaders.
+/design/*
+!/design/samy.pen
+!/design/scripts/
+!/design/shaders/
+!/design/assets/
+/design/assets/*
+!/design/assets/scripts/
+!/design/assets/shaders/
+*.fig
+
 # debug
 npm-debug.log*
 yarn-debug.log*

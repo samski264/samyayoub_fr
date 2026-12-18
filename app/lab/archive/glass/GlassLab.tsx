@@ -3,9 +3,9 @@
 import { StrictMode, useEffect, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import Button from "@/components/Button";
 import SecondaryButton from "@/components/SecondaryButton";
-import GlassCanvas from "@/components/glass/GlassCanvas";
+import GlassCanvas from "./GlassCanvas";
 import GlassPanel from "@/components/glass/GlassPanel";
-import { defaults, type GlassSettings } from "@/components/glass/renderer";
+import { defaults, type GlassSettings } from "./renderer";
 import { crystal, ice, type Orb, type OrbSettings } from "@/components/orb/renderer";
 import OrbBackdrop from "@/components/orb/OrbBackdrop";
 

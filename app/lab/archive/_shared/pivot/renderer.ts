@@ -1,6 +1,5 @@
-import { GH, glyphTexture, type Range } from "@/components/ledger/renderer";
-import type { Lattice } from "@/components/orb/renderer";
-import { program, rgb } from "@/components/signal/renderer";
+import { GH, glyphTexture, type Range } from "@/app/lab/archive/_shared/ledger/renderer";
+import { program, rgb } from "@/app/lab/archive/_shared/signal/renderer";
 import { PIVOT } from "./shaders";
 
 /** The datasets, laid out 3 × 2 over the screen: the bars take the shape of the one under the pointer. */
@@ -228,8 +227,6 @@ export type Pivot = {
    * size: the block stays in the middle of the canvas, to the nearest cell. null = its own size.
    */
   follow(grid: (() => Grid | null) | null): void;
-  /** The sheet's grid on screen in the frame of time t, as requestAnimationFrame gives it; null before the first one. */
-  lattice(t: number): Lattice | null;
   destroy(): void;
 };
 
@@ -682,18 +679,6 @@ export function createPivot(canvas: HTMLCanvasElement, onFrame?: (w: number[], r
     },
     follow(next) {
       grid = next;
-    },
-    lattice(t) {
-      look(t);
-      const { A, B, T, zoom, k, W, H } = cam;
-      if (!zoom) return null;
-      // The sheet's corner (0, 0, 0) and one cell along x and along z, from world to client px.
-      const at = (v: number[]) => -(T[0] * v[0] + T[1] * v[1] + T[2] * v[2]) * zoom;
-      return {
-        o: [cam.left + (W / 2 + at(A)) / k, cam.top + (H / 2 - at(B)) / k],
-        u: [(A[0] * zoom) / k, (-B[0] * zoom) / k],
-        v: [(A[2] * zoom) / k, (-B[2] * zoom) / k],
-      };
     },
     destroy() {
       alive = false;

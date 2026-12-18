@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { anchor, createSignal, defaults, GLYPHS, type Signal, type SignalSettings } from "@/components/signal/renderer";
+import { anchor, createSignal, defaults, GLYPHS, type Signal, type SignalSettings } from "@/app/lab/archive/_shared/signal/renderer";
 import { Color, Range, Section } from "@/components/home-lab/controls";
 
 const LAYOUTS = ["Grille", "Quinconce", "Anneaux"];

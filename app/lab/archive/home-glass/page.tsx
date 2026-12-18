@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import GlassPanel from "@/components/glass/GlassPanel";
 import HomeLab from "@/components/home-lab/HomeLab";
 import styles from "@/components/home-lab/home.module.css";
-import { place, u } from "@/components/home-lab/units";
+import { place, u } from "@/app/lab/archive/_shared/units";
 
 export const metadata: Metadata = {
   title: "Lab — Accueil, papier calque",
