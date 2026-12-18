@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   reactStrictMode: false,
+  // Dev server opened from a phone on the local network.
+  allowedDevOrigins: ["192.168.1.25"],
   async rewrites() {
     return [
       {

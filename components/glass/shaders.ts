@@ -196,13 +196,19 @@ gl_Position=vec4(p.x/uView.x*2.-p.w,p.w-p.y/uView.y*2.,0,p.w);
 // the edge of a thick slab, and the bevel is shaded towards the light.
 // uGlow: strength, radius (CSS px). Light from the scene's bright areas spreads through the
 // glass: a wide disc average (12-tap spiral) of the blurred scene, squared, screened on top.
+// uMerge: how much an orb has become one with the panel. The glass turns to the orb's as much:
+// its bevel to uMerged.x wide, lit in the orb's colour uOrb rather than shaded, up to uMerged.w of
+// it at the edge; its rim to uMerged.y, even all around as the orb's outline; and its tint's
+// opacity to uMerged.z.
 export const PANEL = `#version 300 es
 precision highp float;
 uniform sampler2D uTex;
 uniform vec2 uResolution,uView;
 uniform vec4 uBox,uTint,uGlass,uLiquid;
 uniform vec2 uGlow;
-uniform float uThick,uMatter;
+uniform vec4 uMerged;
+uniform vec3 uOrb;
+uniform float uThick,uMatter,uMerge;
 in vec2 v;
 out vec4 o;
 float B(vec2 p,vec2 h,float r){
@@ -214,13 +220,13 @@ vec2 c=gl_FragCoord.xy,h=uBox.xy*.5,e=v-uLiquid.xy,k=uResolution/uView;
 float G=exp(-dot(e,e)*1.2e-4),r=min(uGlass.x,min(h.x,h.y)),b=B(v,h,r);
 vec2 m=uLiquid.zw*G,p=v-m*uMatter*.5;
 // The dragged outline only ever dents the panel's own: the glass never leaves its box.
-float d=max(b,B(p,h,r)),f=max(fwidth(d),1e-4);
-float t=clamp(1.+d/max(uThick,1e-3),0.,1.);
+float d=max(b,B(p,h,r)),f=max(fwidth(d),1e-4),th=mix(uThick,uMerged.x,uMerge);
+float t=clamp(1.+d/max(th,1e-3),0.,1.);
 t*=t;
 vec2 n=normalize(vec2(dFdx(d),dFdy(d))+1e-6);
 // The scene drag fades out over the last 24px, so it never pulls in what lies outside the panel.
-vec2 s=-m*clamp(-b/24.,0.,1.)*vec2(1,-1)*k-n*t*uThick*.6*k.x;
-vec3 col=mix(texture(uTex,(c+s)/uResolution).rgb,uTint.rgb,uTint.a),g=vec3(0);
+vec2 s=-m*clamp(-b/24.,0.,1.)*vec2(1,-1)*k-n*t*th*.6*k.x;
+vec3 col=mix(texture(uTex,(c+s)/uResolution).rgb,uTint.rgb,mix(uTint.a,uMerged.z,uMerge)),g=vec3(0);
 if(uGlow.x>0.){
 for(int i=0;i<12;i++){
 float j=float(i);
@@ -231,8 +237,9 @@ col=1.-(1.-col)*(1.-g*g*uGlow.x);
 }
 col+=clamp(dot(uLiquid.zw,e)*G*3e-4*uMatter,-.15,.15)+(fract(sin(dot(c,vec2(12.9898,78.233)))*43758.5453)-.5)*uGlass.y;
 // Lit from the top left, like the design system's inset highlights.
-float a=.35+.65*max(dot(normalize(p-h+1e-3),vec2(-.6,-.8)),0.);
-col=mix(col*(1.-.06*t),vec3(1),uGlass.z*a*min(clamp((d+1.)/f+.5,0.,1.)+.25*t,1.));
+float a=mix(.35+.65*max(dot(normalize(p-h+1e-3),vec2(-.6,-.8)),0.),1.,uMerge);
+col=mix(col*(1.-.06*t),mix(col,uOrb,uMerged.w*t),uMerge);
+col=mix(col,vec3(1),mix(uGlass.z,uMerged.y,uMerge)*a*min(clamp((d+1.)/f+.5,0.,1.)+.25*t,1.));
 o=vec4(col,clamp(.5-d/f,0.,1.)*uGlass.w);
 }`;
 

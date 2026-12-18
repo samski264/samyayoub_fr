@@ -3,7 +3,7 @@ import type { CSSProperties } from "react";
 export type Glyph = "plus" | "arrow" | "disc";
 
 // u, v in -1..1 across the disc, v pointing down.
-const lit: Record<Glyph, (u: number, v: number) => boolean> = {
+export const lit: Record<Glyph, (u: number, v: number) => boolean> = {
   disc: (u, v) => Math.hypot(u, v) < 0.8,
   plus: (u, v) => (Math.abs(u) < 0.17 && Math.abs(v) < 0.62) || (Math.abs(v) < 0.17 && Math.abs(u) < 0.62),
   arrow: (u, v) =>

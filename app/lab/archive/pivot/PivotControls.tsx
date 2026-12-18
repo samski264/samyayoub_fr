@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { THEMES, type PivotSettings } from "@/components/pivot/renderer";
-import { Color, Range, Section } from "../orb/controls";
+import { Color, Range, Section } from "@/components/home-lab/controls";
 
 const AA = [1, 2, 4];
 
@@ -51,6 +51,10 @@ export default function PivotControls({ value, onChange, initial, themes = true,
       )}
 
       <Section title="Vue">
+        <label className="mb-2 flex items-center gap-1">
+          <input type="checkbox" checked={!!value.flat} onChange={(e) => update("flat", +e.target.checked)} />
+          À plat : cases carrées, barres tirées hors de l’écran
+        </label>
         {range("size", "Taille", 0.3, 2.5, 0.01)}
         {range("yaw", "Rotation (°)", 5, 85, 1)}
         {range("pitch", "Plongée (°)", 15, 80, 1)}
@@ -85,6 +89,9 @@ export default function PivotControls({ value, onChange, initial, themes = true,
         {range("lift", "Soulève les barres (cellules, < 0 = enfonce)", -3, 3, 0.05)}
         {range("trail", "Traînée (s, 0 = aucune)", 0, 4, 0.05)}
         {range("glow", "Teinte d’accent", 0, 2, 0.05)}
+        {range("edge", "Arêtes et quadrillage allumés", 0, 2, 0.05)}
+        {range("swell", "Gonfle les barres (part de l’écart)", 0, 1, 0.05)}
+        {range("shift", "Le bloc suit la souris (< 0 = la fuit)", -0.1, 0.1, 0.005)}
         {range("split", "Éclate les barres (1 = en 4, 2 = en 16)", 0, 2, 0.05)}
         {range("spread", "Écart de hauteur des morceaux", 0, 1, 0.01)}
       </Section>
@@ -99,6 +106,7 @@ export default function PivotControls({ value, onChange, initial, themes = true,
         {range("shade", "Côté sombre (× hachures)", 0.5, 4, 0.25)}
         {range("weight", "Trait des hachures (px, 0 = aucune)", 0, 6, 0.1)}
         {range("wash", "Aplat des faces (0 = papier nu)", 0, 1, 0.01)}
+        {range("fill", "Aplat selon la valeur", 0, 1, 0.01)}
         {range("outline", "Arêtes (px)", 0, 4, 0.05)}
         {range("label", "Taille des chiffres (cellules)", 0.1, 0.6, 0.01)}
         {range("figures", "Encre des chiffres", 0, 1, 0.01)}

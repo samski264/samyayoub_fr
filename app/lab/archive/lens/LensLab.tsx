@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createLens, lensDefaults, type Lens, type LensSettings } from "@/components/signal/lens";
 import { GLYPHS } from "@/components/signal/renderer";
-import { Color, Range, Section } from "../orb/controls";
+import { Color, Range, Section } from "@/components/home-lab/controls";
 
 const LAYOUTS = ["Grille", "Quinconce", "Anneaux"];
 

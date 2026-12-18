@@ -7,7 +7,7 @@ import GlassCanvas from "@/components/glass/GlassCanvas";
 import GlassPanel from "@/components/glass/GlassPanel";
 import { defaults, type GlassSettings } from "@/components/glass/renderer";
 import { crystal, ice, type Orb, type OrbSettings } from "@/components/orb/renderer";
-import OrbBackdrop from "./OrbBackdrop";
+import OrbBackdrop from "@/components/orb/OrbBackdrop";
 
 const IMAGES = [
   ["Champ de colza", "/landscapes/champ-colza.png"],
@@ -39,7 +39,7 @@ const ORB_PRESETS = [
   ["Glace", ice],
 ] as const;
 
-// Shared with the orb lab (app/lab/orb): tuning the ball on either page tunes it on both.
+// Shared with the orb lab (app/lab/archive/orb): tuning the ball on either page tunes it on both.
 const ORB_KEY = "orb-lab-3";
 
 const loadOrb = (): Partial<OrbSettings> => {

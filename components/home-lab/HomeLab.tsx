@@ -1,13 +1,29 @@
 "use client";
 
-import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
-import OrbBackdrop from "@/app/lab/glass/OrbBackdrop";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type RefObject,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
+import OrbBackdrop from "@/components/orb/OrbBackdrop";
 import GlassCanvas from "@/components/glass/GlassCanvas";
 import type { GlassSettings } from "@/components/glass/renderer";
-import { crystal, type Orb, type OrbSettings } from "@/components/orb/renderer";
+import { OrbPointerProvider, useOrbPointer } from "@/components/orb/OrbPointer";
+import {
+  crystal,
+  sink,
+  type Orb,
+  type OrbPointer,
+  type OrbSettings,
+} from "@/components/orb/renderer";
 import styles from "./home.module.css";
+import { DS } from "./palette";
 import { useExtraControls } from "./ExtraControls";
-import RiseControls, { RISE } from "./RiseControls";
+import RiseControls, { ORB_COLORS, RISE, type Rise } from "./RiseControls";
 
 // The orb as tuned in pen.dev; size and offsets are relative to its frame's height.
 export const ORB: OrbSettings = {
@@ -19,27 +35,77 @@ export const ORB: OrbSettings = {
   reflect: 0.54,
   specular: 0.5,
   halo: 1,
-  window: "#598eff",
+  window: DS.orbBlue,
   windowPower: 3.55,
+  warm: DS.orbWarm,
   ambient: "#141414",
-  bg: "#000000",
+  bg: DS.bgDark,
   glow: 0.46,
   mirror: 1,
   pitch: 0,
 };
 
+// Once the rise is over, the pale ball of "/lab (scrolled, fond blanc)" in samy.pen: what its
+// orb-mosaic.glsl sets otherwise than ORB, besides the colours and tiles of the rise's settings.
+// No grain: strongest in the midtones, it shows on the grey screen as it does not on the black.
+// No mosaic either: the ball smooth, and the pointer lights no grid (see `clean` below).
+const ORB_END = {
+  scale: 2.95,
+  absorb: 0.25,
+  reflect: 0.6,
+  specular: 0.4,
+  halo: 0.25,
+  light: -90,
+  soft: 0.29,
+  grain: 0,
+  pixel: 0,
+};
+
+/** The pointer's grid effects, down to none at `off` = 1. */
+const clean = (p: OrbPointer, off: number): OrbPointer =>
+  off
+    ? {
+        ...p,
+        gridLines: p.gridLines * (1 - off),
+        gridGlow: p.gridGlow * (1 - off),
+        gridRelief: p.gridRelief * (1 - off),
+        gridSize: p.gridSize * (1 - off),
+      }
+    : p;
+
 // Portrait screens (rise mode): the ball centred and low, sized on the screen's width.
 const PORTRAIT = { size: 0.95, offsetX: 0, offsetY: -0.22 };
 
-// The band ends in the page's white, a little after its last colour.
-const TAIL = 1.06;
+/** The colour t of the way from hex a to hex b. */
+const blend = (a: string, b: string, t: number) =>
+  `#${[1, 3, 5]
+    .map((i) => {
+      const [x, y] = [
+        parseInt(a.slice(i, i + 2), 16),
+        parseInt(b.slice(i, i + 2), 16),
+      ];
+      return Math.round(x + (y - x) * t)
+        .toString(16)
+        .padStart(2, "0");
+    })
+    .join("")}`;
 
 const inOut = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2);
 
-/** The gradient band from `start` to `start + height`, in shares of the canvas height from the top. */
-const band = (colors: string[], stops: number[], start: number, height: number): [string, number][] => [
+/**
+ * The gradient band from `start` to `start + height`, in shares of the canvas height from the top;
+ * it ends in the page's background, `tail` band heights from its start.
+ */
+const band = (
+  colors: string[],
+  stops: number[],
+  start: number,
+  height: number,
+  page = RISE.page,
+  tail = RISE.tail,
+): [string, number][] => [
   ...colors.map((c, i): [string, number] => [c, start + stops[i] * height]),
-  ["#ffffff", start + TAIL * height],
+  [page, start + tail * height],
 ];
 
 // Static mode: the 903 px orb frame over the 732 px hero, black down to the middle.
@@ -52,7 +118,15 @@ const STATIC: OrbSettings = {
 };
 
 // White tint and a 33 px blur at 2.5 (8 × blur × √passes / dpr), no glow or grain.
-const glass = (opacity: number, blur: number): Partial<GlassSettings> => ({
+const glass = ({
+  opacity,
+  blur,
+  mergedThick,
+  mergedEdge,
+  mergedRim,
+  mergedOpacity,
+  light,
+}: Rise): Partial<GlassSettings> => ({
   source: "orb",
   tint: "#ffffff",
   opacity,
@@ -60,55 +134,164 @@ const glass = (opacity: number, blur: number): Partial<GlassSettings> => ({
   glow: 0,
   grain: 0,
   thick: 10,
+  mergedThick,
+  // The orb's own blue, in the light.
+  mergedColor: light.tint,
+  mergedEdge,
+  mergedRim,
+  mergedOpacity,
 });
-const GLASS = glass(RISE.opacity, RISE.blur);
+const GLASS = glass(RISE);
 
 type Props = {
-  /** Page height, in design pixels. */
-  height: number;
+  /** Page height, in design pixels; none when wide. */
+  height?: number;
   /** Introduction under the title; line breaks are kept. */
-  intro: string;
+  intro: ReactNode;
   /**
    * The hero as a black screen held behind the page, the orb still; on scroll the gradient rises
-   * from the bottom, faster than the page, and brings the white. Comes with its settings panel.
+   * from the bottom behind the orb, faster than the page, and brings the white, while the mosaic
+   * coarsens. Comes with its settings panel.
    * Otherwise a 732 px hero that scrolls away.
    */
   rise?: boolean;
+  /**
+   * More of the hero, drawn over the orb: given the orb, the scroll, in screen heights, and when
+   * wide, the schemas' room in the introduction's block.
+   */
+  hero?: (
+    orb: Orb | null,
+    scroll: number,
+    slot: RefObject<HTMLDivElement | null>,
+  ) => ReactNode;
+  /** The title, over the introduction. */
+  title?: ReactNode;
+  /**
+   * The 2376 px frame of the / page in samy.pen, its content in the page's flow: the canvas is as
+   * tall as it, and design pixels shrink with the window, down to 0.8 px (see home.module.css).
+   */
+  wide?: boolean;
   children: ReactNode;
 };
 
 /** Home page lab: the orb hero, and glass panels over it drawn by GlassCanvas. */
-export default function HomeLab({ height, intro, rise = false, children }: Props) {
+export default function HomeLab({
+  height,
+  intro,
+  rise = false,
+  hero,
+  title = (
+    <>
+      I’m Samy a <strong>product engineer.</strong>
+    </>
+  ),
+  wide = false,
+  children,
+}: Props) {
   const [backdrop, setBackdrop] = useState<Orb | null>(null);
   const [tune, setTune] = useState(RISE);
   const extra = useExtraControls();
+  const slot = useRef<HTMLDivElement>(null);
   // Scroll, in screen heights, and the screen's width / height (rise mode).
   const [view, setView] = useState({ scroll: 0, aspect: 16 / 10 });
-  const orb = useMemo<OrbSettings>(() => {
-    if (!rise) return STATIC;
-    // From under the screen until the band's arched edges have passed its top.
-    const travel = 1 + TAIL * tune.band + Math.max(tune.bend, 0) * (view.aspect / 2) ** 2;
+  // The orb, and how far its turn to the end is (0..1).
+  const [orb, end] = useMemo<[OrbSettings, number]>(() => {
+    if (!rise) return [STATIC, 0];
+    // How far the tiles are shifted along the band, each way.
+    const shift = (tune.columns + tune.scatter) / 2;
+    // From under the screen, its highest tiles too, until the band's arched edges and its lowest
+    // tiles have passed its top.
+    const travel =
+      1 +
+      2 * shift +
+      tune.tail * tune.band +
+      sink(
+        { ...tune, bend: Math.max(tune.bend, tune.bendEnd) },
+        view.aspect,
+      );
     // Past the rise, the band has left the screen: it stays there.
     const p = Math.min(Math.max(view.scroll / tune.rise, 0), 1);
-    const start = 1 - (p + (inOut(p) - p) * tune.ease) * travel;
-    return {
+    const q = p + (inOut(p) - p) * tune.ease;
+    const start = 1 + shift - q * travel;
+    // The grid lines go first, well before the band is up.
+    const grid = 1 - Math.min(view.scroll / tune.gridOut, 1);
+    // The orb's colours turn once the columns are well up, and the screen around it only once
+    // they have left no black: until then they rise on the dark screen, not on a grey one.
+    const turn = (from: number, to: number) => {
+      const t = Math.min(Math.max((q - from) / (to - from), 0), 1);
+      return t * t * (3 - 2 * t);
+    };
+    const settings: OrbSettings = {
       ...ORB,
-      ...(view.aspect < 0.8 ? PORTRAIT : { size: tune.size, offsetX: tune.offsetX, offsetY: tune.offsetY }),
+      ...(view.aspect < 0.8
+        ? PORTRAIT
+        : { size: tune.size, offsetX: tune.offsetX, offsetY: tune.offsetY }),
       windowPower: tune.windowPower,
       glow: tune.glow,
-      tiles: tune.tiles,
-      bend: tune.bend,
-      ground: band(tune.colors, tune.stops, start, tune.band),
+      warmPower: tune.warmPower,
+      // The orb's colours turn with the rise.
+      ...(Object.fromEntries(
+        ORB_COLORS.map(([key]) => [
+          key,
+          blend(
+            tune[key],
+            tune[`${key}End`],
+            key == "bg" ? turn(0.8, 1) : turn(0.35, 0.85),
+          ),
+        ]),
+      ) as Pick<OrbSettings, (typeof ORB_COLORS)[number][0]>),
+      // Its glass and light turn with them.
+      ...(Object.fromEntries(
+        Object.entries(ORB_END).map(([key, end]) => {
+          const from = ORB[key as keyof typeof ORB_END];
+          return [key, from + (end - from) * turn(0.35, 0.85)];
+        }),
+      ) as typeof ORB_END),
+      // By equal ratios, so the tiles grow at an even pace.
+      tiles: tune.tiles && tune.tiles * (tune.tilesEnd / tune.tiles) ** q,
+      lines: ORB.lines * grid * grid,
+      groundBehind: true,
+      groundTiles: [tune.scatter, tune.columns, tune.column],
+      bend: tune.bend + (tune.bendEnd - tune.bend) * q,
+      bendShape: tune.bendShape,
+      bendCenter: tune.bendCenter,
+      ground: band(
+        tune.colors,
+        tune.stops,
+        start,
+        tune.band,
+        tune.page,
+        tune.tail,
+      ),
+      // The page's background, once the band has brought it, is the light.
+      meshLight: tune.light,
+      meshLightBall: 1 + (tune.orbEnd - 1) * turn(0.35, 0.85),
+      // And the orb melts into it.
+      meshLightFuse: tune.orbFuse * turn(0.35, 0.85),
+      meshLightLens: [tune.orbLens, tune.orbPull, tune.orbGlow],
+      meshLightEdge: [tune.orbGhost, tune.orbEdge, tune.orbMerge],
     };
+    return [settings, turn(0.35, 0.85)];
   }, [rise, tune, view]);
-  const glassSettings = useMemo(() => (rise ? glass(tune.opacity, tune.blur) : GLASS), [rise, tune.opacity, tune.blur]);
+  const pointer = useOrbPointer();
+  const endPointer = useMemo(
+    () => pointer && clean(pointer, end),
+    [pointer, end],
+  );
+  const glassSettings = useMemo(
+    () => (rise ? glass(tune) : GLASS),
+    [rise, tune],
+  );
 
   useEffect(() => {
     if (!rise) return;
     let raf = 0;
     const read = () => {
       raf = 0;
-      setView({ scroll: Math.round((scrollY / innerHeight) * 2000) / 2000, aspect: innerWidth / innerHeight });
+      setView({
+        scroll: Math.round((scrollY / innerHeight) * 2000) / 2000,
+        aspect: innerWidth / innerHeight,
+      });
     };
     const request = () => {
       if (!raf) raf = requestAnimationFrame(read);
@@ -124,21 +307,37 @@ export default function HomeLab({ height, intro, rise = false, children }: Props
   }, [rise]);
 
   return (
-    <GlassCanvas settings={glassSettings} backdrop={backdrop} className={styles.page} style={{ background: "#fff" }}>
-      <div className={styles.canvas} style={{ "--h": height, "--intro": rise ? 54 : 82 } as CSSProperties}>
+    <GlassCanvas
+      settings={glassSettings}
+      backdrop={backdrop}
+      // Rise: the orb over the whole screen, as the glass's canvas: one WebGL context for the page.
+      host={rise}
+      className={styles.page}
+      style={{ background: rise ? tune.page : RISE.page }}
+    >
+      <div
+        className={wide ? `${styles.canvas} ${styles.wide}` : styles.canvas}
+        style={{ "--h": height, "--intro": rise ? 54 : 82 } as CSSProperties}
+      >
         <header className={rise ? undefined : styles.hero}>
           {/* Rise: the default fixed full-screen layer. */}
-          <OrbBackdrop
-            settings={orb}
-            onOrb={setBackdrop}
-            className={rise ? undefined : "absolute inset-0"}
-            style={rise ? undefined : {}}
-          />
+          <OrbPointerProvider pointer={endPointer}>
+            <OrbBackdrop
+              settings={orb}
+              onOrb={setBackdrop}
+              hosted={rise}
+              className={rise ? undefined : "absolute inset-0"}
+              style={rise ? undefined : {}}
+            />
+          </OrbPointerProvider>
+          {hero?.(backdrop, view.scroll, slot)}
           <div className={styles.intro}>
-            <h1>
-              I’m Samy a <strong>product engineer.</strong>
-            </h1>
+            <h1>{title}</h1>
             <p>{intro}</p>
+            {/* Wide: the schemas' room in the block, as in the Top Row of samy.pen. */}
+            {wide && (
+              <div ref={slot} className={styles.schemas} aria-hidden="true" />
+            )}
           </div>
         </header>
         {children}

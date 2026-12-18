@@ -25,7 +25,7 @@ const ORB = {
 
 const NAV = [
   ["Work", "#work"],
-  ["Lab", "/lab/orb"],
+  ["Lab", "/lab/archive/orb"],
   ["About", "/about"],
 ] as const;
 

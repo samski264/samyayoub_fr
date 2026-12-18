@@ -10,7 +10,9 @@ import { GLYPH_CHARS } from "@/components/ledger/shaders";
 // Drill-down, as the home mosaic's tiles: a bar whose heat × uSplit.x passes about 0.15 cracks
 // into 2 × 2 parts, each with its own figure, and past about 1.1 each part cracks again. The parts
 // start as the bar itself, then drift apart and to their own heights, up to uSplit.y away from it.
-// uCamR, uCamU, uCamD: the view's right, up and forward; the camera looks towards +x and +z.
+// uCamR, uCamU, uCamD: the view's right, up and the rays' way; the camera looks towards +x and +z.
+// uCamA, uCamB: a world vector v is v·uCamA to the right and v·uCamB up on screen. They are
+// uCamR and uCamU unless the rays lean on the screen, which pulls the bars out of a sheet left flat in it.
 // uView: point at the centre of the screen, px per cell. uGrid: columns, rows, gap on each side
 // of a bar (cells), height the rays start from. uSheet: cells of sheet shown around the block
 // (0 = endless), headers.
@@ -18,6 +20,10 @@ import { GLYPH_CHARS } from "@/components/ledger/shaders";
 // uText: glyph height (cells), atlas lod, ink of the figures, ink of the grid.
 // uSel: selected bars, first column, row, last column, row (x < 0 = none). uHover: bar under the pointer.
 // uFx: flash of a bar that just moved, hatches in the colour of the move, heat tint, rays per pixel.
+// uHot: as the home orb's mosaic under the pointer. x: edges drawn in the accent, and wider, with
+// the bar's heat, and the sheet's grid lit around the pointer, off the sheet too. y: share of its
+// gap a bar at full heat swells into. uPtr: where the pointer's ray ends (cells), its reach; 0 = none.
+// uTone: tone added to a top with its figure, as a share of the ink at full value: seen from above, a heat map.
 // uWash: flat tone of the faces, as a share of the ink: the tops get it whole, the light side half
 // of it and the dark side a fifth, both fading towards the sheet. 0 = bare paper.
 // uGrain: grain, frame, device px per CSS px. Colours are sRGB.
@@ -25,16 +31,18 @@ export const PIVOT = `#version 300 es
 precision highp float;
 precision highp sampler2D;
 uniform vec2 uResolution,uHover,uSheet,uSplit;
-uniform vec3 uCamR,uCamU,uCamD,uPaper,uInk,uAccent,uRise,uFall,uGrain;
+uniform vec3 uCamR,uCamU,uCamD,uCamA,uCamB,uPaper,uInk,uAccent,uRise,uFall,uGrain;
 uniform vec4 uView,uGrid,uFill,uText,uSel,uFx;
-uniform float uWash;
+uniform vec3 uPtr;
+uniform vec2 uHot;
+uniform float uWash,uTone;
 uniform sampler2D uFont,uData;
 out vec4 o;
 const float NG=${GLYPH_CHARS.length}.,GA=34./64.;
 const vec2 OFF[4]=vec2[4](vec2(.125,.375),vec2(-.125,-.375),vec2(-.375,.125),vec2(.375,-.125));
 // Screen step (px / Z) of one cell along x, y and z.
 vec2 PX,PY,PZ;
-float Z,G;
+float Z,G0;
 
 float cr(vec2 a,vec2 b){return abs(a.x*b.y-a.y*b.x);}
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
@@ -86,14 +94,15 @@ float A=cr(PX,PZ),kx=Z*A/length(PZ),kz=Z*A/length(PX),s=sel(cell);
 vec4 d=vec4(P-b.xy,b.zw-P)*vec4(kx,kz,kx,kz);
 // The two near edges are shared with a side, which inks its own half.
 vec4 w=uFill.z*ew*vec4(.5,.5,1,1);
-vec3 c=mix(uPaper,uInk,uWash);
+vec3 c=mix(uPaper,uInk,min(uWash+uTone*D.y/999.,1.));
 c=mix(c,D.z>0.?uRise:uFall,min(abs(D.z)*uFx.x,1.)*.5);
 c=mix(c,uAccent,min(uFx.z*D.w*.25+(s>1.5?.3:s*.08),1.));
 float a=fig.z>0.?number(D.y,boxes(P-cell-.5,1.),0.)*fig.z:0.;
 if(fig.y>0.)a=max(a,number(fig.x,boxes(P-ca,.5),1.)*fig.y);
 c=mix(c,uInk,a*uText.z);
 if(cell==uHover)c=mix(c,uAccent,edges(d,w*3.));
-return mix(c,uInk,edges(d,w));}
+float hot=min(uHot.x*D.w,1.);
+return mix(c,mix(uInk,uAccent,hot),edges(d,w*(1.+hot)));}
 
 // A side: a from its near edge to its width wd, aw along the sheet, y up to h; ew the ink of its
 // near and far edges, pa the screen step of a cell along it. n hatch lines per cell, all leaning
@@ -107,7 +116,8 @@ if(cell==uHover)ink=uAccent;
 vec3 c=mix(uPaper,ink,uWash*(dir>0.?.2:.5)*(.3+.7*y/max(h,1e-3)));
 c=mix(c,uAccent,min(uFx.z*D.w*.12+(sel(cell)>1.5?.14:0.),1.));
 c=mix(c,ink,line(m,uFill.y*.5));
-return mix(c,uInk,edges(d,uFill.z*vec4(.5*ew.x,ew.y,.5,1)));}
+float hot=min(uHot.x*D.w,1.);
+return mix(c,mix(uInk,uAccent,hot),edges(d,uFill.z*(1.+hot)*vec4(.5*ew.x,ew.y,.5,1)));}
 
 vec3 ground(vec2 P){
 vec2 cell=floor(P),l=P-cell,n=uGrid.xy;
@@ -117,7 +127,8 @@ float sheet=uSheet.x>0.?1.-smoothstep(uSheet.x*.4,uSheet.x,max(away.x,away.y)):1
 bool cc=uSel.x>=0.&&cell.x>=uSel.x&&cell.x<=uSel.z,rr=uSel.x>=0.&&cell.y>=uSel.y&&cell.y<=uSel.w;
 vec3 c=uPaper;
 if(cc||rr)c=mix(c,uAccent,.09*sheet);
-c=mix(c,uInk,line(min(min(l.x,1.-l.x)*kx,min(l.y,1.-l.y)*kz),.5*px)*uText.w*sheet);
+float hot=uPtr.z>0.?min(uHot.x*(1.-smoothstep(0.,uPtr.z,length(P-uPtr.xy))),1.):0.;
+c=mix(c,mix(uInk,uAccent,hot),line(min(min(l.x,1.-l.x)*kx,min(l.y,1.-l.y)*kz),.5*px*(1.+hot))*max(uText.w*sheet,.6*hot));
 // The block's frame.
 vec2 b=abs(P-n*.5)-n*.5;
 float fr=b.x>0.||b.y>0.?length(max(b,0.)*vec2(kx,kz)):min(-b.x*kx,-b.y*kz);
@@ -137,11 +148,12 @@ vec3 d=vec3(abs(uCamD.x)<1e-5?1e-5:uCamD.x,uCamD.y,abs(uCamD.z)<1e-5?1e-5:uCamD.
 vec3 p=uView.xyz+s.x*uCamR+s.y*uCamU;
 p+=d*((uGrid.w-p.y)/d.y);
 vec2 cell=floor(p.xz),st=sign(d.xz),tM=(cell+max(st,0.)-p.xz)/d.xz,tD=abs(1./d.xz);
-float tG=-p.y/d.y,B=1.-2.*G;
+float tG=-p.y/d.y;
 for(int i=0;i<256;i++){
 if(cell.x>=0.&&cell.y>=0.&&cell.x<uGrid.x&&cell.y<uGrid.y){
 vec4 D=texelFetch(uData,ivec2(cell),0);
 float e=D.w*uSplit.x,a1=smoothstep(.15,.6,e),a2=smoothstep(1.1,1.7,e);
+float G=G0*clamp(1.-uHot.y*D.w,0.,1.),B=1.-2.*G;
 float ga=a1*G*.6,gb=a2*G*.3,fa=smoothstep(0.,.35,a1),fb=smoothstep(0.,.35,a2),wa=(B-ga)*.5;
 int N=a1<=0.?1:a2<=0.?2:4;
 // The nearest of the bar's parts the ray meets.
@@ -169,8 +181,8 @@ return ground((p+d*tG).xz);}
 
 void main(){
 vec2 fc=gl_FragCoord.xy;
-Z=uView.w;G=uGrid.z;
-PX=vec2(uCamR.x,uCamU.x);PY=vec2(uCamR.y,uCamU.y);PZ=vec2(uCamR.z,uCamU.z);
+Z=uView.w;G0=uGrid.z;
+PX=vec2(uCamA.x,uCamB.x);PY=vec2(uCamA.y,uCamB.y);PZ=vec2(uCamA.z,uCamB.z);
 int n=int(uFx.w);
 vec3 c=vec3(0);
 for(int i=0;i<4;i++){if(i>=n)break;c+=trace(fc+(n>1?OFF[i]:vec2(0)));}

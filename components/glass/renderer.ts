@@ -113,6 +113,16 @@ export type GlassSettings = {
   glow: number;
   /** Glow radius, in CSS px. */
   glowSize: number;
+  /**
+   * A panel an orb has become one with, as much as its --orb-merge (0 to 1) says: its bevel width
+   * (CSS px), lit in the orb's colour, up to `mergedEdge` of it at the edge; its rim, even all
+   * around; and its tint's opacity.
+   */
+  mergedThick: number;
+  mergedColor: string;
+  mergedEdge: number;
+  mergedRim: number;
+  mergedOpacity: number;
 };
 
 export type Renderer = {
@@ -122,15 +132,34 @@ export type Renderer = {
   /**
    * Orb shown under the glass (source "orb"): redrawn here from its state whenever it changes,
    * where its canvas sits on the page, over the root's background colour, and blurred under the panels.
+   * A hosted orb (see Orb.hosted) is drawn here whole, sharp on the canvas and blurred under the
+   * panels, its frames run in this one's: then the page has a single WebGL context.
    */
   backdrop(orb: Orb | null): void;
+  /** A new frame, for the layers (see Layer). */
+  request(): void;
   destroy(): void;
 };
 
+/**
+ * Drawn on the canvas, over the glass, in each of its frames: given its context with the canvas
+ * bound, the time (ms, as rAF gives it), the canvas's size in px and its px per client px along x
+ * and y, and the context's generation, which changes when it is lost and restored: what was made
+ * in it is to be made again. It may leave blending and the scissor test on.
+ * Whether it wants another frame. The canvas is over the screen whenever it draws: a client point
+ * (x, y) is at (x × kx, (clientHeight − y) × ky) from its bottom left.
+ */
+export type Layer = (
+  gl: WebGL2RenderingContext,
+  now: number,
+  view: [w: number, h: number, kx: number, ky: number],
+  generation: number,
+) => boolean;
+
 type Program = { p: WebGLProgram; u: Record<string, WebGLUniformLocation | null> };
 type Target = [WebGLFramebuffer, WebGLTexture];
-/** Transformed bounds, CSS matrix, [size, origin], layout x, layout y, radius, opacity, liquid. */
-type Quad = [DOMRect, Float32Array, number[], number, number, number, number, number[]];
+/** Transformed bounds, CSS matrix, [size, origin], layout x, layout y, radius, opacity, liquid, orb merge. */
+type Quad = [DOMRect, Float32Array, number[], number, number, number, number, number[], number];
 /** Per panel: centre x, y, drag x, y, drag velocity x, y, last pointer x, y (panel space). */
 type Liquid = number[];
 
@@ -138,7 +167,7 @@ type Liquid = number[];
 const SPEED = 600;
 
 const UNIFORMS =
-  "uTime uScroll uResolution uImageSize uDir uM uBox uPos uView uTint uGlass uLiquid uThick uMatter uGlow uZ uVol uCloud uCloudShape uLight uWind uCloudFade uStars uSkyTop uSkyMid uSkyBottom uCloudColor uCloudShadow uMesh uMeshShape uMeshA uMeshB uMeshC uMeshD".split(
+  "uTime uScroll uResolution uImageSize uDir uM uBox uPos uView uTint uGlass uLiquid uThick uMatter uGlow uMerge uMerged uOrb uZ uVol uCloud uCloudShape uLight uWind uCloudFade uStars uSkyTop uSkyMid uSkyBottom uCloudColor uCloudShadow uMesh uMeshShape uMeshA uMeshB uMeshC uMeshD".split(
     " ",
   );
 
@@ -205,9 +234,19 @@ export const defaults: GlassSettings = {
   thick: 36,
   glow: 1.3,
   glowSize: 70,
+  mergedThick: 36,
+  mergedColor: "#ffffff",
+  mergedEdge: 0,
+  mergedRim: 0.45,
+  mergedOpacity: 0.41,
 };
 
-export function createRenderer(root: HTMLElement, canvas: HTMLCanvasElement): Renderer | null {
+/** The glass of the panels under `root` (see GlassPanel), drawn in `canvas`, then `layers` over it. */
+export function createRenderer(
+  root: HTMLElement,
+  canvas: HTMLCanvasElement,
+  layers: ReadonlySet<Layer> = new Set(),
+): Renderer | null {
   const gl = canvas.getContext("webgl2", { antialias: false, depth: false });
   if (!gl) return null;
 
@@ -228,10 +267,23 @@ export function createRenderer(root: HTMLElement, canvas: HTMLCanvasElement): Re
   let unlisten = () => {};
   // The live orb drawn in this context, built on first use.
   let orbCopy: OrbPainter | null = null;
+  // A hosted orb: its painter, built on first use, and its image at its own resolution, painted
+  // again only when it changes, from which the canvas and the blur are drawn.
+  let orbPaint: OrbPainter | null = null;
+  let orbT: Target | null = null;
+  let orbSize = [0, 0];
+  let orbDirty = true;
+  // Whether the orb wants frames, as its last step said.
+  let orbMore = false;
+  // The version of its image the blur under the glass was made from (see OrbFrame.version).
+  let blurred = -1;
+  // Of the context, for the layers (see Layer).
+  let generation = 0;
+  let layered = false;
   // The root's background colour, around the live backdrop.
   let pageColor: [number, number, number] = [0, 0, 0];
-  // Scene at canvas resolution, then two 1/4-resolution targets for the blur ping-pong.
-  let targets: Target[] = [];
+  // Scene at canvas resolution (none for an orb), then two 1/4-resolution targets for the blur ping-pong.
+  let targets: (Target | null)[] = [];
   let tw = 0;
   let th = 0;
   let panels: [HTMLElement, number][] = [];
@@ -365,7 +417,10 @@ export function createRenderer(root: HTMLElement, canvas: HTMLCanvasElement): Re
     down = program(DOWN);
     blur = program(BLUR);
     panel = program(PANEL, PANEL_VERT);
-    orbCopy = null;
+    orbCopy = orbPaint = orbT = null;
+    orbDirty = true;
+    blurred = -1;
+    generation++;
     tw = th = 0;
     upload();
   };
@@ -388,13 +443,25 @@ export function createRenderer(root: HTMLElement, canvas: HTMLCanvasElement): Re
   // A live orb requests a frame itself whenever it changes.
   const animated = () => s.source != "image" && s.source != "orb" && s.speed > 0 && !reduced();
   const active = () => !lost && onScreen && !document.hidden;
+  // A hosted orb drawn here: it fills the canvas, as its layer fills the screen.
+  const hosting = () => s.source == "orb" && !!live?.hosted;
   // Keeps the canvas over the viewport, wherever the root is (scrolled, or held by position: sticky).
-  const follow = () => {
-    canvas.style.transform = `translateY(${-root.getBoundingClientRect().top}px)`;
+  // It scrolls with the page between two frames, so that the glass stays on its panels until it is
+  // drawn again for where they are. Drawing a hosted orb, which is held on the screen, the canvas
+  // is fixed there instead, while no glass is to be seen.
+  const follow = (fixed = false) => {
+    canvas.style.position = fixed ? "fixed" : "";
+    canvas.style.transform = fixed ? "" : `translateY(${-root.getBoundingClientRect().top}px)`;
   };
 
-  const request = () => {
+  // A frame to draw. A hosted orb only schedules one, to move on: it is drawn if its image changed.
+  let wanted = false;
+  const schedule = () => {
     if (!raf && active()) raf = requestAnimationFrame(frame);
+  };
+  const request = () => {
+    wanted = true;
+    schedule();
   };
   const stop = () => {
     cancelAnimationFrame(raf);
@@ -443,9 +510,9 @@ export function createRenderer(root: HTMLElement, canvas: HTMLCanvasElement): Re
     return [cs, new DOMMatrix(cs.transform == "none" ? undefined : cs.transform), x, y, ox, oy] as const;
   };
 
-  const draw = () => {
+  const draw = (now = performance.now()) => {
     const t0 = performance.now();
-    follow();
+    const hosted = hosting();
     const w = canvas.width;
     const h = canvas.height;
     const cw = canvas.clientWidth;
@@ -460,7 +527,8 @@ export function createRenderer(root: HTMLElement, canvas: HTMLCanvasElement): Re
         const b = el.getBoundingClientRect();
         if (b.bottom < 0 || b.top > ch || b.right < 0 || b.left > cw) continue;
         const [cs, m, x, y, ox, oy] = place(el);
-        sig += cs.transform + cs.opacity;
+        const merge = parseFloat(cs.getPropertyValue("--orb-merge")) || 0;
+        sig += cs.transform + cs.opacity + merge;
         const l = liquids.get(el) ?? [0, 0, 0, 0];
         // Soft limit: tanh keeps small drags linear and eases big ones towards the limit.
         const d = Math.hypot(l[2], l[3]);
@@ -474,6 +542,7 @@ export function createRenderer(root: HTMLElement, canvas: HTMLCanvasElement): Re
           r,
           +cs.opacity,
           [l[0], l[1], l[2] * k, l[3] * k],
+          merge,
         ]);
       }
     // A transform still changing (transition, animation) needs another frame.
@@ -486,26 +555,60 @@ export function createRenderer(root: HTMLElement, canvas: HTMLCanvasElement): Re
     const orb = s.source == "orb";
     const css = orb || s.source == "image";
     if (css && !(orb ? live : img)) quads.length = 0;
+    follow(hosted && !quads.length);
 
     const qw = Math.ceil(w / 4);
     const qh = Math.ceil(h / 4);
-    if (quads.length && (tw != w || th != h)) {
-      for (const [f, t] of targets) {
-        gl.deleteFramebuffer(f);
-        gl.deleteTexture(t);
+    // The sharp scene at the canvas's size, but for an orb, whose image is drawn otherwise.
+    if (quads.length && (tw != w || th != h || !targets[0] != orb)) {
+      for (const t of targets) {
+        if (!t) continue;
+        gl.deleteFramebuffer(t[0]);
+        gl.deleteTexture(t[1]);
       }
-      targets = [fbo(w, h), fbo(qw, qh), fbo(qw, qh)];
+      targets = [orb ? null : fbo(w, h), fbo(qw, qh), fbo(qw, qh)];
       tw = w;
       th = h;
+      blurred = -1;
     }
-    const [scene, a, b] = targets;
+    const [scene, a, b] = targets as Target[];
 
     // Background: straight to the screen when there is no glass to draw, unless CSS shows it.
-    if (css) {
+    if (css && !hosted) {
       bind(null, w, h);
       gl.clear(gl.COLOR_BUFFER_BIT);
     }
-    if (orb && live && quads.length) {
+    // Blurred again for a hosted orb only when its image changed other than by its grain, which
+    // the blur would smooth away: its grain is new every frame.
+    let blurAgain = true;
+    if (hosted) {
+      // Painted again only when it has changed, at its own resolution; sharp over the whole
+      // canvas, and the source of the blur under the glass.
+      const f = live!.frame();
+      if (!orbT || orbSize[0] != f.w || orbSize[1] != f.h) {
+        if (orbT) {
+          gl.deleteFramebuffer(orbT[0]);
+          gl.deleteTexture(orbT[1]);
+        }
+        orbT = fbo(f.w, f.h);
+        orbSize = [f.w, f.h];
+        orbDirty = true;
+        blurred = -1;
+      }
+      if (orbDirty) {
+        orbPaint ??= orbPainter(gl);
+        orbPaint.paint(f, orbT[0], f.w, f.h);
+        orbDirty = false;
+      }
+      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, orbT[0]);
+      gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);
+      gl.blitFramebuffer(0, 0, f.w, f.h, 0, 0, w, h, gl.COLOR_BUFFER_BIT, f.w == w && f.h == h ? gl.NEAREST : gl.LINEAR);
+      blurAgain = quads.length > 0 && f.version != blurred;
+      if (blurAgain) {
+        pass(down, orbT, a, qw, qh);
+        blurred = f.version;
+      }
+    } else if (orb && live && quads.length) {
       // Straight at the blur's resolution, from the orb's state: reading its canvas from this
       // context would go through the CPU on WebKit, every frame.
       const r = live.canvas.getBoundingClientRect();
@@ -548,7 +651,7 @@ export function createRenderer(root: HTMLElement, canvas: HTMLCanvasElement): Re
 
     if (quads.length) {
       if (!orb) pass(down, scene, a, qw, qh);
-      for (let i = 0; i < s.passes; i++) {
+      for (let i = 0; blurAgain && i < s.passes; i++) {
         pass(blur, a, b, qw, qh, s.blur, 0);
         pass(blur, b, a, qw, qh, 0, s.blur);
       }
@@ -569,11 +672,13 @@ export function createRenderer(root: HTMLElement, canvas: HTMLCanvasElement): Re
       gl.uniform1f(panel.u.uMatter, s.matter);
       gl.uniform2f(panel.u.uGlow, s.glow, s.glowSize);
       gl.uniform4f(panel.u.uTint, ...rgb(s.tint), s.opacity);
+      gl.uniform4f(panel.u.uMerged, s.mergedThick, s.mergedRim, s.mergedOpacity, s.mergedEdge);
+      gl.uniform3f(panel.u.uOrb, ...rgb(s.mergedColor));
       gl.enable(gl.BLEND);
       // Premultiplied output, so antialiased edges composite cleanly over the CSS image.
       gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       gl.enable(gl.SCISSOR_TEST);
-      for (const [bb, m, size, x, y, r, a, l] of quads) {
+      for (const [bb, m, size, x, y, r, a, l, merge] of quads) {
         // Scissor to the transformed bounding box.
         gl.scissor(
           Math.floor(bb.left * kx) - 1,
@@ -586,10 +691,23 @@ export function createRenderer(root: HTMLElement, canvas: HTMLCanvasElement): Re
         gl.uniform2f(panel.u.uPos, x, y);
         gl.uniform4f(panel.u.uGlass, r, s.grain, s.rim, a);
         gl.uniform4fv(panel.u.uLiquid, l);
+        gl.uniform1f(panel.u.uMerge, merge);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       }
       gl.disable(gl.BLEND);
       gl.disable(gl.SCISSOR_TEST);
+    }
+
+    // Over the hosted orb, opaque: a layer may screen itself over it.
+    layered = false;
+    if (hosted && layers.size) {
+      const view: [number, number, number, number] = [w, h, kx, ky];
+      for (const l of layers) {
+        bind(null, w, h);
+        if (l(gl, now, view, generation)) layered = true;
+        gl.disable(gl.BLEND);
+        gl.disable(gl.SCISSOR_TEST);
+      }
     }
 
     frames++;
@@ -617,8 +735,19 @@ export function createRenderer(root: HTMLElement, canvas: HTMLCanvasElement): Re
       else if (el != hovered) liquids.delete(el);
       else l[2] = l[3] = l[4] = l[5] = 0;
     }
-    draw();
-    if (animated() || changed || liquid) request();
+    orbMore = false;
+    if (hosting()) {
+      const [fresh, more] = live!.step(now);
+      if (fresh) orbDirty = wanted = true;
+      orbMore = more;
+    }
+    // Not drawn, the canvas keeps the last frame.
+    if (wanted || liquid) {
+      wanted = false;
+      draw(now);
+    }
+    if (animated() || changed || liquid || layered) request();
+    else if (orbMore) schedule();
     else last = 0;
   }
 
@@ -746,6 +875,7 @@ export function createRenderer(root: HTMLElement, canvas: HTMLCanvasElement): Re
       }
       Object.assign(s, next);
       cloudSet++;
+      blurred = -1;
       mark();
       resize();
       request();
@@ -753,9 +883,14 @@ export function createRenderer(root: HTMLElement, canvas: HTMLCanvasElement): Re
     backdrop(orb) {
       unlisten();
       live = orb;
-      unlisten = orb ? orb.listen(request) : () => {};
+      orbDirty = true;
+      if (orb?.hosted) {
+        orb.host(schedule);
+        unlisten = () => orb.host(null);
+      } else unlisten = orb ? orb.listen(request) : () => {};
       request();
     },
+    request,
     stats() {
       const r: [number, number] = [frames, cpu];
       frames = cpu = 0;

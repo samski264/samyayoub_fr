@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import { allSettings } from "@/components/home-lab/allSettings";
 import { ExtraControls } from "@/components/home-lab/ExtraControls";
 import { POINTER } from "@/components/home-lab/pointer";
 import { OrbPointerProvider } from "@/components/orb/OrbPointer";
 import { noPointer, type OrbPointer } from "@/components/orb/renderer";
-import { Color, Range, Section } from "../orb/controls";
+import { Color, Range, Section } from "./controls";
 
-const KEY = "home-pointer-3";
+const KEY = "home-pointer-10";
 
 type Numeric = { [K in keyof OrbPointer]: OrbPointer[K] extends number ? K : never }[keyof OrbPointer];
 
@@ -85,11 +86,16 @@ export default function PointerLab({ children }: { children: ReactNode }) {
 
 function Lab({ saved, children }: { saved: Partial<OrbPointer> | null; children: ReactNode }) {
   const [pointer, setPointer] = useState(() => pick(saved ?? {}));
+  // As loaded: kept in the browser only once edited, so new defaults are not masked by old ones.
+  const [loaded] = useState(pointer);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
-    if (saved) localStorage.setItem(KEY, JSON.stringify(pointer));
-  }, [saved, pointer]);
+    if (saved && pointer != loaded)
+      localStorage.setItem(KEY, JSON.stringify(pointer));
+    // For the panel's copy button.
+    allSettings.set("pointer", pointer);
+  }, [saved, pointer, loaded]);
 
   const range = (key: Numeric, label: string, min: number, max: number, step: number) => (
     <Range
@@ -139,8 +145,19 @@ function Lab({ saved, children }: { saved: Partial<OrbPointer> | null; children:
       <Section title="Caresse">{range("brush", "Adhérence au passage", 0, 1, 0.05)}</Section>
 
       <Section title="Cupules">
+        {range("hoverDimples", "Nombre en plus de celles de l’orbe (32 au total max)", -16, 32, 1)}
         {range("hoverDimpleSize", "Taille (rayons)", 0.05, 1, 0.01)}
+        {range("dimpleVary", "Écart de taille entre elles", 0, 0.75, 0.005)}
+        {range("dimpleBack", "Derrière la boule, verrouillées (aqua)", 0, 1, 0.05)}
+        {range("dimpleGather", "Regroupées au centre de l’arrière (0 = tout l’arrière)", 0, 3, 0.05)}
         {range("dimpleMove", "Déplacement au mouvement", 0, 3, 0.05)}
+        {range("dimpleInertia", "Inertie à l’arrêt de la souris (s)", 0, 3, 0.05)}
+        {range("dimpleDrift", "Dérive toute seule (rad/s, 0 = non)", 0, 1.5, 0.01)}
+        {range("dimpleFree", "Partout sur l’écran (0 = près de la boule)", 0, 1, 0.05)}
+      </Section>
+
+      <Section title="Sortie de la souris">
+        {range("hold", "Garde tout en place (1) ou revient au repos (0)", 0, 1, 1)}
       </Section>
 
       <Section title="Ressort">

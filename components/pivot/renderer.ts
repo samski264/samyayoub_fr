@@ -25,8 +25,16 @@ export type PivotSettings = {
   tilt: number;
   cols: number;
   rows: number;
+  /**
+   * 1 = the sheet lies in the screen, its cells upright squares a whole number of device px wide,
+   * and each bar is its cell pulled out of the screen: its top slides towards `yaw` on screen
+   * (0 = up, 90 = right), by 1 / tan(`pitch`) cells per cell of height. The block no longer slides.
+   */
+  flat: number;
   /** Height of a bar at full value, in cells. */
   height: number;
+  /** Share of their height the bars stand at: 0 = all sunk into the sheet. */
+  level: number;
   /** Bar width, as a share of its cell. */
   bar: number;
   /** Cells of sheet drawn around the block; 0 = endless. */
@@ -59,6 +67,12 @@ export type PivotSettings = {
   bounce: number;
   /** Accent tint of the bars around the pointer. */
   glow: number;
+  /** Edges of the bars and grid of the sheet lit in the accent around the pointer, as the home mosaic's lines. */
+  edge: number;
+  /** Share of its gap a bar under the pointer swells into. */
+  swell: number;
+  /** The block follows the pointer by this share of the screen from its centre to an edge; below 0 it flees. */
+  shift: number;
   /** Times the bars under the pointer split in 2 × 2: 1 = into 4 parts, 2 = into 16 at the pointer; 0 = never. */
   split: number;
   /** How far the parts of a split bar stray from its height, as a share of it. */
@@ -71,6 +85,8 @@ export type PivotSettings = {
   weight: number;
   /** Flat tone of the faces, as a share of the ink, lighter on the tops than on the sides; 0 = bare paper. */
   wash: number;
+  /** Tone added to a top with its value, as a share of the ink at full value. */
+  fill: number;
   /** Width of the edges, in CSS px. */
   outline: number;
   /** Height of the figures, in cells. */
@@ -97,9 +113,11 @@ export const defaults: PivotSettings = {
   pitch: 33,
   follow: 0.16,
   tilt: 0.06,
+  flat: 0,
   cols: 12,
   rows: 7,
   height: 3.6,
+  level: 1,
   bar: 0.76,
   sheet: 5,
   headers: 1,
@@ -116,12 +134,16 @@ export const defaults: PivotSettings = {
   spring: 0.45,
   bounce: 0.45,
   glow: 0.4,
+  edge: 0,
+  swell: 0,
+  shift: 0,
   split: 1,
   spread: 0.3,
   hatch: 7,
   shade: 2,
   weight: 1,
   wash: 0,
+  fill: 0,
   outline: 1.25,
   label: 0.3,
   figures: 0.9,
@@ -162,6 +184,9 @@ export const sober: PivotSettings = {
   spring: 0.6,
   bounce: 0.15,
   glow: 0.8,
+  edge: 1,
+  swell: 0.6,
+  shift: 0.015,
   split: 0,
   weight: 0,
   wash: 0.1,
@@ -193,8 +218,16 @@ export type Reading = {
   y: number;
 };
 
+/** A square grid drawn elsewhere on the page, in client px: one of its corners, and the side of a cell. */
+export type Grid = { x: number; y: number; cell: number };
+
 export type Pivot = {
   set(s: PivotSettings): void;
+  /**
+   * Flat, the sheet takes the grid `grid` gives at each frame, cell for cell, in place of its own
+   * size: the block stays in the middle of the canvas, to the nearest cell. null = its own size.
+   */
+  follow(grid: (() => Grid | null) | null): void;
   /** The sheet's grid on screen in the frame of time t, as requestAnimationFrame gives it; null before the first one. */
   lattice(t: number): Lattice | null;
   destroy(): void;
@@ -266,9 +299,12 @@ const UNIFORMS = [
   "uSheet",
   "uSplit",
   "uWash",
+  "uTone",
   "uCamR",
   "uCamU",
   "uCamD",
+  "uCamA",
+  "uCamB",
   "uPaper",
   "uInk",
   "uAccent",
@@ -281,6 +317,8 @@ const UNIFORMS = [
   "uText",
   "uSel",
   "uFx",
+  "uPtr",
+  "uHot",
   "uFont",
   "uData",
 ] as const;
@@ -336,16 +374,19 @@ export function createPivot(canvas: HTMLCanvasElement, onFrame?: (w: number[], r
   // The view's angles, in rad.
   let yaw = 0;
   let pitch = 0;
+  // The block's shift with the pointer, as a share of the canvas.
+  let slide = [0, 0];
   let time = 0;
   let last = 0;
   let frameNo = 0;
   let raf = 0;
   // Last frame's view: right, up, forward, point at the centre of the screen, px per cell, device
   // px per CSS px, canvas size (device px) and top left (client px), gap, height the rays start from.
-  const cam = { R: [1, 0, 0], U: [0, 1, 0], D: [0, -1, 0], T: [0, 0, 0], zoom: 0, k: 1, W: 0, H: 0, left: 0, top: 0, gap: 0, roof: 0 };
+  const cam = { R: [1, 0, 0], U: [0, 1, 0], D: [0, -1, 0], A: [1, 0, 0], B: [0, 1, 0], T: [0, 0, 0], zoom: 0, k: 1, W: 0, H: 0, left: 0, top: 0, gap: 0, roof: 0 };
   // Time of the frame the view was last set for, and the time since the one before, in s.
   let stamp = -1;
   let dt = 0;
+  let grid: (() => Grid | null) | null = null;
 
   /** Where the ray through client point p ends, in cells, and the bar it meets, if any: as the shader's trace(). */
   const cast = (p: [number, number]): { x: number; z: number; cell: [number, number] | null } | null => {
@@ -365,10 +406,11 @@ export function createPivot(canvas: HTMLCanvasElement, onFrame?: (w: number[], r
     let tz = (cz + (dz > 0 ? 1 : 0) - pz) / dz;
     for (let i = 0; i < 256; i++) {
       if (cx >= 0 && cz >= 0 && cx < cols && cz < rows) {
-        const ax = (cx + gap - px) / dx;
-        const bx = (cx + 1 - gap - px) / dx;
-        const az = (cz + gap - pz) / dz;
-        const bz = (cz + 1 - gap - pz) / dz;
+        const g = gap * Math.min(Math.max(1 - s.swell * heat[cz * cols + cx], 0), 1);
+        const ax = (cx + g - px) / dx;
+        const bx = (cx + 1 - g - px) / dx;
+        const az = (cz + g - pz) / dz;
+        const bz = (cz + 1 - g - pz) / dz;
         const n = Math.max(Math.min(ax, bx), Math.min(az, bz), (hgt[cz * cols + cx] - cam.roof) / D[1]);
         if (n <= Math.min(Math.max(ax, bx), Math.max(az, bz)) && n <= tG) return { x: px + dx * n, z: pz + dz * n, cell: [cx, cz] };
       }
@@ -446,27 +488,57 @@ export function createPivot(canvas: HTMLCanvasElement, onFrame?: (w: number[], r
     yaw += (s.yaw * rad + s.follow * mx - yaw) * ev;
     pitch += (s.pitch * rad + s.tilt * my - pitch) * ev;
     // Kept looking towards +x and +z, from above: the shader only draws the faces seen from there.
+    const flat = s.flat > 0.5;
     const ya = Math.min(Math.max(yaw, 0.06), Math.PI / 2 - 0.06);
     const pi = Math.min(Math.max(pitch, 0.2), 1.45);
     const [sy, cy, sp, cp] = [Math.sin(ya), Math.cos(ya), Math.sin(pi), Math.cos(pi)];
-    const R = [cy, 0, -sy];
-    const U = [sy * sp, cp, cy * sp];
-    const D = [cp * sy, -sp, cp * cy];
     const [y0, p0] = [s.yaw * rad, s.pitch * rad];
-    const spanX = cols * Math.cos(y0) + rows * Math.sin(y0);
-    const spanY = (cols * Math.sin(y0) + rows * Math.cos(y0)) * Math.sin(p0) + s.height * Math.cos(p0);
-    const zoom = s.size * Math.min(W / spanX, H / spanY);
-    const T = [cols / 2, s.height * 0.3, rows / 2];
-    const gap = (1 - s.bar) / 2;
+    let R = [cy, 0, -sy];
+    let U = [sy * sp, cp, cy * sp];
+    let D = [cp * sy, -sp, cp * cy];
+    // A world vector v is v·A to the right and v·B up on screen, in cells.
+    let [A, B] = [R, U];
+    let spanX = cols * Math.cos(y0) + rows * Math.sin(y0);
+    let spanY = (cols * Math.sin(y0) + rows * Math.cos(y0)) * Math.sin(p0) + s.height * Math.cos(p0);
+    // Flat: the sheet lies in the screen, its cells upright squares, and the rays lean, so a bar is
+    // its cell pulled out of the screen: its top slides `lean` cells per cell of height, towards the yaw.
+    const lean = (a: number, b: number) => [Math.sin(a) / Math.tan(b), Math.cos(a) / Math.tan(b)];
+    const [lx, lz] = lean(ya, pi);
+    const [lx0, lz0] = lean(y0, p0);
+    if (flat) {
+      R = [1, 0, 0];
+      U = [0, 0, 1];
+      D = [lx, -1, lz];
+      A = [1, lx, 0];
+      B = [0, lz, 1];
+      spanX = cols + s.height * lx0;
+      spanY = rows + s.height * lz0;
+    }
     const rect = canvas.getBoundingClientRect();
-    Object.assign(cam, { R, U, D, T, zoom, k, W, H, left: rect.left, top: rect.top, gap });
+    const fit = s.size * Math.min(W / spanX, H / spanY);
+    const g = flat && grid ? grid() : null;
+    const zoom = g ? g.cell * k : flat ? Math.max(Math.floor(fit), 1) : fit;
+    slide = [slide[0] + (s.shift * mx - slide[0]) * ev, slide[1] + (s.shift * my - slide[1]) * ev];
+    const [ox, oy] = flat ? [0, 0] : [(slide[0] * W) / zoom, (slide[1] * H) / zoom];
+    const T = [cols / 2, s.height * 0.3, rows / 2].map((v, i) => v - R[i] * ox + U[i] * oy);
+    // Flat, the block and its tallest bars are centred, and the sheet's corner falls on a device px, so every line of the grid does.
+    if (flat) {
+      // Or, following a grid, on the nearest of its corners: `at`, one of them, from the canvas's bottom left.
+      const snap = (size: number, mid: number, at: number, step: number) =>
+        (size / 2 - at - Math.round((size / 2 - mid * zoom - at) / step) * step) / zoom;
+      T[0] = snap(W, (cols + s.height * lx0) / 2, g ? (g.x - rect.left) * k : 0, g ? zoom : 1);
+      T[1] = 0;
+      T[2] = snap(H, (rows + s.height * lz0) / 2, g ? (rect.bottom - g.y) * k : 0, g ? zoom : 1);
+    }
+    const gap = (1 - s.bar) / 2;
+    Object.assign(cam, { R, U, D, A, B, T, zoom, k, W, H, left: rect.left, top: rect.top, gap });
   };
 
   const frame = (t: number) => {
     raf = requestAnimationFrame(frame);
     look(t);
     const still = motion.matches;
-    const { R, U, D, T, zoom, k, W, H, gap } = cam;
+    const { R, U, D, A, B, T, zoom, k, W, H, gap } = cam;
     const n = cols * rows;
 
     // The pointer's ray, against the bars as they were drawn last frame.
@@ -542,7 +614,7 @@ export function createPivot(canvas: HTMLCanvasElement, onFrame?: (w: number[], r
     const tall = (1 + s.spread) ** 2;
     let roof = 0;
     for (let i = 0; i < n; i++) {
-      hgt[i] = Math.max(val[i] * s.height + lift[i], 0);
+      hgt[i] = Math.max(val[i] * s.height + lift[i], 0) * s.level;
       roof = Math.max(roof, hgt[i] * (heat[i] * s.split > 0.15 ? tall : 1));
       tex[i * 4] = hgt[i];
       tex[i * 4 + 1] = Math.min(Math.max(Math.round(val[i] * SCALE), 0), 9999);
@@ -568,26 +640,31 @@ export function createPivot(canvas: HTMLCanvasElement, onFrame?: (w: number[], r
       // Top of bar b, from world to client px.
       const q = [b[0] + 0.5 - T[0], hgt[b[1] * cols + b[0]] - T[1], b[1] + 0.5 - T[2]];
       const dot = (v: number[]) => (q[0] * v[0] + q[1] * v[1] + q[2] * v[2]) * zoom;
-      reading = { range, count, sum, mean: sum / count, x: cam.left + (W / 2 + dot(R)) / k, y: cam.top + (H / 2 - dot(U)) / k };
+      reading = { range, count, sum, mean: sum / count, x: cam.left + (W / 2 + dot(A)) / k, y: cam.top + (H / 2 - dot(B)) / k };
     }
 
     // Glyph boxes are GH atlas px tall; on screen, the shorter of their two sides sets the mip.
-    const short = Math.min(Math.hypot(R[0], U[0]), Math.hypot(R[2], U[2]));
+    const short = Math.min(Math.hypot(A[0], B[0]), Math.hypot(A[2], B[2]));
     gl.viewport(0, 0, W, H);
     gl.uniform2f(u.uResolution, W, H);
     gl.uniform2fv(u.uHover, hover ?? [-1, -1]);
     gl.uniform2f(u.uSheet, s.sheet, s.headers);
     gl.uniform2f(u.uSplit, still ? 0 : s.split, s.spread);
     gl.uniform1f(u.uWash, s.wash);
+    gl.uniform1f(u.uTone, s.fill);
     gl.uniform3fv(u.uCamR, R);
     gl.uniform3fv(u.uCamU, U);
     gl.uniform3fv(u.uCamD, D);
+    gl.uniform3fv(u.uCamA, A);
+    gl.uniform3fv(u.uCamB, B);
     gl.uniform4f(u.uView, T[0], T[1], T[2], zoom);
     gl.uniform4f(u.uGrid, cols, rows, gap, roof);
     gl.uniform4f(u.uFill, s.hatch, s.weight * k, s.outline * k, s.shade);
     gl.uniform4f(u.uText, s.label, Math.max(Math.log2(GH / (s.label * zoom * short)), 0), s.figures, s.lines);
     gl.uniform4fv(u.uSel, reading?.range ?? [-1, -1, -1, -1]);
     gl.uniform4f(u.uFx, s.flash, s.tone, s.glow, s.aa);
+    gl.uniform3f(u.uPtr, hit?.x ?? 0, hit?.z ?? 0, hit && !still ? Math.max(s.spot, 0.5) : 0);
+    gl.uniform2f(u.uHot, s.edge, s.swell);
     gl.uniform3fv(u.uPaper, rgb(s.paper));
     gl.uniform3fv(u.uInk, rgb(s.ink));
     gl.uniform3fv(u.uAccent, rgb(s.accent));
@@ -603,16 +680,19 @@ export function createPivot(canvas: HTMLCanvasElement, onFrame?: (w: number[], r
     set(next) {
       s = next;
     },
+    follow(next) {
+      grid = next;
+    },
     lattice(t) {
       look(t);
-      const { R, U, T, zoom, k, W, H } = cam;
+      const { A, B, T, zoom, k, W, H } = cam;
       if (!zoom) return null;
       // The sheet's corner (0, 0, 0) and one cell along x and along z, from world to client px.
       const at = (v: number[]) => -(T[0] * v[0] + T[1] * v[1] + T[2] * v[2]) * zoom;
       return {
-        o: [cam.left + (W / 2 + at(R)) / k, cam.top + (H / 2 - at(U)) / k],
-        u: [(R[0] * zoom) / k, (-U[0] * zoom) / k],
-        v: [(R[2] * zoom) / k, (-U[2] * zoom) / k],
+        o: [cam.left + (W / 2 + at(A)) / k, cam.top + (H / 2 - at(B)) / k],
+        u: [(A[0] * zoom) / k, (-B[0] * zoom) / k],
+        v: [(A[2] * zoom) / k, (-B[2] * zoom) / k],
       };
     },
     destroy() {

@@ -11,7 +11,7 @@ import {
   type Ledger,
   type LedgerSettings,
 } from "@/components/ledger/renderer";
-import { Color, Range, Section } from "../orb/controls";
+import { Color, Range, Section } from "@/components/home-lab/controls";
 
 export default function LedgerLab() {
   const [settings, setSettings] = useState(defaults);

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { address } from "@/components/ledger/renderer";
-import { createPivot, DATASETS, type Pivot, type PivotSettings, type Reading } from "./renderer";
+import { createPivot, DATASETS, type Grid, type Pivot, type PivotSettings, type Reading } from "./renderer";
 
 const number = (v: number) => Math.round(v).toLocaleString("fr-FR");
 
@@ -22,6 +22,8 @@ type Props = {
   onFrame?: (w: number[], reading: Reading | null) => void;
   /** Called if the browser has no WebGL2. */
   onFail?: () => void;
+  /** The grid a flat sheet takes, asked at each frame (see Pivot.follow). */
+  follow?: (() => Grid | null) | null;
   /** Called with the chart once it is drawn, and with null once it is gone. */
   onPivot?: (pivot: Pivot | null) => void;
   /** Placement of the box, which must be positioned: the chart and the children are laid over it. */
@@ -31,7 +33,7 @@ type Props = {
 };
 
 /** The pivot chart filling its box, with the figure of the bar under the pointer boxed above it as on a printed chart. */
-export default function PivotCanvas({ settings, onFrame, onFail, onPivot, className, style, children }: Props) {
+export default function PivotCanvas({ settings, onFrame, onFail, onPivot, follow, className, style, children }: Props) {
   const root = useRef<HTMLDivElement>(null);
   const tag = useRef<HTMLDivElement>(null);
   const tagText = useRef<HTMLSpanElement>(null);
@@ -74,6 +76,10 @@ export default function PivotCanvas({ settings, onFrame, onFail, onPivot, classN
   useEffect(() => {
     pivot.current?.set(settings);
   }, [settings]);
+
+  useEffect(() => {
+    pivot.current?.follow(follow ?? null);
+  }, [follow]);
 
   return (
     <div ref={root} className={className} style={style}>
