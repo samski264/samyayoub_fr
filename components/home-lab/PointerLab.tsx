@@ -4,8 +4,8 @@ import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react
 import { allSettings } from "@/components/home-lab/allSettings";
 import { ExtraControls } from "@/components/home-lab/ExtraControls";
 import { POINTER } from "@/components/home-lab/pointer";
-import { OrbPointerProvider } from "@/components/orb/OrbPointer";
-import { noPointer, type OrbPointer } from "@/components/orb/renderer";
+import { OrbPointerProvider } from "@/components/webgl/OrbPointer";
+import { noPointer, type OrbPointer } from "@/components/webgl/renderer";
 import { Color, Range, Section } from "./controls";
 
 const KEY = "home-pointer-10";

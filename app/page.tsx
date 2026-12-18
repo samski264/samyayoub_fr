@@ -2,6 +2,7 @@ import Link from 'next/link'
 import Footer from '@/components/Footer'
 import Nav from '@/components/Nav'
 import ProjectEntry, { type Project } from '@/components/ProjectEntry'
+import { animatedPreviews } from '@/components/projectPreviews'
 import { ProjectPage } from '@/components/ProjectTransition'
 import StackWords from '@/components/StackWords'
 
@@ -43,7 +44,7 @@ const SECTIONS: Section[] = [
         description:
           'Reads a foreign car’s registration and gives the French administration’s verdict before you buy. 2026.',
         href: '/immatis',
-        image: '/video/immatis.mp4',
+        image: animatedPreviews.immatis,
         transitionId: 'immatis',
       },
       {
@@ -66,19 +67,19 @@ const SECTIONS: Section[] = [
         label: 'NFC physical certification',
         description: 'standard + core certification system 2024',
         href: '/nfc',
-        image: '/video/nfc_tag_exemple.mp4',
+        image: animatedPreviews.nfc,
       },
       {
         label: 'Vision +',
         description: 'VR concept exploring attention as currency. 2021.',
         href: '/vision',
-        image: '/video/com.Samy_3.mp4',
+        image: animatedPreviews.vision,
       },
       {
         label: 'Fondation Louis Vuitton',
         description: 'Real-time installation, student exibition 2020',
         href: '/flv',
-        image: '/images/flv/out.gif',
+        image: animatedPreviews.flv,
       },
 
     ],

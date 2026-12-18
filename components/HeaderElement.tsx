@@ -1,7 +1,7 @@
-import type { CSSProperties, ReactNode } from 'react'
+import type { ReactElement, ReactNode } from 'react'
 import Image from 'next/image'
 import GlyphGrid from '@/components/GlyphGrid'
-import ProjectHeader from '@/components/ProjectHeader'
+import ProjectHeader, { type ProjectHeaderProps } from '@/components/ProjectHeader'
 
 /*
  * HeaderElement — full-width section combining a banner, the glassmorphic
@@ -15,14 +15,14 @@ import ProjectHeader from '@/components/ProjectHeader'
  * Encart:
  *   `encartPaddingTop` controls how far from the top the card starts (default 229px).
  *   This lets the card straddle the banner/content boundary at any offset.
+ *   Pass `encart` for a card of its own (the mini glass, ProjectGlassHeader);
+ *   otherwise ProjectHeader's, from title, badge, description and buttons.
  *   NoButton variant activates automatically when neither primaryButton nor
  *   secondaryButton is provided.
  *
  * IntroText:
  *   Both `introText` and `bullets` are optional. When omitted the block is hidden.
  */
-
-type HeaderButton = { label: ReactNode; href?: string }
 
 export type Logo = {
   src: string
@@ -32,12 +32,6 @@ export type Logo = {
 }
 
 type HeaderElementProps = {
-  title: ReactNode
-  badge: ReactNode
-  description: ReactNode
-  primaryButton?: HeaderButton
-  secondaryButton?: HeaderButton
-  titleColor?: string
   /** Optional intro paragraph above the bullet list */
   introText?: ReactNode
   /** Optional bullet list items */
@@ -50,25 +44,26 @@ type HeaderElementProps = {
   bannerHeight?: number
   /** Top padding in px before the ProjectEncart card (default 229) */
   encartPaddingTop?: number
-  /** Id shared with the home card: see ProjectHeader. */
-  transitionId?: string
-}
+} & (
+  | {
+      /** The card over the banner, in place of ProjectHeader's. */
+      encart: ReactElement
+    }
+  | Pick<
+      ProjectHeaderProps,
+      'title' | 'badge' | 'description' | 'primaryButton' | 'secondaryButton' | 'titleColor'
+    >
+)
 
-export default function HeaderElement({
-  title,
-  badge,
-  description,
-  primaryButton,
-  secondaryButton,
-  titleColor,
-  introText,
-  bullets,
-  logos,
-  banner,
-  bannerHeight = 281,
-  encartPaddingTop = 229,
-  transitionId,
-}: HeaderElementProps) {
+export default function HeaderElement(props: HeaderElementProps) {
+  const {
+    introText,
+    bullets,
+    logos,
+    banner,
+    bannerHeight = 281,
+    encartPaddingTop = 229,
+  } = props
   const hasIntro = Boolean(introText || bullets?.length)
 
   return (
@@ -100,15 +95,18 @@ export default function HeaderElement({
         className="relative z-10 flex items-start overflow-clip px-[15px] w-full lg:px-px lg:w-[1110px]"
         style={{ paddingTop: encartPaddingTop }}
       >
-        <ProjectHeader
-          title={title}
-          badge={badge}
-          description={description}
-          primaryButton={primaryButton}
-          secondaryButton={secondaryButton}
-          titleColor={titleColor}
-          transitionId={transitionId}
-        />
+        {'encart' in props ? (
+          props.encart
+        ) : (
+          <ProjectHeader
+            title={props.title}
+            badge={props.badge}
+            description={props.description}
+            primaryButton={props.primaryButton}
+            secondaryButton={props.secondaryButton}
+            titleColor={props.titleColor}
+          />
+        )}
       </div>
 
       {/* IntroText — Figma node 187:2201 / 245:4003 (mobile) */}

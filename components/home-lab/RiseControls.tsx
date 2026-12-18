@@ -1,7 +1,7 @@
 "use client";
 
 import { memo, useState, type ReactNode } from "react";
-import type { MeshLight } from "@/components/orb/renderer";
+import type { MeshLight } from "@/components/webgl/renderer";
 import { Color, Range, Section } from "./controls";
 import { allSettings } from "./allSettings";
 import { DS } from "./palette";
@@ -84,7 +84,7 @@ export type Rise = {
   opacity: number;
   blur: number;
   /**
-   * A card the orb has become one with: its bevel, the orb's blue at its edge, its rim and tint
+   * A card the orb has become one with: its bevel, the orb's outer halo, its rim and tint
    * opacity (see GlassSettings.mergedThick).
    */
   mergedThick: number;
@@ -125,6 +125,13 @@ export const RISE: Rise = {
     x: 0.84,
     y: 0.16,
     grain: 0.03,
+    // Drawn to the orb rather than still, as in samy.pen: it reaches out to the orb as it turns.
+    follow: 0.55,
+    lean: 0.2,
+    lag: 1.4,
+    // And as the orb comes back, the light flows back from it.
+    back: 1,
+    drift: 0.5,
   },
   orbEnd: 1,
   orbFuse: 1,
@@ -373,6 +380,12 @@ export default memo(function RiseControls({
         {lightRange("x", "Centre X (0 = gauche)", 0, 1, 0.01)}
         {lightRange("y", "Centre Y (0 = bas)", 0, 1, 0.01)}
         {lightRange("grain", "Grain", 0, 0.2, 0.005)}
+        <p className="mt-3 font-semibold">Avec l’orbe</p>
+        {lightRange("follow", "Couleurs étirées vers l’orbe (part du trajet)", 0, 1, 0.01)}
+        {lightRange("lean", "Centre attiré par l’orbe (part du trajet)", 0, 1, 0.01)}
+        {lightRange("lag", "Retard sur l’orbe (s)", 0.1, 4, 0.05)}
+        {lightRange("back", "Au retour de l’orbe : flux inversé (0 = se rétracte)", 0, 1, 0.05)}
+        {lightRange("drift", "Dérive (0 = fixe)", 0, 1, 0.01)}
       </Section>
 
       <Section title="Orbe">
@@ -431,8 +444,8 @@ export default memo(function RiseControls({
       <Section title="Verre">
         {range("opacity", "Opacité teinte", 0, 1, 0.01)}
         {range("blur", "Flou", 0, 6, 0.1)}
-        {range("mergedThick", "Une avec l’orbe : biseau (px)", 0, 60, 1)}
-        {range("mergedEdge", "Une avec l’orbe : bleu de l’orbe au bord", 0, 1, 0.05)}
+        {range("mergedThick", "Une avec l’orbe : biseau (px), halo deux fois plus large", 0, 60, 1)}
+        {range("mergedEdge", "Une avec l’orbe : intensité du halo extérieur", 0, 1, 0.05)}
         {range("mergedRim", "Une avec l’orbe : liseré", 0, 1, 0.05)}
         {range("mergedOpacity", "Une avec l’orbe : opacité teinte", 0, 1, 0.01)}
       </Section>

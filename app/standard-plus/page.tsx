@@ -2,6 +2,8 @@ import BodyText from '@/components/BodyText'
 import Footer from '@/components/Footer'
 import GlyphGridVideo from '@/components/GlyphGridVideo'
 import HeaderElement from '@/components/HeaderElement'
+import ProjectGlassHeader from '@/components/home-lab/ProjectGlassHeader'
+import { STANDARD_PLUS } from '@/components/home-lab/projects'
 import Nav from '@/components/Nav'
 import { ProjectPage } from '@/components/ProjectTransition'
 import CtaButton from '@/components/standardPlus_designSystem/CtaButton'
@@ -19,15 +21,9 @@ export default function StandardPlus() {
 
       {/* HeaderElement — Figma node 187:2066 */}
       <HeaderElement
-        title="standard +"
-        transitionId="standard-plus"
-        badge="2023 - 2026"
-        titleColor="#56748b"
+        encart={<ProjectGlassHeader project={STANDARD_PLUS} />}
         banner={<GlyphGridVideo className="block h-full w-full" />}
         bannerHeight={420}
-        description="A production platform connecting designers and local workshops through an automated 3D-print pipeline, with cryptographic NFC certification for each piece."
-        primaryButton={{ label: 'See in production', href: 'https://standardplus.app' }}
-        secondaryButton={{ label: 'Github →', href: 'https://github.com/samski264' }}
         introText="standard+ is a platform I designed and engineered end-to-end — a system where each home object is generated on-demand by local 3D printers and certified by a cryptographic NFC chip."
         bullets={[
           '€40K BPI France raised',

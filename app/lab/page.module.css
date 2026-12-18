@@ -1,178 +1,46 @@
-/*
- * The / page of samy.pen under its hero, on the 2376 px frame (--u: one design pixel, see .wide in
- * components/home-lab/home.module.css). Widths are shares of the 1872 px column, so the rows keep
- * the design's proportions; text, padding and radii are in design pixels.
- */
+/* Pencil /: Project Entries follows the Top Row, in the same 1280 px column. */
 .content {
   display: flex;
   flex-direction: column;
-  gap: calc(98 * var(--u));
-  /* 98 px under the Top Row, in the flow before it (see .wide .intro in home.module.css). */
-  padding: calc(98 * var(--u)) calc(252 / 2376 * 100%) calc(200 * var(--u));
+  gap: 98px;
+  padding: 98px var(--lab-inset) 200px;
 }
 
 .entries {
-  display: flex;
-  flex-direction: column;
-  gap: calc(24 * var(--u));
+  display: grid;
+  gap: 24px;
 }
 
-.row {
-  display: flex;
-  align-items: flex-start;
+.heroRow {
+  /* The 710px card starts at y=100 inside the 808px row in the reference. */
+  height: 808px;
+  padding-top: 100px;
 }
 
-.first {
-  padding-block: calc(100 * var(--u));
+.fullRow {
+  min-height: 699px;
 }
 
-.card {
-  display: flex;
-  flex: none;
-  flex-direction: column;
-  gap: calc(20 * var(--u));
-  padding: calc(24 * var(--u));
-  overflow: hidden;
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
 }
 
-.picture {
-  position: relative;
-  flex: 1;
-  min-height: 0;
-  overflow: hidden;
-  border-radius: calc(12 * var(--u));
-}
-
-.picture img {
-  object-fit: cover;
-}
-
-.footer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: calc(12 * var(--u)) calc(16 * var(--u));
-  color: #000;
-}
-
-.text {
-  display: flex;
-  flex: 1 1 calc(320 * var(--u));
-  flex-direction: column;
-  gap: calc(4 * var(--u));
-  min-width: 0;
-}
-
-.title {
-  font-size: calc(33 * var(--u));
-  font-weight: 400;
-  line-height: normal;
-  letter-spacing: -0.08em;
-}
-
-/* The description style of the design system: 16 px, muted, as under the titles of / and the projects. */
-.description {
-  max-width: calc(560 * var(--u));
-  font-size: calc(16 * var(--u));
-  font-weight: 400;
-  line-height: 1.3;
-  letter-spacing: -0.02em;
-  color: #afafaf;
-}
-
-.actions {
-  display: flex;
-  align-items: center;
-  gap: calc(8 * var(--u));
-  margin-left: auto;
-}
-
-.year {
-  margin-right: calc(8 * var(--u));
-  font-size: calc(16 * var(--u));
-  letter-spacing: -0.025em;
-  white-space: nowrap;
-}
-
-.button {
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  gap: calc(10 * var(--u));
-  padding: calc(6 * var(--u)) calc(16 * var(--u)) calc(6 * var(--u)) calc(6 * var(--u));
-  border-radius: calc(40 * var(--u));
-  background: #0a0a0c;
-  font-size: calc(14 * var(--u));
-  font-weight: 600;
-  letter-spacing: -0.03em;
-  color: #fff;
-  white-space: nowrap;
-}
-
-.button svg {
-  width: calc(32 * var(--u));
-  height: calc(32 * var(--u));
-}
-
-.open {
-  color: #46f0cf;
-}
-
-.siteFooter {
-  display: flex;
-  flex-direction: column;
-  gap: calc(24 * var(--u));
-  width: min(100%, calc(720 * var(--u)));
-  color: #000;
-}
-
-.callout {
-  font-size: calc(24 * var(--u));
-  font-weight: 300;
-}
-
-.meta {
-  display: flex;
-  justify-content: space-between;
-  font-size: calc(10 * var(--u));
-  font-weight: 300;
-  color: #afafaf;
-}
-
-.links {
-  display: flex;
-  gap: calc(32 * var(--u));
-}
-
-.links a {
-  transition: color 200ms;
-}
-
-.links a:hover {
-  color: #000;
-}
-
-/* Phones: one card per row, after the first screen (see .canvas in home.module.css). */
 @container (max-width: 767px) {
   .content {
+    gap: 48px;
+    padding-block: 24px 0;
+  }
+
+  .heroRow,
+  .fullRow {
+    height: auto;
+    min-height: 0;
     padding: 0;
   }
 
-  .row {
-    flex-direction: column;
-    row-gap: calc(24 * var(--u));
-  }
-
-  .first {
-    padding-block: 0;
-  }
-
-  .card {
-    width: 100% !important;
-  }
-
-  .meta {
-    flex-direction: column;
-    gap: calc(12 * var(--u));
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

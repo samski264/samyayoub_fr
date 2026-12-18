@@ -1,27 +1,37 @@
 "use client";
 
 import { useEffect, useRef, type ComponentProps } from "react";
-import LedGlyph, { lit } from "@/components/pen/LedGlyph";
-import { ball } from "./GlassOrbit";
+import LedGlyph, { isLit } from "@/components/webgl/LedGlyph";
+import { idle, onWake } from "@/components/webgl/tools/idle";
+import { ball } from "./ball";
 import { DS } from "./palette";
 
-// One loop for every matrix on the page: each is given the time and the time since the last frame, in s.
+// One loop for every matrix on the page: each is given the time and the time since the last frame,
+// in s. It stops while the visitor is away (see idle), all of them still where they are: by then
+// what the pointer set moving has settled. It goes on when they come back.
 const live = new Set<(t: number, dt: number) => void>();
 let raf = 0;
 let last = 0;
+let clock = 0;
+let unwake = () => {};
 const tick = (now: number) => {
-  raf = live.size ? requestAnimationFrame(tick) : 0;
+  raf = live.size && !idle() ? requestAnimationFrame(tick) : 0;
   const dt = last ? Math.min((now - last) / 1000, 0.1) : 0;
-  last = now;
-  for (const draw of live) draw(now / 1000, dt);
+  last = raf ? now : 0;
+  clock += dt;
+  for (const draw of live) draw(clock, dt);
+};
+const start = () => {
+  if (!raf && live.size) raf = requestAnimationFrame(tick);
 };
 const join = (draw: (t: number, dt: number) => void) => {
+  if (!live.size) unwake = onWake(start);
   live.add(draw);
-  if (!raf) {
-    last = 0;
-    raf = requestAnimationFrame(tick);
-  }
-  return () => void live.delete(draw);
+  start();
+  return () => {
+    live.delete(draw);
+    if (!live.size) unwake();
+  };
 };
 
 // Light levels of an LED, from off to the glyph's colour.
@@ -39,24 +49,27 @@ const clamp = (v: number) => Math.min(Math.max(v, 0), 1);
  */
 export default function LiveLed(props: ComponentProps<typeof LedGlyph>) {
   const root = useRef<HTMLSpanElement>(null);
-  const { glyph, color, grid } = props;
+  const { glyph, color, grid, matrix = "round" } = props;
 
   useEffect(() => {
-    if (glyph == "plus" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if ((glyph !== "arrow" && glyph !== "disc") || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const svg = root.current!.querySelector("svg")!;
     const card = svg.closest("[data-glass]") ?? svg;
     // What the pointer must be over: the arrow's own link, the card for the others.
     const target = (glyph == "arrow" ? svg.closest("a, button") : null) ?? card;
     const n = Math.max(5, Math.floor(grid));
     // The LEDs, after the disc behind them: where each is, -1..1, and the level it shows.
-    const leds = [...svg.querySelectorAll("circle")].slice(1).map((el) => ({
-      el,
-      u: (+el.getAttribute("cx")! / n) * 2 - 1,
-      v: (+el.getAttribute("cy")! / n) * 2 - 1,
-      fill: el.getAttribute("fill")!,
-      level: -1,
-      still: el.getAttribute("fill") == color ? 1 : 0,
-    }));
+    const leds = [...svg.querySelectorAll("[data-led]")].map((el) => {
+      const i = Number(el.getAttribute("data-led"));
+      return {
+        el,
+        u: (((i % n) + 0.5) / n) * 2 - 1,
+        v: ((Math.floor(i / n) + 0.5) / n) * 2 - 1,
+        fill: el.getAttribute("fill")!,
+        level: -1,
+        still: el.getAttribute("fill") == color ? 1 : 0,
+      };
+    });
     const fills = Array.from({ length: LEVELS + 1 }, (_, i) =>
       i == 0
         ? DS.ledOff
@@ -85,7 +98,7 @@ export default function LiveLed(props: ComponentProps<typeof LedGlyph>) {
         const next = over || run % 2 > 0 ? run + dt * 2.6 : run;
         run = !over && Math.floor(next / 2) > Math.floor(run / 2) ? 0 : next;
         const shift = (Math.round(((run % 2) * n) / 2) * 2) / n;
-        level = (u, v) => (lit.arrow(((((u - shift + 1) % 2) + 2) % 2) - 1, v) ? 1 : 0);
+        level = (u, v) => (isLit("arrow", ((((u - shift + 1) % 2) + 2) % 2) - 1, v, matrix) ? 1 : 0);
       } else {
         heat = clamp(heat + (over ? dt : -dt) * 4);
         const r = card.getBoundingClientRect();
@@ -111,7 +124,7 @@ export default function LiveLed(props: ComponentProps<typeof LedGlyph>) {
       target.removeEventListener("pointerleave", leave);
       for (const led of leds) led.el.setAttribute("fill", led.fill);
     };
-  }, [glyph, color, grid]);
+  }, [glyph, color, grid, matrix]);
 
   return (
     <span ref={root} className="contents">

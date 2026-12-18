@@ -1,4 +1,4 @@
-import { VERT } from "@/components/orb/shaders";
+import { VERT } from "@/components/webgl/shaders";
 import { SIGNAL } from "./shaders";
 
 /** The glyphs, in the shader's order, laid out 3 × 3 over the screen: each lights up under the pointer. */

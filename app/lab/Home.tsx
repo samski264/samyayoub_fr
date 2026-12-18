@@ -1,5 +1,6 @@
 "use client";
 
+import "@fontsource/ibm-plex-sans/latin-600.css";
 import {
   useMemo,
   useRef,
@@ -127,8 +128,8 @@ export default function Home({ children }: { children: ReactNode }) {
         riseDefaults={RISE_DEFAULTS}
         title={
           <>
-            I’m Samy,
-            {"\n"}a <strong>product engineer.</strong>
+       Product engineer
+       for the physical world.
           </>
         }
         hero={(orb, scroll, slot) => (

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import GlassPanel from "@/components/glass/GlassPanel";
-import LedGlyph, { type Glyph } from "@/components/pen/LedGlyph";
+import LedGlyph, { type Glyph } from "@/components/webgl/LedGlyph";
 import PenShader from "@/app/lab/archive/_shared/pen/PenShader";
 import type { PenImage } from "@/app/lab/archive/_shared/pen/shader";
 import styles from "@/components/home-lab/home.module.css";

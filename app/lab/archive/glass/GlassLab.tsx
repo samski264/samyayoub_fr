@@ -6,8 +6,8 @@ import SecondaryButton from "@/components/SecondaryButton";
 import GlassCanvas from "./GlassCanvas";
 import GlassPanel from "@/components/glass/GlassPanel";
 import { defaults, type GlassSettings } from "./renderer";
-import { crystal, ice, type Orb, type OrbSettings } from "@/components/orb/renderer";
-import OrbBackdrop from "@/components/orb/OrbBackdrop";
+import { crystal, ice, type Orb, type OrbSettings } from "@/components/webgl/renderer";
+import OrbBackdrop from "@/components/webgl/OrbBackdrop";
 
 const IMAGES = [
   ["Champ de colza", "/landscapes/champ-colza.png"],

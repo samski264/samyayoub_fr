@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, type CSSProperties } from "react";
-import { useOrbPointer } from "@/components/orb/OrbPointer";
-import { createOrb, type Orb, type OrbSettings } from "@/components/orb/renderer";
+import { useOrbPointer } from "@/components/webgl/OrbPointer";
+import { createOrb, type Orb, type OrbSettings } from "@/components/webgl/renderer";
+import { RESTORE_WAIT, useRetries } from "@/components/webgl/tools/contextManager";
 
 type Props = {
   settings: OrbSettings;
@@ -28,6 +29,8 @@ export default function OrbBackdrop({
   const root = useRef<HTMLDivElement>(null);
   const orb = useRef<Orb | null>(null);
   const pointer = useOrbPointer();
+  // A new canvas, with its orb, each time its context is lost for good.
+  const [life, retry] = useRetries();
 
   useEffect(() => {
     if (hosted) {
@@ -40,24 +43,29 @@ export default function OrbBackdrop({
         orb.current = null;
       };
     }
-    // Created here, not by React: a remount (Strict Mode) needs a fresh canvas and context.
+    // Created here, not by React: a remount (Strict Mode), or a context lost for good, needs a
+    // fresh canvas and context.
     const canvas = document.createElement("canvas");
     canvas.className = "block h-full w-full";
     root.current!.append(canvas);
-    const r = createOrb(canvas);
+    const r = createOrb(canvas, false, retry);
+    // Just after a loss, the GPU may not give a context yet.
+    const wait = !r && life ? window.setTimeout(retry, RESTORE_WAIT) : 0;
     orb.current = r;
     onOrb(r);
     return () => {
+      clearTimeout(wait);
       onOrb(null);
       r?.destroy();
       canvas.remove();
       orb.current = null;
     };
-  }, [onOrb, hosted]);
+  }, [onOrb, hosted, life, retry]);
 
+  // Given again to a new orb.
   useEffect(() => {
     orb.current?.set(pointer ? { ...settings, ...pointer } : settings);
-  }, [settings, pointer, hosted]);
+  }, [settings, pointer, hosted, life]);
 
   return <div ref={root} aria-hidden="true" className={className} style={style} />;
 }

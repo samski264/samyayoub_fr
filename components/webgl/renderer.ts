@@ -1,4 +1,6 @@
 import { BLUR, ORB, POST, POST_COPY, VERT } from "./shaders";
+import { guard, watchContext } from "@/components/webgl/tools/contextManager";
+import { idle, onWake } from "@/components/webgl/tools/idle";
 
 /**
  * Effects of the pointer, followed over the whole window so that layers on top don't block it.
@@ -135,7 +137,39 @@ export type MeshLight = {
   x: number;
   y: number;
   grain: number;
+  /**
+   * How far its colours reach out to the ball, each drawn out from its place toward it as a streak
+   * that thins on its way: up to this share of the way there; 0 = still, as in samy.pen.
+   */
+  follow: number;
+  /** Share of the way to the ball its centre comes, the whole light with it; 0 = it stays put. */
+  lean: number;
+  /** Time its colours take to catch up with the ball, in s; each its own, so they trail like a liquid. */
+  lag: number;
+  /**
+   * As the ball comes back towards it, how much it flows the other way: from the ball back to its
+   * place, its colours drawn out all the way to the ball, thick there and thinning towards home;
+   * 0 = it only draws back in. Once the ball stops coming, it flows out to it again.
+   */
+  back: number;
+  /** Drift of the colours and of the folds on their own, as mesh-light.glsl's u_drift; 0 = still. */
+  drift: number;
 };
+
+// Where the light's colours sit around its centre, in its scale (mesh-light.glsl's pt() calls):
+// tint, cold, shade, light, paper, warm.
+const MESH_AT = [
+  [0, 0],
+  [0.24, 0.16],
+  [-0.16, 0.22],
+  [0.1, 0.42],
+  [-0.03, 0.13],
+  [0.32, 0.5],
+];
+// How much of MeshLight.follow each one takes (the paper none: it stays the light's ground), and
+// its lag, as a share of MeshLight.lag.
+const MESH_REACH = [1, 0.6, 0.4, 0.8, 0, 0.45];
+const MESH_LAG = [1, 1.4, 1.8, 0.75, 1, 2.2];
 
 export type OrbSettings = OrbPointer & {
   /** Ball radius, as a share of half the short side of the screen. */
@@ -248,6 +282,11 @@ export type OrbSettings = OrbPointer & {
    * that share of the ball's radius, 0 = the ball as it is.
    */
   meshLightEdge: [number, number, number];
+  /**
+   * The page's scroll, in screen heights: going back up it, the light flows back from the ball, as
+   * when the ball comes back towards it (see MeshLight.back).
+   */
+  meshLightScroll: number;
 };
 
 /** Clear ball refracting a window, as a crystal ball photographed out of focus in a dark room. */
@@ -307,6 +346,7 @@ export const crystal: OrbSettings = {
   meshLightFuse: 0,
   meshLightLens: [0, 0, 0],
   meshLightEdge: [0, 0, 0],
+  meshLightScroll: 0,
   ...noPointer,
 };
 
@@ -367,6 +407,15 @@ export type OrbFrame = {
   card: number[];
   /** How much its outline lies on a glass card's (see Orb.aim), 0 to 1. */
   merge: number;
+  /**
+   * With a mesh light, each of its colours as a streak, from its place to where the ball has drawn
+   * it (see MeshLight.follow): x, y, then x, y, in screen heights from the bottom left; 6 × 4 values.
+   */
+  mesh: number[];
+  /** Phase of the light's folds as they drift, in rad. */
+  meshPhase: number;
+  /** How much the light flows back from the ball rather than out to it (see MeshLight.back), 0 to 1. */
+  meshEbb: number;
   /** Dimples and their radius. */
   dimples: number;
   dimpleSize: number;
@@ -491,6 +540,7 @@ const UNIFORMS = [
   "uMeshCol",
   "uMeshShape",
   "uMeshPlace",
+  "uMeshPts",
   "uBall",
   "uBallBox",
   "uBallLens",
@@ -720,7 +770,8 @@ export function orbPainter(gl: WebGL2RenderingContext, copy = false): OrbPainter
       if (ml) {
         gl.uniform3fv(post.u.uMeshCol, [ml.tint, ml.cold, ml.shade, ml.light, ml.warm].flatMap(srgb));
         gl.uniform4f(post.u.uMeshShape, ml.strength, ml.warmMix, ml.sharp, ml.reach);
-        gl.uniform4f(post.u.uMeshPlace, ml.scale, ml.warp, ml.x, ml.y);
+        gl.uniform4f(post.u.uMeshPlace, ml.scale, ml.warp, f.meshPhase, f.meshEbb);
+        gl.uniform4fv(post.u.uMeshPts, f.mesh);
         const [x, y, r, bx, by] = outline(f);
         gl.uniform4f(post.u.uBall, x, y, r, s.meshLightFuse);
         gl.uniform2f(post.u.uBallBox, bx, by);
@@ -741,18 +792,21 @@ export function orbPainter(gl: WebGL2RenderingContext, copy = false): OrbPainter
 
 /**
  * The orb drawn into `canvas`, in a WebGL2 context of its own; null without WebGL2.
+ * Stopped while the page is hidden, and through the losses of its context; `dead` when it is lost
+ * for good (see watchContext).
  * Hosted, `canvas` is any element, which only gives the image its place and size: the orb has no
  * context, and the host given to it (see Orb.host) runs its frames and draws it in its own.
  */
-export function createOrb(canvas: HTMLCanvasElement): Orb | null;
+export function createOrb(canvas: HTMLCanvasElement, hosted?: false, dead?: () => void): Orb | null;
 export function createOrb(canvas: HTMLElement, hosted: true): Orb;
-export function createOrb(canvas: HTMLElement, hosted = false): Orb | null {
+export function createOrb(canvas: HTMLElement, hosted = false, dead?: () => void): Orb | null {
   const gl = hosted ? null : (canvas as HTMLCanvasElement).getContext("webgl2", { antialias: false, depth: false });
   if (!hosted && !gl) return null;
 
   let s = { ...crystal };
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
-  let painter = gl && orbPainter(gl);
+  // Made in the first frame, and again in the first after the context is restored.
+  let painter: OrbPainter | null = null;
   // Hosted: the host's request for a frame, once it has taken the orb.
   let request: (() => void) | null = null;
   let raf = 0;
@@ -799,6 +853,21 @@ export function createOrb(canvas: HTMLElement, hosted = false): Orb | null {
   // Tile size change at the pointer: its centre in the image's device px, and how much of it is on (0..1).
   let warpAt = [0, 0];
   let warp = 0;
+  // The mesh light drawn toward the ball (see MeshLight.follow): the shift of its centre, then each
+  // colour's reach, in screen heights, as x, y and their velocities; null until it has a light.
+  let lean: number[] | null = null;
+  const reach = MESH_AT.map(() => [0, 0, 0, 0]);
+  // Time of its drift, s, and the phase of its folds.
+  let clock = 0;
+  let phase = 0;
+  // The ball's distance from the light's place last frame, in screen heights (-1 = none yet), how
+  // fast it comes back towards it, smoothed, in screen heights per s, and the flow back it gives.
+  let gap = -1;
+  let coming = 0;
+  // The page's scroll last frame (see OrbSettings.meshLightScroll), and how fast it goes back up, the same way.
+  let scrolled = 0;
+  let rising = 0;
+  let ebb = 0;
   const f: OrbFrame = {
     s,
     w: 1,
@@ -823,6 +892,9 @@ export function createOrb(canvas: HTMLElement, hosted = false): Orb | null {
     box: [0, 0],
     card: [0, 0, 0, 0, 0],
     merge: 0,
+    mesh: new Array(24).fill(0),
+    meshPhase: 0,
+    meshEbb: 0,
     heat: new Uint8Array(1),
     hw: 1,
     heatId: 0,
@@ -844,10 +916,12 @@ export function createOrb(canvas: HTMLElement, hosted = false): Orb | null {
     last = now;
     const t0 = performance.now();
     const still = motion.matches ? 0 : 1;
-    morph += dt * s.flow * still;
-    tick++;
+    // Its motion of its own (flow, spin, drifts, grain) stands still while the visitor is away.
+    const free = still && !idle() ? 1 : 0;
+    morph += dt * s.flow * free;
+    tick += free;
     if (!drag) {
-      yaw += (s.spin * still + vy) * dt;
+      yaw += (s.spin * free + vy) * dt;
       pitch += vp * dt;
       const k = Math.exp(-dt * 2.5);
       vy *= k;
@@ -855,8 +929,8 @@ export function createOrb(canvas: HTMLElement, hosted = false): Orb | null {
     }
 
     // The dimples drift on their own, at two paces so the pattern does not come back the same.
-    cupYaw += (s.dimpleDrift || 0) * dt * still;
-    cupPitch += (s.dimpleDrift || 0) * 0.37 * dt * still;
+    cupYaw += (s.dimpleDrift || 0) * dt * free;
+    cupPitch += (s.dimpleDrift || 0) * 0.37 * dt * free;
 
     // With inertia, they glide on at the speed the pointer left them, which dies out.
     if (s.dimpleInertia > 0 && still) {
@@ -1062,8 +1136,67 @@ export function createOrb(canvas: HTMLElement, hosted = false): Orb | null {
     const light = ((s.light + fx[4]) * Math.PI) / 180;
     const glow = s.glow + s.shine * fx[5];
 
+    // The mesh light reaching out to the ball: each colour drawn out from its place toward the
+    // ball's centre, its centre coming some of the way too, each at its own pace; in screen heights.
+    const ml = s.meshLight;
+    let mesh = f.mesh;
+    if (ml) {
+      const a = w / h;
+      const bx = w * (0.5 + ox);
+      const ball = [(s.mirror ? w - bx : bx) / h, 0.5 + oy];
+      const home = [ml.x * a, ml.y];
+      const lag = Math.max(ml.lag, 0.05);
+      clock += dt * free;
+      phase += dt * free * ml.drift * 0.15;
+      // Critically damped, reached in about `tau` s; at once the first time and with reduced motion.
+      const snap = !lean || !still;
+      const spring = (v: number[], goal: number[], tau: number) => {
+        if (snap) {
+          v.splice(0, 4, goal[0], goal[1], 0, 0);
+          return;
+        }
+        const om = 4 / tau;
+        for (let n = Math.ceil(dt * 240), st = dt / n; n > 0; n--)
+          for (let i = 0; i < 2; i++) {
+            v[i + 2] += (om * om * (goal[i] - v[i]) - 2 * om * v[i + 2]) * st;
+            v[i] += v[i + 2] * st;
+          }
+      };
+      const body = (lean ??= [0, 0, 0, 0]);
+      // The body of the light is slower than what it reaches out with.
+      spring(body, [(ball[0] - home[0]) * ml.lean, (ball[1] - home[1]) * ml.lean], lag * 1.6);
+      // The ball coming back towards the light's place, or the page going back up, turns the flow
+      // the other way: at once as they do, slowly back out once they no longer do. The ball's slow
+      // turn around a card hardly counts, and a jump (a resize, a jump in the page) not at all.
+      const dist = Math.hypot(ball[0] - home[0], ball[1] - home[1]);
+      const page = s.meshLightScroll;
+      if (snap) [gap, coming, scrolled, rising, ebb] = [dist, 0, page, 0, 0];
+      else if (dt) {
+        const k = 1 - Math.exp(-dt / 0.15);
+        const v = Math.abs(gap - dist) < 0.25 ? (gap - dist) / dt : 0;
+        const u = Math.abs(scrolled - page) < 0.5 ? (scrolled - page) / dt : 0;
+        coming += (v - coming) * k;
+        rising += (u - rising) * k;
+        [gap, scrolled] = [dist, page];
+        const goal = ml.back * Math.max(smoothstep(0.08, 0.4, coming), smoothstep(0.1, 0.6, rising));
+        ebb += (goal - ebb) * (1 - Math.exp(-dt / (goal > ebb ? 0.3 : lag)));
+      }
+      const sc = ml.scale;
+      const go = ml.drift * 0.05 * sc;
+      mesh = MESH_AT.flatMap(([x, y], i) => {
+        const at = [
+          home[0] + body[0] + x * sc + go * Math.sin(clock * 0.21 + i + 1),
+          home[1] + body[1] + y * sc + go * Math.cos(clock * 0.17 + (i + 1) * 1.7),
+        ];
+        // Flowing back, all the way to the ball.
+        const k = ml.follow && MESH_REACH[i] * (ml.follow + ebb * (1 - ml.follow));
+        spring(reach[i], [(ball[0] - at[0]) * k, (ball[1] - at[1]) * k], lag * MESH_LAG[i]);
+        return [at[0], at[1], at[0] + reach[i][0], at[1] + reach[i][1]];
+      });
+    } else lean = null;
+
     const sk = [lw, lh, morph, ay, ap, size, dimples, dimpleSize, ...drawnOut, cupYaw, cupPitch, s.dimpleBack || 0, s.dimpleGather ?? 0.2, s.dimpleVary ?? 0.225, ox, oy, light];
-    const pk = [w, h, glow, push, push && warpAt[0], push && warpAt[1], f.heatId, tile, ...card, merge];
+    const pk = [w, h, glow, push, push && warpAt[0], push && warpAt[1], f.heatId, tile, ...card, merge, ...mesh, phase, ebb];
     if (sceneDirty || moved(sk, sceneKey)) {
       sceneKey = sk;
       f.scene++;
@@ -1087,6 +1220,9 @@ export function createOrb(canvas: HTMLElement, hosted = false): Orb | null {
       box: drawnOut,
       card,
       merge,
+      mesh,
+      meshPhase: phase,
+      meshEbb: ebb,
       dimples,
       dimpleSize,
       cup,
@@ -1103,16 +1239,24 @@ export function createOrb(canvas: HTMLElement, hosted = false): Orb | null {
     // Under a white ground the image stays white: drawn once, then the loop waits for new settings.
     const white = covered(s, w / h);
     const changed = f.version != painted;
-    const fresh = changed || !!(f.grain && s.grain && !white);
+    // The grain is new every frame, but the image stays the same.
+    const grain = !!(free && f.grain && s.grain && !white);
+    const fresh = changed || grain;
     if (fresh) {
-      painter?.paint(f, null, w, h);
+      if (gl) guard(gl, () => (painter ??= orbPainter(gl)).paint(f, null, w, h));
       frames++;
       painted = f.version;
     }
     if (changed) for (const cb of listeners) cb();
     cpu += performance.now() - t0;
-    if (white) last = 0;
-    return [fresh, !white && onScreen];
+    // Another frame while it still moves, settling or of its own, and after the first one since it
+    // stopped, which has no time to move on. Once the visitor is away (see idle) it stops where it
+    // is: what they set moving has all but settled, the slowest of it (the light's lag) by far less
+    // than a pixel. Stopped, it starts again from where it was, on the pointer, the scroll, a
+    // resize, new settings or aim, and the visitor's return.
+    const more = !white && onScreen && (!dt || (!idle() && changed) || grain);
+    if (!more) last = 0;
+    return [fresh, more];
   };
 
   const frame = (now: number) => {
@@ -1124,7 +1268,7 @@ export function createOrb(canvas: HTMLElement, hosted = false): Orb | null {
   const start = () => {
     if (!onScreen) return;
     if (hosted) request?.();
-    else if (!raf && !gl!.isContextLost()) raf = requestAnimationFrame(frame);
+    else if (!raf && !gl!.isContextLost() && !document.hidden) raf = requestAnimationFrame(frame);
   };
   const stop = () => {
     cancelAnimationFrame(raf);
@@ -1137,9 +1281,11 @@ export function createOrb(canvas: HTMLElement, hosted = false): Orb | null {
     canvas.setPointerCapture(e.pointerId);
     drag = [e.clientX, e.clientY, e.timeStamp];
     vy = vp = 0;
+    start();
   };
   const move = (e: PointerEvent) => {
     if (!drag) return;
+    start();
     const dt = Math.max((e.timeStamp - drag[2]) / 1000, 1e-3);
     const dx = (e.clientX - drag[0]) * 0.006;
     const dy = (e.clientY - drag[1]) * 0.006;
@@ -1151,29 +1297,24 @@ export function createOrb(canvas: HTMLElement, hosted = false): Orb | null {
   };
   const up = () => {
     drag = null;
+    start();
   };
   const point = (e: PointerEvent) => {
     // Back in the window, maybe far from where it left: that jump is not travel.
     if (away) seen = null;
     away = false;
     ptr = [e.clientX, e.clientY];
+    start();
   };
   // A lifted finger, or a mouse out of the window unless held, lets the effects settle back.
   const lift = (e: PointerEvent) => {
     if (e.pointerType != "mouse") ptr = null;
+    start();
   };
   const out = (e: MouseEvent) => {
     if (e.relatedTarget) return;
     if (s.hold) away = true;
     else ptr = null;
-  };
-  const lost = (e: Event) => {
-    e.preventDefault();
-    stop();
-  };
-  const restored = () => {
-    painter = orbPainter(gl!);
-    painted = -1;
     start();
   };
   const io = new IntersectionObserver(([e]) => {
@@ -1181,19 +1322,36 @@ export function createOrb(canvas: HTMLElement, hosted = false): Orb | null {
     if (onScreen) start();
     else stop();
   });
+  // Its size, and where it is sent (see aim), which may follow the page.
+  const ro = new ResizeObserver(() => start());
+  const unwake = onWake(start);
 
   canvas.addEventListener("pointerdown", down);
   canvas.addEventListener("pointermove", move);
   canvas.addEventListener("pointerup", up);
   canvas.addEventListener("pointercancel", up);
-  canvas.addEventListener("webglcontextlost", lost);
-  canvas.addEventListener("webglcontextrestored", restored);
+  // Hosted, the host keeps its context.
+  const unwatch = gl
+    ? watchContext(gl, {
+        lost: stop,
+        restored() {
+          painter = null;
+          painted = -1;
+          start();
+        },
+        hidden: stop,
+        shown: start,
+        dead,
+      })
+    : () => {};
   addEventListener("pointermove", point, { passive: true });
   addEventListener("pointerdown", point, { passive: true });
   addEventListener("pointerup", lift);
   addEventListener("pointercancel", lift);
   document.addEventListener("mouseout", out);
+  addEventListener("scroll", start, { passive: true });
   io.observe(canvas);
+  ro.observe(canvas);
   start();
 
   return {
@@ -1237,13 +1395,15 @@ export function createOrb(canvas: HTMLElement, hosted = false): Orb | null {
     destroy: () => {
       stop();
       io.disconnect();
+      ro.disconnect();
+      unwake();
+      removeEventListener("scroll", start);
       listeners.clear();
       canvas.removeEventListener("pointerdown", down);
       canvas.removeEventListener("pointermove", move);
       canvas.removeEventListener("pointerup", up);
       canvas.removeEventListener("pointercancel", up);
-      canvas.removeEventListener("webglcontextlost", lost);
-      canvas.removeEventListener("webglcontextrestored", restored);
+      unwatch();
       removeEventListener("pointermove", point);
       removeEventListener("pointerdown", point);
       removeEventListener("pointerup", lift);

@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, type RefObject } from "react";
-import type { Orb } from "@/components/orb/renderer";
+import type { Orb } from "@/components/webgl/renderer";
 import { useGlassLayers } from "@/components/glass/GlassCanvas";
+import { idle } from "@/components/webgl/tools/idle";
 import { ledPainter, type LedPainter, type Look } from "./ledPanel";
 import { DS } from "./palette";
 
@@ -181,10 +182,10 @@ type Props = {
   /** Scroll, in screen heights. */
   scroll: number;
   /**
-   * The schemas' room in the introduction's block: they are drawn in it, scrolling with the text,
-   * and it takes their size. Without it, held on the screen `gap` under the last line.
+   * The fixed room in the introduction: the schemas are drawn inside it, scrolling with the text.
+   * Without it, held on the screen `gap` under the last line.
    */
-  slot?: RefObject<HTMLElement | null>;
+  slot?: HTMLElement | null;
 };
 
 /**
@@ -217,7 +218,7 @@ export default function SignalHero({
   useEffect(() => {
     if (!glass) return;
     // In the block's room when there is one, scrolling with the text; otherwise held on the screen.
-    const room = slot?.current;
+    const room = slot;
     const still = matchMedia("(prefers-reduced-motion: reduce)");
     const wide = matchMedia("(min-width: 768px)");
     let layers: Grid[] = [];
@@ -259,16 +260,12 @@ export default function SignalHero({
       const s = conf.current;
       const per = Math.max(Math.round(s.per), 1);
       const tile = f.tile / f.k;
-      const cell = tile * per;
       const W = Math.max(Math.floor(s.width / per), 4);
       const H = Math.max(Math.floor(s.height / per), 4);
-      // The block holds the schemas: its room takes their size.
-      if (room) {
-        const [w, h] = [`${W * cell}px`, `${H * cell}px`];
-        if (room.style.width != w) room.style.width = w;
-        if (room.style.height != h) room.style.height = h;
-      }
       const r = room?.getBoundingClientRect();
+      // Fit the LEDs inside the Pencil slot without shifting the projects when the tile size changes.
+      const cell = r ? Math.min(tile * per, r.width / W, r.height / H) : tile * per;
+      if (cell <= 0) return null;
       if (layers[0]?.W != W || layers[0].H != H || layers[0].fine != per < 2) {
         cells = new Uint8Array(W * H * 4);
         layers = [0, 1].map(() => ({
@@ -278,7 +275,9 @@ export default function SignalHero({
           fine: per < 2,
         }));
       }
-      clock = still.matches ? 6 : clock + dt * s.speed;
+      // Their motion of their own stands still while the visitor is away; a swap goes to its end.
+      const awake = !idle();
+      clock = still.matches ? 6 : clock + (awake ? dt : 0) * s.speed;
 
       // The scene: the pinned one, else the line pointed at, else each in turn.
       const pointed = pointer
@@ -290,7 +289,7 @@ export default function SignalHero({
       } else if (pointed >= 0) {
         target = pointed;
         stayed = 0;
-      } else if (!still.matches && (stayed += dt) > s.stay) {
+      } else if (!still.matches && awake && (stayed += dt) > s.stay) {
         target = (to + 1) % DRAW.length;
       }
       if (target != to && swap >= 1) {
@@ -352,7 +351,8 @@ export default function SignalHero({
       if (over)
         column = clamp(Math.floor((pointer![0] - left) / cell), 0, W - 1);
       tracked += ((over ? 1 : 0) - tracked) * (1 - Math.exp(-dt / 0.12));
-      return { W, H, left, bottom, cell, look: { ...s, per }, strength: tracked * s.track };
+      const moving = awake || swap < 1 || Math.abs((over ? 1 : 0) - tracked) > 1e-3;
+      return { W, H, left, bottom, cell, look: { ...s, per }, strength: tracked * s.track, moving };
     };
 
     // Screened over the orb.
@@ -377,7 +377,7 @@ export default function SignalHero({
       ];
       const box = { w, h, x, y, cell: d.cell * kx };
       painter!.draw(cells, d.W, d.H, box, d.look, column, d.strength, room ? 1 : shown.current, clip);
-      return true;
+      return d.moving;
     });
     return () => {
       remove();

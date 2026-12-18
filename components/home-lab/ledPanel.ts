@@ -1,4 +1,4 @@
-import { VERT } from "@/components/orb/shaders";
+import { VERT } from "@/components/webgl/shaders";
 
 // Cells lit in the orb's mosaic: one square cell per texel of uTex, uShape.z mosaic tiles along
 // its side, lit in the texel's colour by its alpha, with the mosaic's line along the edges of its

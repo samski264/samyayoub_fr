@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { outline, type Orb } from "@/components/orb/renderer";
+import { outline, type Orb } from "@/components/webgl/renderer";
+import { idle } from "@/components/webgl/tools/idle";
 import { allSettings } from "./allSettings";
+import { ball } from "./ball";
 import { Range, Section } from "./controls";
 
 export type OrbitSettings = {
@@ -44,12 +46,6 @@ export const ORBIT: OrbitSettings = {
   merge: 0.45,
   ease: 1.1,
 };
-
-/**
- * Where the ball is on the screen, for what shows it besides the orb (see LiveLed): its centre in
- * client px, and how much it has left the hero for the cards, 0 to 1.
- */
-export const ball = { x: 0, y: 0, away: 0 };
 
 // Keep the return to a sphere quicker than the rest of the orbit.
 const RETURN_EASE = 0.55;
@@ -183,7 +179,9 @@ export default function GlassOrbit({
             const turn = side - angle - 2 * Math.PI * Math.round((side - angle) / (2 * Math.PI));
             angle += turn * (1 - Math.exp(-dt * 8 * s.pull));
           }
-        } else if (now >= releaseUntil && s.period > 0) angle += (dt * 2 * Math.PI) / s.period;
+        } else if (now >= releaseUntil && s.period > 0 && !idle())
+          // Its own round, which stands still while the visitor is away.
+          angle += (dt * 2 * Math.PI) / s.period;
 
         if (wrapping) {
           // The card's shape, its outline on the card's: the ball as wide as its corners.

@@ -1,4 +1,4 @@
-import type { OrbPointer } from "@/components/orb/renderer";
+import type { OrbPointer } from "@/components/webgl/renderer";
 
 /** The home orb's pointer effects, as tuned in /lab/home-pointer: the light leans to the pointer, the dimples stay behind the ball, seen through its glass, more of them than the orb's own, and shift with the pointer wherever it is on the screen, gliding on a little when it stops; all of it stays as it is when the mouse leaves the window, and the mosaic's lines glow white right under it. */
 export const POINTER: OrbPointer = {

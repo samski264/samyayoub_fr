@@ -8,7 +8,8 @@ import {
   useRef,
   type ComponentPropsWithoutRef,
 } from "react";
-import type { Orb } from "../orb/renderer";
+import type { Orb } from "../webgl/renderer";
+import { RESTORE_WAIT, useRetries } from "@/components/webgl/tools/contextManager";
 import { createRenderer, type GlassSettings, type Layer, type Renderer } from "./renderer";
 import "./glass.css";
 
@@ -53,20 +54,28 @@ export default function GlassCanvas({ settings, onStats, backdrop, host = false,
     [],
   );
 
+  // A new canvas, with its renderer, each time the context is lost for good.
+  const [life, retry] = useRetries();
+
   useEffect(() => {
     stats.current = onStats;
   });
 
   useEffect(() => {
-    // The canvas is created here, not rendered by React: a remount (Strict Mode)
-    // must get a fresh canvas, since the previous one's context is released.
+    // The canvas is created here, not rendered by React: a remount (Strict Mode), or a context
+    // lost for good, must get a fresh canvas, since the previous one's context is released.
     const el = root.current!;
     const canvas = document.createElement("canvas");
     canvas.className = "glass-canvas";
     canvas.setAttribute("aria-hidden", "true");
     el.prepend(canvas);
-    const r = createRenderer(el, canvas, layers.current);
-    if (!r) canvas.remove();
+    const r = createRenderer(el, canvas, layers.current, retry);
+    let wait = 0;
+    if (!r) {
+      canvas.remove();
+      // Just after a loss, the GPU may not give a context yet.
+      if (life) wait = window.setTimeout(retry, RESTORE_WAIT);
+    }
     renderer.current = r;
     let t = performance.now();
     const id = setInterval(() => {
@@ -76,20 +85,22 @@ export default function GlassCanvas({ settings, onStats, backdrop, host = false,
       t = now;
     }, 1000);
     return () => {
+      clearTimeout(wait);
       clearInterval(id);
       r?.destroy();
       canvas.remove();
       renderer.current = null;
     };
-  }, []);
+  }, [life, retry]);
 
+  // Given again to a new renderer.
   useEffect(() => {
     if (settings) renderer.current?.set(settings);
-  }, [settings]);
+  }, [settings, life]);
 
   useEffect(() => {
     renderer.current?.backdrop(backdrop ?? null);
-  }, [backdrop]);
+  }, [backdrop, life]);
 
   return (
     <Layers value={host ? added : null}>

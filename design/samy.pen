@@ -21642,9 +21642,9 @@
           "type": "frame",
           "id": "GWb0F",
           "x": 17433.49253698266,
-          "y": 731.7353042501612,
+          "y": 731.7353042501611,
           "name": "/",
-          "rotation": -0.012768597442137094,
+          "rotation": -0.012768597442137096,
           "width": 2376,
           "height": 4420,
           "fill": "#ffffff",
@@ -21656,17 +21656,18 @@
             0,
             252
           ],
+          "alignItems": "center",
           "clip": true,
           "children": [
             {
               "type": "rectangle",
               "id": "xIWwF",
               "x": 0,
-              "y": 0,
+              "y": -3.410605131648481e-13,
               "name": "Orb Mosaic (glass-canvas)",
               "layoutPosition": "absolute",
               "width": 2376,
-              "height": 3554,
+              "height": 859,
               "fill": [
                 "#000000",
                 {
@@ -21719,377 +21720,368 @@
               "type": "frame",
               "id": "s8oOZk",
               "name": "Top Row",
-              "width": "fill_container",
+              "width": 1280,
               "children": [
                 {
                   "type": "frame",
-                  "id": "oCR7R",
-                  "name": "Left Column",
+                  "id": "fmE1W",
+                  "name": "Intro Block",
+                  "context": "div",
                   "width": "fill_container",
                   "layout": "vertical",
-                  "gap": 176,
+                  "gap": 32,
                   "children": [
                     {
+                      "type": "text",
+                      "id": "IMJkX",
+                      "name": "Headline Line 1",
+                      "fill": "#ffffffff",
+                      "fontFamily": "Scenery Web",
+                      "fontSize": 23,
+                      "fontWeight": "600",
+                      "lineHeight": 1.33,
+                      "content": "Samy Ayoub Fawaz"
+                    },
+                    {
                       "type": "frame",
-                      "id": "mvnVC",
-                      "name": "Intro",
+                      "id": "BKIFe",
+                      "name": "Frame 106",
+                      "width": 947.0000000000035,
+                      "height": 260,
+                      "layout": "vertical",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "wp5xO",
+                          "name": "Headline Line 1",
+                          "fill": "#ffffffff",
+                          "fontFamily": "Scenery Web",
+                          "fontSize": 95,
+                          "fontWeight": "700",
+                          "lineHeight": 1.33,
+                          "content": "Product Engineer"
+                        },
+                        {
+                          "type": "text",
+                          "id": "lPVb7",
+                          "name": "Headline Line 1",
+                          "fill": "#ffffffff",
+                          "fontFamily": "Scenery Web",
+                          "fontSize": 95,
+                          "fontWeight": "300",
+                          "lineHeight": 1.33,
+                          "content": "for the physical world."
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "t76gt",
+                      "name": "p",
+                      "context": "p",
                       "width": "fill_container",
                       "layout": "vertical",
-                      "gap": 65,
+                      "gap": 4,
                       "children": [
                         {
                           "type": "frame",
-                          "id": "fmE1W",
-                          "name": "Intro Block",
-                          "context": "div",
+                          "id": "N8apRR",
+                          "name": "span",
+                          "context": "span",
                           "width": "fill_container",
-                          "layout": "vertical",
-                          "gap": 32,
+                          "alignItems": "end",
                           "children": [
                             {
-                              "type": "frame",
-                              "id": "WTuVT",
-                              "name": "Headline Wrap",
-                              "context": "h1",
-                              "width": 1148,
-                              "height": 330,
-                              "layout": "none",
-                              "children": [
-                                {
-                                  "type": "frame",
-                                  "id": "OIMwJ",
-                                  "x": -31.94,
-                                  "y": 0,
-                                  "name": "Headline",
-                                  "layout": "vertical",
-                                  "children": [
-                                    {
-                                      "type": "text",
-                                      "id": "lPVb7",
-                                      "name": "Headline Line 1",
-                                      "fill": "#ffffffff",
-                                      "fontFamily": "IBM Plex Sans",
-                                      "fontSize": 117,
-                                      "fontWeight": "600",
-                                      "lineHeight": 1.33,
-                                      "content": "I’m Samy,\na product engineer"
-                                    }
-                                  ]
-                                }
-                              ]
+                              "type": "text",
+                              "id": "E6Y1Q",
+                              "name": "I build software for the physical world:",
+                              "fill": "#ffffff66",
+                              "fontFamily": "Surt",
+                              "fontSize": 33,
+                              "fontWeight": "300",
+                              "letterSpacing": -1.5,
+                              "lineHeight": 1.33,
+                              "content": "I build software for the physical world: "
                             },
                             {
-                              "type": "frame",
-                              "id": "t76gt",
-                              "name": "p",
-                              "context": "p",
-                              "width": "fill_container",
-                              "layout": "vertical",
-                              "gap": 4,
-                              "children": [
-                                {
-                                  "type": "frame",
-                                  "id": "N8apRR",
-                                  "name": "span",
-                                  "context": "span",
-                                  "width": "fill_container",
-                                  "alignItems": "end",
-                                  "children": [
-                                    {
-                                      "type": "text",
-                                      "id": "E6Y1Q",
-                                      "name": "I build software for the physical world:",
-                                      "fill": "#ffffff66",
-                                      "fontFamily": "Surt",
-                                      "fontSize": 33,
-                                      "fontWeight": "300",
-                                      "letterSpacing": -1.5,
-                                      "lineHeight": 1.33,
-                                      "content": "I build software for the physical world: "
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "FXMi7",
-                                      "name": "machines",
-                                      "context": "span",
-                                      "fill": "#ffffff66",
-                                      "fontFamily": "Surt",
-                                      "fontSize": 33,
-                                      "fontWeight": "300",
-                                      "letterSpacing": -1.5,
-                                      "lineHeight": 1.33,
-                                      "content": "machines"
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "SCB14",
-                                      "name": ",",
-                                      "fill": "#ffffff66",
-                                      "fontFamily": "Surt",
-                                      "fontSize": 33,
-                                      "fontWeight": "300",
-                                      "letterSpacing": -1.5,
-                                      "lineHeight": 1.33,
-                                      "content": ", "
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "B6Kzb",
-                                      "name": "chips",
-                                      "context": "span",
-                                      "fill": "#ffffff66",
-                                      "fontFamily": "Surt",
-                                      "fontSize": 33,
-                                      "fontWeight": "300",
-                                      "letterSpacing": -1.5,
-                                      "lineHeight": 1.33,
-                                      "content": "chips"
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "FBSmD",
-                                      "name": "and",
-                                      "fill": "#ffffff66",
-                                      "fontFamily": "Surt",
-                                      "fontSize": 33,
-                                      "fontWeight": "300",
-                                      "letterSpacing": -1.5,
-                                      "lineHeight": 1.33,
-                                      "content": " and "
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "PdcGO",
-                                      "name": "sensors",
-                                      "context": "span",
-                                      "fill": "#ffffff66",
-                                      "fontFamily": "Surt",
-                                      "fontSize": 33,
-                                      "fontWeight": "300",
-                                      "letterSpacing": -1.5,
-                                      "lineHeight": 1.33,
-                                      "content": "sensors"
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "oHctE",
-                                      "name": ".",
-                                      "fill": "#ffffff66",
-                                      "fontFamily": "Surt",
-                                      "fontSize": 33,
-                                      "fontWeight": "300",
-                                      "letterSpacing": -1.5,
-                                      "lineHeight": 1.33,
-                                      "content": "."
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "WMTsv",
-                                      "x": -29.8,
-                                      "y": 14.84,
-                                      "name": "[ ]",
-                                      "context": "span",
-                                      "layoutPosition": "absolute",
-                                      "fill": "#ffffff66",
-                                      "fontFamily": "ibmPlexMono",
-                                      "fontSize": 11,
-                                      "fontWeight": "300",
-                                      "letterSpacing": -1.5,
-                                      "lineHeight": 1,
-                                      "content": "[ ]"
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "ueidg",
-                                  "name": "span",
-                                  "context": "span",
-                                  "width": "fill_container",
-                                  "alignItems": "end",
-                                  "children": [
-                                    {
-                                      "type": "text",
-                                      "id": "joVtN",
-                                      "name": "I work from",
-                                      "fill": "#ffffff",
-                                      "fontFamily": "Surt",
-                                      "fontSize": 33,
-                                      "fontWeight": "300",
-                                      "letterSpacing": -1.5,
-                                      "lineHeight": 1.33,
-                                      "content": "I work from "
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "cBk6f",
-                                      "name": "product definition",
-                                      "context": "span",
-                                      "fill": "#ff8c00",
-                                      "fontFamily": "Surt",
-                                      "fontSize": 33,
-                                      "fontWeight": "600",
-                                      "letterSpacing": -1.5,
-                                      "lineHeight": 1.33,
-                                      "content": "product definition"
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "SvWwN",
-                                      "name": "to",
-                                      "fill": "#ffffff",
-                                      "fontFamily": "Surt",
-                                      "fontSize": 33,
-                                      "fontWeight": "300",
-                                      "letterSpacing": -1.5,
-                                      "lineHeight": 1.33,
-                                      "content": " to "
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "j6LVUP",
-                                      "name": "production",
-                                      "context": "span",
-                                      "fill": "#ff8c00",
-                                      "fontFamily": "Surt",
-                                      "fontSize": 33,
-                                      "fontWeight": "600",
-                                      "letterSpacing": -1.5,
-                                      "lineHeight": 1.33,
-                                      "content": "production"
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "tceVg",
-                                      "name": ", with engineering rigor,",
-                                      "fill": "#ffffff",
-                                      "fontFamily": "Surt",
-                                      "fontSize": 33,
-                                      "fontWeight": "300",
-                                      "letterSpacing": -1.5,
-                                      "lineHeight": 1.33,
-                                      "content": ", with engineering rigor,"
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "c0OAA",
-                                      "x": -31.94,
-                                      "y": 14.84,
-                                      "name": "[●]",
-                                      "context": "span",
-                                      "layoutPosition": "absolute",
-                                      "fill": "#ff8c00",
-                                      "fontFamily": "ibmPlexMono",
-                                      "fontSize": 11,
-                                      "fontWeight": "300",
-                                      "letterSpacing": -1.5,
-                                      "lineHeight": 1,
-                                      "content": "[●]"
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "WERO6",
-                                  "name": "span",
-                                  "context": "span",
-                                  "width": "fill_container",
-                                  "gap": 0.01,
-                                  "alignItems": "end",
-                                  "children": [
-                                    {
-                                      "type": "text",
-                                      "id": "q08Nli",
-                                      "name": "in",
-                                      "fill": "#ffffff66",
-                                      "fontFamily": "Surt",
-                                      "fontSize": 33,
-                                      "fontWeight": "300",
-                                      "letterSpacing": -1.5,
-                                      "lineHeight": 1.33,
-                                      "content": "in "
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "HsjQY",
-                                      "name": "small teams",
-                                      "context": "span",
-                                      "fill": "#ffffff66",
-                                      "fontFamily": "Surt",
-                                      "fontSize": 33,
-                                      "fontWeight": "300",
-                                      "letterSpacing": -1.5,
-                                      "lineHeight": 1.33,
-                                      "content": "small teams"
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "OvI8w",
-                                      "name": "and with",
-                                      "fill": "#ffffff66",
-                                      "fontFamily": "Surt",
-                                      "fontSize": 33,
-                                      "fontWeight": "300",
-                                      "letterSpacing": -1.5,
-                                      "lineHeight": 1.33,
-                                      "content": " and with "
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "n3jM4",
-                                      "name": "AI agents",
-                                      "context": "span",
-                                      "fill": "#ffffff66",
-                                      "fontFamily": "Surt",
-                                      "fontSize": 33,
-                                      "fontWeight": "300",
-                                      "letterSpacing": -1.5,
-                                      "lineHeight": 1.33,
-                                      "content": "AI agents"
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "zdLLD",
-                                      "name": ".",
-                                      "fill": "#ffffff66",
-                                      "fontFamily": "Surt",
-                                      "fontSize": 33,
-                                      "fontWeight": "300",
-                                      "letterSpacing": -1.5,
-                                      "lineHeight": 1.33,
-                                      "content": "."
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "MtiEb",
-                                      "x": -29.8,
-                                      "y": 14.84,
-                                      "name": "[ ]",
-                                      "context": "span",
-                                      "layoutPosition": "absolute",
-                                      "fill": "#ffffff66",
-                                      "fontFamily": "ibmPlexMono",
-                                      "fontSize": 11,
-                                      "fontWeight": "300",
-                                      "letterSpacing": -1.5,
-                                      "lineHeight": 1,
-                                      "content": "[ ]"
-                                    }
-                                  ]
-                                }
-                              ]
+                              "type": "text",
+                              "id": "FXMi7",
+                              "name": "machines",
+                              "context": "span",
+                              "fill": "#ffffff66",
+                              "fontFamily": "Surt",
+                              "fontSize": 33,
+                              "fontWeight": "300",
+                              "letterSpacing": -1.5,
+                              "lineHeight": 1.33,
+                              "content": "machines"
                             },
                             {
-                              "type": "script",
-                              "id": "Saduc",
-                              "name": "Schema LED Matrix",
-                              "width": 536,
-                              "height": 115,
-                              "scriptUri": "assets/scripts/led-matrix.js"
+                              "type": "text",
+                              "id": "SCB14",
+                              "name": ",",
+                              "fill": "#ffffff66",
+                              "fontFamily": "Surt",
+                              "fontSize": 33,
+                              "fontWeight": "300",
+                              "letterSpacing": -1.5,
+                              "lineHeight": 1.33,
+                              "content": ", "
+                            },
+                            {
+                              "type": "text",
+                              "id": "B6Kzb",
+                              "name": "chips",
+                              "context": "span",
+                              "fill": "#ffffff66",
+                              "fontFamily": "Surt",
+                              "fontSize": 33,
+                              "fontWeight": "300",
+                              "letterSpacing": -1.5,
+                              "lineHeight": 1.33,
+                              "content": "chips"
+                            },
+                            {
+                              "type": "text",
+                              "id": "FBSmD",
+                              "name": "and",
+                              "fill": "#ffffff66",
+                              "fontFamily": "Surt",
+                              "fontSize": 33,
+                              "fontWeight": "300",
+                              "letterSpacing": -1.5,
+                              "lineHeight": 1.33,
+                              "content": " and "
+                            },
+                            {
+                              "type": "text",
+                              "id": "PdcGO",
+                              "name": "sensors",
+                              "context": "span",
+                              "fill": "#ffffff66",
+                              "fontFamily": "Surt",
+                              "fontSize": 33,
+                              "fontWeight": "300",
+                              "letterSpacing": -1.5,
+                              "lineHeight": 1.33,
+                              "content": "sensors"
+                            },
+                            {
+                              "type": "text",
+                              "id": "oHctE",
+                              "name": ".",
+                              "fill": "#ffffff66",
+                              "fontFamily": "Surt",
+                              "fontSize": 33,
+                              "fontWeight": "300",
+                              "letterSpacing": -1.5,
+                              "lineHeight": 1.33,
+                              "content": "."
+                            },
+                            {
+                              "type": "text",
+                              "id": "WMTsv",
+                              "x": -29.8,
+                              "y": 14.84,
+                              "name": "[ ]",
+                              "context": "span",
+                              "layoutPosition": "absolute",
+                              "fill": "#ffffff66",
+                              "fontFamily": "ibmPlexMono",
+                              "fontSize": 11,
+                              "fontWeight": "300",
+                              "letterSpacing": -1.5,
+                              "lineHeight": 1,
+                              "content": "[ ]"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "ueidg",
+                          "name": "span",
+                          "context": "span",
+                          "width": "fill_container",
+                          "alignItems": "end",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "joVtN",
+                              "name": "I work from",
+                              "fill": "#ffffff",
+                              "fontFamily": "Surt",
+                              "fontSize": 33,
+                              "fontWeight": "300",
+                              "letterSpacing": -1.5,
+                              "lineHeight": 1.33,
+                              "content": "I work from "
+                            },
+                            {
+                              "type": "text",
+                              "id": "cBk6f",
+                              "name": "product definition",
+                              "context": "span",
+                              "fill": "#ff8c00",
+                              "fontFamily": "Surt",
+                              "fontSize": 33,
+                              "fontWeight": "600",
+                              "letterSpacing": -1.5,
+                              "lineHeight": 1.33,
+                              "content": "product definition"
+                            },
+                            {
+                              "type": "text",
+                              "id": "SvWwN",
+                              "name": "to",
+                              "fill": "#ffffff",
+                              "fontFamily": "Surt",
+                              "fontSize": 33,
+                              "fontWeight": "300",
+                              "letterSpacing": -1.5,
+                              "lineHeight": 1.33,
+                              "content": " to "
+                            },
+                            {
+                              "type": "text",
+                              "id": "j6LVUP",
+                              "name": "production",
+                              "context": "span",
+                              "fill": "#ff8c00",
+                              "fontFamily": "Surt",
+                              "fontSize": 33,
+                              "fontWeight": "600",
+                              "letterSpacing": -1.5,
+                              "lineHeight": 1.33,
+                              "content": "production"
+                            },
+                            {
+                              "type": "text",
+                              "id": "tceVg",
+                              "name": ", with engineering rigor,",
+                              "fill": "#ffffff",
+                              "fontFamily": "Surt",
+                              "fontSize": 33,
+                              "fontWeight": "300",
+                              "letterSpacing": -1.5,
+                              "lineHeight": 1.33,
+                              "content": ", with engineering rigor,"
+                            },
+                            {
+                              "type": "text",
+                              "id": "c0OAA",
+                              "x": -31.94,
+                              "y": 14.84,
+                              "name": "[●]",
+                              "context": "span",
+                              "layoutPosition": "absolute",
+                              "fill": "#ff8c00",
+                              "fontFamily": "ibmPlexMono",
+                              "fontSize": 11,
+                              "fontWeight": "300",
+                              "letterSpacing": -1.5,
+                              "lineHeight": 1,
+                              "content": "[●]"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "WERO6",
+                          "name": "span",
+                          "context": "span",
+                          "width": "fill_container",
+                          "gap": 0.01,
+                          "alignItems": "end",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "q08Nli",
+                              "name": "in",
+                              "fill": "#ffffff66",
+                              "fontFamily": "Surt",
+                              "fontSize": 33,
+                              "fontWeight": "300",
+                              "letterSpacing": -1.5,
+                              "lineHeight": 1.33,
+                              "content": "in "
+                            },
+                            {
+                              "type": "text",
+                              "id": "HsjQY",
+                              "name": "small teams",
+                              "context": "span",
+                              "fill": "#ffffff66",
+                              "fontFamily": "Surt",
+                              "fontSize": 33,
+                              "fontWeight": "300",
+                              "letterSpacing": -1.5,
+                              "lineHeight": 1.33,
+                              "content": "small teams"
+                            },
+                            {
+                              "type": "text",
+                              "id": "OvI8w",
+                              "name": "and with",
+                              "fill": "#ffffff66",
+                              "fontFamily": "Surt",
+                              "fontSize": 33,
+                              "fontWeight": "300",
+                              "letterSpacing": -1.5,
+                              "lineHeight": 1.33,
+                              "content": " and with "
+                            },
+                            {
+                              "type": "text",
+                              "id": "n3jM4",
+                              "name": "AI agents",
+                              "context": "span",
+                              "fill": "#ffffff66",
+                              "fontFamily": "Surt",
+                              "fontSize": 33,
+                              "fontWeight": "300",
+                              "letterSpacing": -1.5,
+                              "lineHeight": 1.33,
+                              "content": "AI agents"
+                            },
+                            {
+                              "type": "text",
+                              "id": "zdLLD",
+                              "name": ".",
+                              "fill": "#ffffff66",
+                              "fontFamily": "Surt",
+                              "fontSize": 33,
+                              "fontWeight": "300",
+                              "letterSpacing": -1.5,
+                              "lineHeight": 1.33,
+                              "content": "."
+                            },
+                            {
+                              "type": "text",
+                              "id": "MtiEb",
+                              "x": -29.8,
+                              "y": 14.84,
+                              "name": "[ ]",
+                              "context": "span",
+                              "layoutPosition": "absolute",
+                              "fill": "#ffffff66",
+                              "fontFamily": "ibmPlexMono",
+                              "fontSize": 11,
+                              "fontWeight": "300",
+                              "letterSpacing": -1.5,
+                              "lineHeight": 1,
+                              "content": "[ ]"
                             }
                           ]
                         }
                       ]
+                    },
+                    {
+                      "type": "script",
+                      "id": "Saduc",
+                      "name": "Schema LED Matrix",
+                      "width": 536,
+                      "height": 115,
+                      "scriptUri": "assets/scripts/led-matrix.js"
                     }
                   ]
                 }
@@ -22099,7 +22091,7 @@
               "type": "frame",
               "id": "y83gQ",
               "name": "Project Entries",
-              "width": "fill_container",
+              "width": 1280,
               "layout": "vertical",
               "gap": 24,
               "children": [
@@ -22108,6 +22100,7 @@
                   "id": "H13VNs",
                   "name": "Entries Row 1",
                   "width": "fill_container",
+                  "height": 808,
                   "gap": 100,
                   "padding": [
                     100,
@@ -22120,12 +22113,14 @@
                       "ref": "UJ2j8",
                       "name": "Entry standard +",
                       "variant": {
-                        "size": "large"
+                        "size": "hero"
                       },
                       "width": "fill_container",
-                      "height": "fill_container",
+                      "height": 710,
+                      "flipX": false,
+                      "flipY": false,
                       "descendants": {
-                        "Tqn9k": {
+                        "dNdGD": {
                           "fill": {
                             "type": "image",
                             "enabled": true,
@@ -22133,59 +22128,55 @@
                             "mode": "cover"
                           }
                         },
-                        "HcRvY": {
+                        "BO2Fs": {
                           "content": "standard +"
                         },
-                        "uyrPX": {
-                          "content": "2023 – 2026"
-                        },
-                        "V6Ouc8": {
+                        "Dz8qV": {
                           "variant": {
                             "kind": "startup"
                           }
                         }
                       }
-                    },
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "j9V8q",
+                  "name": "Entries Column",
+                  "width": "fill_container",
+                  "height": 699,
+                  "layout": "vertical",
+                  "gap": 24,
+                  "children": [
                     {
-                      "type": "frame",
-                      "id": "j9V8q",
-                      "name": "Entries Column",
-                      "width": "fit_content(608)",
-                      "layout": "vertical",
-                      "gap": 24,
-                      "children": [
-                        {
-                          "id": "sE7d4",
-                          "type": "ref",
-                          "ref": "UJ2j8",
-                          "name": "Entry Immatis",
+                      "id": "sE7d4",
+                      "type": "ref",
+                      "ref": "UJ2j8",
+                      "name": "Entry Immatis",
+                      "variant": {
+                        "size": "full"
+                      },
+                      "width": 1280,
+                      "height": 563,
+                      "descendants": {
+                        "NOzQR": {
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "assets/images/localhost/f613446f649f4d6f.png",
+                            "mode": "cover"
+                          }
+                        },
+                        "UcdLV": {
+                          "content": "Immatis"
+                        },
+                        "YiV2m": {
                           "variant": {
-                            "size": "large"
-                          },
-                          "width": "fill_container",
-                          "descendants": {
-                            "Tqn9k": {
-                              "fill": {
-                                "type": "image",
-                                "enabled": true,
-                                "url": "images/localhost/f613446f649f4d6f.png",
-                                "mode": "cover"
-                              }
-                            },
-                            "HcRvY": {
-                              "content": "Immatis"
-                            },
-                            "uyrPX": {
-                              "content": "2026"
-                            },
-                            "V6Ouc8": {
-                              "variant": {
-                                "kind": "side project"
-                              }
-                            }
+                            "kind": "side project"
                           }
                         }
-                      ]
+                      }
                     }
                   ]
                 },
@@ -22206,18 +22197,18 @@
                         "size": "medium"
                       },
                       "descendants": {
-                        "BPXrR": {
+                        "xBzXf": {
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "images/localhost/f613446f649f4d6f.png",
+                            "url": "assets/images/localhost/f613446f649f4d6f.png",
                             "mode": "cover"
                           }
                         },
-                        "lnmXI": {
+                        "xwKNn": {
                           "content": "DDB"
                         },
-                        "a0Vk9": {
+                        "t8yTB": {
                           "variant": {
                             "kind": "work"
                           }
@@ -22230,7 +22221,7 @@
                       "ref": "UJ2j8",
                       "name": "Entry NFC physical certification",
                       "variant": {
-                        "size": "tall"
+                        "size": "medium"
                       },
                       "width": "fill_container",
                       "descendants": {
@@ -22238,7 +22229,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "images/hover/nfc_tag_exemple.png",
+                            "url": "assets/images/hover/nfc_tag_exemple.png",
                             "mode": "cover"
                           }
                         },
@@ -22267,14 +22258,15 @@
                       "ref": "UJ2j8",
                       "name": "Entry Fondation Louis Vuitton",
                       "variant": {
-                        "size": "tall"
+                        "size": "medium"
                       },
+                      "width": "fill_container",
                       "descendants": {
                         "xBzXf": {
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "images/hover/flv.png",
+                            "url": "assets/images/hover/flv.png",
                             "mode": "cover"
                           }
                         },
@@ -22294,14 +22286,15 @@
                       "ref": "UJ2j8",
                       "name": "Entry Vision +",
                       "variant": {
-                        "size": "tall"
+                        "size": "medium"
                       },
+                      "width": "fill_container",
                       "descendants": {
                         "xBzXf": {
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "images/hover/com.Samy_3.png",
+                            "url": "assets/images/hover/com.Samy_3.png",
                             "mode": "cover"
                           }
                         },
@@ -22323,8 +22316,8 @@
               "type": "frame",
               "id": "p7fq31",
               "name": "Footer Cell",
-              "rotation": 0.012768597442137094,
-              "width": 720,
+              "rotation": 0.012768597442137096,
+              "width": 1280,
               "layout": "vertical",
               "gap": 20,
               "children": [
@@ -25718,18 +25711,21 @@
                           "gap": 24,
                           "reusable": {
                             "size": [
-                              "tall",
+                              "small",
                               "medium",
-                              "large"
+                              "wide",
+                              "large",
+                              "full",
+                              "hero"
                             ]
                           },
                           "children": [
                             {
                               "type": "frame",
-                              "id": "CVUCF",
-                              "name": "Project Card / tall",
-                              "width": 608,
-                              "height": 620,
+                              "id": "NW0u8",
+                              "name": "Project Card / small",
+                              "width": 450,
+                              "height": 450,
                               "effect": {
                                 "type": "glass",
                                 "tint": "$glass-tint",
@@ -25739,7 +25735,7 @@
                               },
                               "cornerRadius": "$radius-l",
                               "reusable": {
-                                "size": "tall"
+                                "size": "small"
                               },
                               "layout": "vertical",
                               "gap": 20,
@@ -25748,29 +25744,29 @@
                               "children": [
                                 {
                                   "type": "rectangle",
-                                  "id": "xBzXf",
+                                  "id": "Tqn9k",
                                   "name": "Card Picture",
                                   "width": "fill_container",
                                   "height": "fill_container",
                                   "fill": {
                                     "type": "image",
                                     "enabled": true,
-                                    "url": "images/hover/immatis.png",
+                                    "url": "assets/images/hover/immatis.png",
                                     "mode": "cover"
                                   },
                                   "cornerRadius": "$radius-m"
                                 },
                                 {
                                   "type": "frame",
-                                  "id": "sqczk",
-                                  "name": "Card Footer",
+                                  "id": "F77DK",
+                                  "name": "Card Body",
                                   "width": "fill_container",
-                                  "gap": 16,
-                                  "alignItems": "center",
+                                  "layout": "vertical",
+                                  "gap": 10,
                                   "children": [
                                     {
                                       "type": "text",
-                                      "id": "xwKNn",
+                                      "id": "HcRvY",
                                       "name": "Card Title",
                                       "width": "fill_container",
                                       "fill": "#000000",
@@ -25782,31 +25778,120 @@
                                       "textGrowth": "fixed-width"
                                     },
                                     {
+                                      "type": "text",
+                                      "id": "zX2ll",
+                                      "name": "Card Summary",
+                                      "width": "fill_container",
+                                      "fill": "$text",
+                                      "fontFamily": "$font-sans",
+                                      "fontSize": 16,
+                                      "fontWeight": "normal",
+                                      "letterSpacing": -0.2,
+                                      "lineHeight": 1.35,
+                                      "content": "An on-demand manufacturing platform that lets independent designers sell physical objects without managing production.",
+                                      "textGrowth": "fixed-width"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "VDl9Q",
+                                      "x": 0,
+                                      "y": 0,
+                                      "name": "Card Story",
+                                      "enabled": false,
+                                      "width": "fill_container(0)",
+                                      "fill": "$text-body",
+                                      "fontFamily": "$font-sans",
+                                      "fontSize": 14,
+                                      "fontWeight": "normal",
+                                      "lineHeight": 1.35,
+                                      "content": "I took standard+ from product definition to production, designing the experience, building the full-stack application and leading the development of its automated manufacturing and NFC certification systems.",
+                                      "textGrowth": "fixed-width"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "hxu3y",
+                                      "name": "Card Meta",
+                                      "width": "fill_container",
+                                      "fill": "$text-body",
+                                      "fontFamily": "$font-sans",
+                                      "fontSize": 13,
+                                      "fontWeight": "600",
+                                      "lineHeight": 1.35,
+                                      "content": "Founder & Product Engineer",
+                                      "textGrowth": "fixed-width"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "j5uTPm",
+                                      "name": "Card Stack",
+                                      "width": "fill_container",
+                                      "fill": "$text-muted",
+                                      "fontFamily": "$font-mono",
+                                      "fontSize": 12,
+                                      "fontWeight": "normal",
+                                      "lineHeight": 1.35,
+                                      "content": "TypeScript · Next.js · Node.js · 3D printing · NFC",
+                                      "textGrowth": "fixed-width"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "PlhEp",
+                                  "name": "Card Footer",
+                                  "width": "fill_container",
+                                  "gap": 16,
+                                  "justifyContent": "space_between",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
                                       "type": "frame",
-                                      "id": "t9LQD",
+                                      "id": "zxCpK",
                                       "name": "Card Actions",
                                       "gap": 8,
                                       "alignItems": "center",
                                       "children": [
                                         {
-                                          "id": "t8yTB",
+                                          "id": "V6Ouc8",
                                           "type": "ref",
                                           "ref": "QH6w0",
+                                          "name": "Card Kind",
                                           "variant": {
                                             "kind": "side project"
-                                          },
-                                          "name": "Card Kind"
+                                          }
                                         },
                                         {
-                                          "id": "YiuvE",
+                                          "id": "yUCNz",
                                           "type": "ref",
                                           "ref": "P2T0A4",
                                           "variant": {
-                                            "tone": "action"
+                                            "tone": "neutral"
                                           },
-                                          "name": "Card Open"
+                                          "name": "Card Year",
+                                          "height": 44,
+                                          "padding": [
+                                            6,
+                                            16
+                                          ],
+                                          "descendants": {
+                                            "N7lD7I": {
+                                              "enabled": false
+                                            },
+                                            "LD91Y": {
+                                              "content": "2023–2026"
+                                            }
+                                          }
                                         }
                                       ]
+                                    },
+                                    {
+                                      "id": "vpQhb",
+                                      "type": "ref",
+                                      "ref": "P2T0A4",
+                                      "name": "Card Open",
+                                      "variant": {
+                                        "tone": "action"
+                                      }
                                     }
                                   ]
                                 }
@@ -25814,10 +25899,10 @@
                             },
                             {
                               "type": "frame",
-                              "id": "AkAc1",
+                              "id": "CVUCF",
                               "name": "Project Card / medium",
-                              "width": 812,
-                              "height": 420,
+                              "width": 667,
+                              "height": 667,
                               "effect": {
                                 "type": "glass",
                                 "tint": "$glass-tint",
@@ -25836,29 +25921,29 @@
                               "children": [
                                 {
                                   "type": "rectangle",
-                                  "id": "BPXrR",
+                                  "id": "xBzXf",
                                   "name": "Card Picture",
                                   "width": "fill_container",
                                   "height": "fill_container",
                                   "fill": {
                                     "type": "image",
                                     "enabled": true,
-                                    "url": "images/hover/immatis.png",
+                                    "url": "assets/images/hover/immatis.png",
                                     "mode": "cover"
                                   },
                                   "cornerRadius": "$radius-m"
                                 },
                                 {
                                   "type": "frame",
-                                  "id": "dBwj2",
-                                  "name": "Card Footer",
+                                  "id": "Q4wVKB",
+                                  "name": "Card Body",
                                   "width": "fill_container",
-                                  "gap": 16,
-                                  "alignItems": "center",
+                                  "layout": "vertical",
+                                  "gap": 10,
                                   "children": [
                                     {
                                       "type": "text",
-                                      "id": "lnmXI",
+                                      "id": "xwKNn",
                                       "name": "Card Title",
                                       "width": "fill_container",
                                       "fill": "#000000",
@@ -25870,20 +25955,291 @@
                                       "textGrowth": "fixed-width"
                                     },
                                     {
+                                      "type": "text",
+                                      "id": "C4Jo7N",
+                                      "name": "Card Summary",
+                                      "width": "fill_container",
+                                      "fill": "$text",
+                                      "fontFamily": "$font-sans",
+                                      "fontSize": 16,
+                                      "fontWeight": "normal",
+                                      "letterSpacing": -0.2,
+                                      "lineHeight": 1.35,
+                                      "content": "An on-demand manufacturing platform that lets independent designers sell physical objects without managing production.",
+                                      "textGrowth": "fixed-width"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "H7F3x1",
+                                      "name": "Card Story",
+                                      "width": "fill_container",
+                                      "fill": "$text-body",
+                                      "fontFamily": "$font-sans",
+                                      "fontSize": 14,
+                                      "fontWeight": "normal",
+                                      "lineHeight": 1.35,
+                                      "content": "I took standard+ from product definition to production, designing the experience, building the full-stack application and leading the development of its automated manufacturing and NFC certification systems.",
+                                      "textGrowth": "fixed-width"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "gROVz",
+                                      "name": "Card Meta",
+                                      "width": "fill_container",
+                                      "fill": "$text-body",
+                                      "fontFamily": "$font-sans",
+                                      "fontSize": 13,
+                                      "fontWeight": "600",
+                                      "lineHeight": 1.35,
+                                      "content": "Founder & Product Engineer",
+                                      "textGrowth": "fixed-width"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "GVjyy",
+                                      "name": "Card Stack",
+                                      "width": "fill_container",
+                                      "fill": "$text-muted",
+                                      "fontFamily": "$font-mono",
+                                      "fontSize": 12,
+                                      "fontWeight": "normal",
+                                      "lineHeight": 1.35,
+                                      "content": "TypeScript · Next.js · Node.js · 3D printing · NFC",
+                                      "textGrowth": "fixed-width"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "sqczk",
+                                  "name": "Card Footer",
+                                  "width": "fill_container",
+                                  "gap": 16,
+                                  "justifyContent": "space_between",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
                                       "type": "frame",
-                                      "id": "W5fFN",
+                                      "id": "t9LQD",
                                       "name": "Card Actions",
                                       "gap": 8,
                                       "alignItems": "center",
                                       "children": [
                                         {
-                                          "id": "a0Vk9",
+                                          "id": "t8yTB",
                                           "type": "ref",
                                           "ref": "QH6w0",
-                                          "name": "Card Kind",
                                           "variant": {
                                             "kind": "side project"
+                                          },
+                                          "name": "Card Kind"
+                                        },
+                                        {
+                                          "id": "ZH8ro",
+                                          "type": "ref",
+                                          "ref": "P2T0A4",
+                                          "variant": {
+                                            "tone": "neutral"
+                                          },
+                                          "name": "Card Year",
+                                          "height": 44,
+                                          "padding": [
+                                            6,
+                                            16
+                                          ],
+                                          "descendants": {
+                                            "N7lD7I": {
+                                              "enabled": false
+                                            },
+                                            "LD91Y": {
+                                              "content": "2023–2026"
+                                            }
                                           }
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "id": "YiuvE",
+                                      "type": "ref",
+                                      "ref": "P2T0A4",
+                                      "variant": {
+                                        "tone": "action"
+                                      },
+                                      "name": "Card Open"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "AkAc1",
+                              "name": "Project Card / wide",
+                              "width": 1200,
+                              "height": 500,
+                              "effect": {
+                                "type": "glass",
+                                "tint": "$glass-tint",
+                                "refraction": 40,
+                                "depth": 16,
+                                "blur": 24
+                              },
+                              "cornerRadius": "$radius-l",
+                              "reusable": {
+                                "size": "wide"
+                              },
+                              "gap": 20,
+                              "padding": "$space-4",
+                              "clip": true,
+                              "children": [
+                                {
+                                  "type": "rectangle",
+                                  "id": "BPXrR",
+                                  "name": "Card Picture",
+                                  "width": "fill_container",
+                                  "height": "fill_container",
+                                  "fill": {
+                                    "type": "image",
+                                    "enabled": true,
+                                    "url": "assets/images/hover/immatis.png",
+                                    "mode": "cover"
+                                  },
+                                  "cornerRadius": "$radius-m"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "S0VWg0",
+                                  "name": "Card Info",
+                                  "width": 400,
+                                  "height": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": 20,
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "S4l7zl",
+                                      "name": "Card Body",
+                                      "width": "fill_container",
+                                      "height": "fill_container",
+                                      "layout": "vertical",
+                                      "gap": 10,
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "lnmXI",
+                                          "name": "Card Title",
+                                          "width": "fill_container",
+                                          "fill": "#000000",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 33,
+                                          "fontWeight": "normal",
+                                          "letterSpacing": -2.64,
+                                          "content": "Immatis",
+                                          "textGrowth": "fixed-width"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "dDvlE",
+                                          "name": "Card Summary",
+                                          "width": "fill_container",
+                                          "fill": "$text",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 16,
+                                          "fontWeight": "normal",
+                                          "letterSpacing": -0.2,
+                                          "lineHeight": 1.35,
+                                          "content": "An on-demand manufacturing platform that lets independent designers sell physical objects without managing production.",
+                                          "textGrowth": "fixed-width"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "bgvZ6",
+                                          "name": "Card Story",
+                                          "width": "fill_container",
+                                          "fill": "$text-body",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 14,
+                                          "fontWeight": "normal",
+                                          "lineHeight": 1.35,
+                                          "content": "I took standard+ from product definition to production, designing the experience, building the full-stack application and leading the development of its automated manufacturing and NFC certification systems.",
+                                          "textGrowth": "fixed-width"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "dPnUj",
+                                          "name": "Card Meta",
+                                          "width": "fill_container",
+                                          "fill": "$text-body",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 13,
+                                          "fontWeight": "600",
+                                          "lineHeight": 1.35,
+                                          "content": "Founder & Product Engineer",
+                                          "textGrowth": "fixed-width"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "AZJU4",
+                                          "name": "Card Stack",
+                                          "width": "fill_container",
+                                          "fill": "$text-muted",
+                                          "fontFamily": "$font-mono",
+                                          "fontSize": 12,
+                                          "fontWeight": "normal",
+                                          "lineHeight": 1.35,
+                                          "content": "TypeScript · Next.js · Node.js · 3D printing · NFC",
+                                          "textGrowth": "fixed-width"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "dBwj2",
+                                      "name": "Card Footer",
+                                      "width": "fill_container",
+                                      "gap": 16,
+                                      "justifyContent": "space_between",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "W5fFN",
+                                          "name": "Card Actions",
+                                          "gap": 8,
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "id": "a0Vk9",
+                                              "type": "ref",
+                                              "ref": "QH6w0",
+                                              "name": "Card Kind",
+                                              "variant": {
+                                                "kind": "side project"
+                                              }
+                                            },
+                                            {
+                                              "id": "gFaTi",
+                                              "type": "ref",
+                                              "ref": "P2T0A4",
+                                              "variant": {
+                                                "tone": "neutral"
+                                              },
+                                              "name": "Card Year",
+                                              "height": 44,
+                                              "padding": [
+                                                6,
+                                                16
+                                              ],
+                                              "descendants": {
+                                                "N7lD7I": {
+                                                  "enabled": false
+                                                },
+                                                "LD91Y": {
+                                                  "content": "2023–2026"
+                                                }
+                                              }
+                                            }
+                                          ]
                                         },
                                         {
                                           "id": "EyLo1",
@@ -25902,10 +26258,10 @@
                             },
                             {
                               "type": "frame",
-                              "id": "NW0u8",
+                              "id": "SEL4L",
                               "name": "Project Card / large",
-                              "width": 846,
-                              "height": 1110,
+                              "width": 1062,
+                              "height": 710,
                               "effect": {
                                 "type": "glass",
                                 "tint": "$glass-tint",
@@ -25917,6 +26273,191 @@
                               "reusable": {
                                 "size": "large"
                               },
+                              "gap": 20,
+                              "padding": "$space-4",
+                              "clip": true,
+                              "children": [
+                                {
+                                  "type": "rectangle",
+                                  "id": "zMmow",
+                                  "name": "Card Picture",
+                                  "width": "fill_container",
+                                  "height": "fill_container",
+                                  "fill": {
+                                    "type": "image",
+                                    "enabled": true,
+                                    "url": "assets/images/hover/immatis.png",
+                                    "mode": "cover"
+                                  },
+                                  "cornerRadius": "$radius-m"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "AK8M9",
+                                  "name": "Card Info",
+                                  "width": 400,
+                                  "height": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": 20,
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "XEkbW",
+                                      "name": "Card Body",
+                                      "width": "fill_container",
+                                      "height": "fill_container",
+                                      "layout": "vertical",
+                                      "gap": 10,
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "mP1c4",
+                                          "name": "Card Title",
+                                          "width": "fill_container",
+                                          "fill": "#000000",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 33,
+                                          "fontWeight": "normal",
+                                          "letterSpacing": -2.64,
+                                          "content": "Immatis",
+                                          "textGrowth": "fixed-width"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "B4UBPV",
+                                          "name": "Card Summary",
+                                          "width": "fill_container",
+                                          "fill": "$text",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 16,
+                                          "fontWeight": "normal",
+                                          "letterSpacing": -0.2,
+                                          "lineHeight": 1.35,
+                                          "content": "An on-demand manufacturing platform that lets independent designers sell physical objects without managing production.",
+                                          "textGrowth": "fixed-width"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "o6sVYG",
+                                          "name": "Card Story",
+                                          "width": "fill_container",
+                                          "fill": "$text-body",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 14,
+                                          "fontWeight": "normal",
+                                          "lineHeight": 1.35,
+                                          "content": "I took standard+ from product definition to production, designing the experience, building the full-stack application and leading the development of its automated manufacturing and NFC certification systems.",
+                                          "textGrowth": "fixed-width"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "vWHyo",
+                                          "name": "Card Meta",
+                                          "width": "fill_container",
+                                          "fill": "$text-body",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 13,
+                                          "fontWeight": "600",
+                                          "lineHeight": 1.35,
+                                          "content": "Founder & Product Engineer",
+                                          "textGrowth": "fixed-width"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "X1w3qu",
+                                          "name": "Card Stack",
+                                          "width": "fill_container",
+                                          "fill": "$text-muted",
+                                          "fontFamily": "$font-mono",
+                                          "fontSize": 12,
+                                          "fontWeight": "normal",
+                                          "lineHeight": 1.35,
+                                          "content": "TypeScript · Next.js · Node.js · 3D printing · NFC",
+                                          "textGrowth": "fixed-width"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "DYyjj",
+                                      "name": "Card Footer",
+                                      "width": "fill_container",
+                                      "gap": 16,
+                                      "justifyContent": "space_between",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "f98Ms",
+                                          "name": "Card Actions",
+                                          "gap": 8,
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "id": "zAuFC",
+                                              "type": "ref",
+                                              "ref": "QH6w0",
+                                              "name": "Card Kind",
+                                              "variant": {
+                                                "kind": "side project"
+                                              }
+                                            },
+                                            {
+                                              "id": "a45a3",
+                                              "type": "ref",
+                                              "ref": "P2T0A4",
+                                              "name": "Card Year",
+                                              "height": 44,
+                                              "padding": [
+                                                6,
+                                                16
+                                              ],
+                                              "variant": {
+                                                "tone": "neutral"
+                                              },
+                                              "descendants": {
+                                                "N7lD7I": {
+                                                  "enabled": false
+                                                },
+                                                "LD91Y": {
+                                                  "content": "2023–2026"
+                                                }
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "id": "KYSst",
+                                          "type": "ref",
+                                          "ref": "P2T0A4",
+                                          "name": "Card Open",
+                                          "variant": {
+                                            "tone": "action"
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "wunYK",
+                              "name": "Project Card / full",
+                              "width": 1280,
+                              "height": 563,
+                              "effect": {
+                                "type": "glass",
+                                "tint": "$glass-tint",
+                                "refraction": 40,
+                                "depth": 16,
+                                "blur": 24
+                              },
+                              "cornerRadius": "$radius-l",
+                              "reusable": {
+                                "size": "full"
+                              },
                               "layout": "vertical",
                               "gap": 20,
                               "padding": "$space-4",
@@ -25924,29 +26465,29 @@
                               "children": [
                                 {
                                   "type": "rectangle",
-                                  "id": "Tqn9k",
+                                  "id": "NOzQR",
                                   "name": "Card Picture",
                                   "width": "fill_container",
                                   "height": "fill_container",
                                   "fill": {
                                     "type": "image",
                                     "enabled": true,
-                                    "url": "images/hover/immatis.png",
+                                    "url": "assets/images/hover/immatis.png",
                                     "mode": "cover"
                                   },
                                   "cornerRadius": "$radius-m"
                                 },
                                 {
                                   "type": "frame",
-                                  "id": "PlhEp",
-                                  "name": "Card Footer",
+                                  "id": "w291n",
+                                  "name": "Card Body",
                                   "width": "fill_container",
-                                  "gap": 16,
-                                  "alignItems": "center",
+                                  "layout": "vertical",
+                                  "gap": 10,
                                   "children": [
                                     {
                                       "type": "text",
-                                      "id": "HcRvY",
+                                      "id": "UcdLV",
                                       "name": "Card Title",
                                       "width": "fill_container",
                                       "fill": "#000000",
@@ -25959,24 +26500,77 @@
                                     },
                                     {
                                       "type": "text",
-                                      "id": "uyrPX",
-                                      "name": "Card Date",
-                                      "fill": "#000000",
+                                      "id": "l9Nj0e",
+                                      "name": "Card Summary",
+                                      "width": "fill_container",
+                                      "fill": "$text",
                                       "fontFamily": "$font-sans",
                                       "fontSize": 16,
                                       "fontWeight": "normal",
-                                      "letterSpacing": -0.4,
-                                      "content": "2026"
+                                      "letterSpacing": -0.2,
+                                      "lineHeight": 1.35,
+                                      "content": "An on-demand manufacturing platform that lets independent designers sell physical objects without managing production.",
+                                      "textGrowth": "fixed-width"
                                     },
                                     {
+                                      "type": "text",
+                                      "id": "BxBZ6",
+                                      "name": "Card Story",
+                                      "width": "fill_container",
+                                      "fill": "$text-body",
+                                      "fontFamily": "$font-sans",
+                                      "fontSize": 14,
+                                      "fontWeight": "normal",
+                                      "lineHeight": 1.35,
+                                      "content": "I took standard+ from product definition to production, designing the experience, building the full-stack application and leading the development of its automated manufacturing and NFC certification systems.",
+                                      "textGrowth": "fixed-width"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "Ms710",
+                                      "name": "Card Meta",
+                                      "width": "fill_container",
+                                      "fill": "$text-body",
+                                      "fontFamily": "$font-sans",
+                                      "fontSize": 13,
+                                      "fontWeight": "600",
+                                      "lineHeight": 1.35,
+                                      "content": "Founder & Product Engineer",
+                                      "textGrowth": "fixed-width"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "Z37Y7A",
+                                      "name": "Card Stack",
+                                      "width": "fill_container",
+                                      "fill": "$text-muted",
+                                      "fontFamily": "$font-mono",
+                                      "fontSize": 12,
+                                      "fontWeight": "normal",
+                                      "lineHeight": 1.35,
+                                      "content": "TypeScript · Next.js · Node.js · 3D printing · NFC",
+                                      "textGrowth": "fixed-width"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "CLhgC",
+                                  "name": "Card Footer",
+                                  "width": "fill_container",
+                                  "gap": 16,
+                                  "justifyContent": "space_between",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
                                       "type": "frame",
-                                      "id": "zxCpK",
+                                      "id": "Cnca6",
                                       "name": "Card Actions",
                                       "gap": 8,
                                       "alignItems": "center",
                                       "children": [
                                         {
-                                          "id": "V6Ouc8",
+                                          "id": "YiV2m",
                                           "type": "ref",
                                           "ref": "QH6w0",
                                           "name": "Card Kind",
@@ -25985,7 +26579,214 @@
                                           }
                                         },
                                         {
-                                          "id": "vpQhb",
+                                          "id": "vc8un",
+                                          "type": "ref",
+                                          "ref": "P2T0A4",
+                                          "name": "Card Year",
+                                          "height": 44,
+                                          "padding": [
+                                            6,
+                                            16
+                                          ],
+                                          "variant": {
+                                            "tone": "neutral"
+                                          },
+                                          "descendants": {
+                                            "N7lD7I": {
+                                              "enabled": false
+                                            },
+                                            "LD91Y": {
+                                              "content": "2023–2026"
+                                            }
+                                          }
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "id": "cQWYd",
+                                      "type": "ref",
+                                      "ref": "P2T0A4",
+                                      "name": "Card Open",
+                                      "variant": {
+                                        "tone": "action"
+                                      }
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "H7iiH",
+                              "name": "Project Card / hero",
+                              "width": 1280,
+                              "height": 710,
+                              "effect": {
+                                "type": "glass",
+                                "tint": "$glass-tint",
+                                "refraction": 40,
+                                "depth": 16,
+                                "blur": 24
+                              },
+                              "cornerRadius": "$radius-l",
+                              "reusable": {
+                                "size": "hero"
+                              },
+                              "gap": 20,
+                              "padding": "$space-4",
+                              "clip": true,
+                              "children": [
+                                {
+                                  "type": "rectangle",
+                                  "id": "dNdGD",
+                                  "name": "Card Picture",
+                                  "width": "fill_container",
+                                  "height": "fill_container",
+                                  "fill": {
+                                    "type": "image",
+                                    "enabled": true,
+                                    "url": "assets/images/hover/immatis.png",
+                                    "mode": "cover"
+                                  },
+                                  "cornerRadius": "$radius-m"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "lTN3s",
+                                  "name": "Card Info",
+                                  "width": 400,
+                                  "height": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": 20,
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "MAMbm",
+                                      "name": "Card Body",
+                                      "width": "fill_container",
+                                      "height": "fill_container",
+                                      "layout": "vertical",
+                                      "gap": 10,
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "BO2Fs",
+                                          "name": "Card Title",
+                                          "width": "fill_container",
+                                          "fill": "#000000",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 33,
+                                          "fontWeight": "normal",
+                                          "letterSpacing": -2.64,
+                                          "content": "Immatis",
+                                          "textGrowth": "fixed-width"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "pMtTt",
+                                          "name": "Card Summary",
+                                          "width": "fill_container",
+                                          "fill": "$text",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 16,
+                                          "fontWeight": "normal",
+                                          "letterSpacing": -0.2,
+                                          "lineHeight": 1.35,
+                                          "content": "An on-demand manufacturing platform that lets independent designers sell physical objects without managing production.",
+                                          "textGrowth": "fixed-width"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "ElguU",
+                                          "name": "Card Story",
+                                          "width": "fill_container",
+                                          "fill": "$text-body",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 14,
+                                          "fontWeight": "normal",
+                                          "lineHeight": 1.35,
+                                          "content": "I took standard+ from product definition to production, designing the experience, building the full-stack application and leading the development of its automated manufacturing and NFC certification systems.",
+                                          "textGrowth": "fixed-width"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "EnsHI",
+                                          "name": "Card Meta",
+                                          "width": "fill_container",
+                                          "fill": "$text-body",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 13,
+                                          "fontWeight": "600",
+                                          "lineHeight": 1.35,
+                                          "content": "Founder & Product Engineer",
+                                          "textGrowth": "fixed-width"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "aqObq",
+                                          "name": "Card Stack",
+                                          "width": "fill_container",
+                                          "fill": "$text-muted",
+                                          "fontFamily": "$font-mono",
+                                          "fontSize": 12,
+                                          "fontWeight": "normal",
+                                          "lineHeight": 1.35,
+                                          "content": "TypeScript · Next.js · Node.js · 3D printing · NFC",
+                                          "textGrowth": "fixed-width"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "Q6UI5",
+                                      "name": "Card Footer",
+                                      "width": "fill_container",
+                                      "gap": 16,
+                                      "justifyContent": "space_between",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "cqrnF",
+                                          "name": "Card Actions",
+                                          "gap": 8,
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "id": "Dz8qV",
+                                              "type": "ref",
+                                              "ref": "QH6w0",
+                                              "name": "Card Kind",
+                                              "variant": {
+                                                "kind": "side project"
+                                              }
+                                            },
+                                            {
+                                              "id": "WUFQ8",
+                                              "type": "ref",
+                                              "ref": "P2T0A4",
+                                              "name": "Card Year",
+                                              "height": 44,
+                                              "padding": [
+                                                6,
+                                                16
+                                              ],
+                                              "variant": {
+                                                "tone": "neutral"
+                                              },
+                                              "descendants": {
+                                                "N7lD7I": {
+                                                  "enabled": false
+                                                },
+                                                "LD91Y": {
+                                                  "content": "2023–2026"
+                                                }
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "id": "ncft6",
                                           "type": "ref",
                                           "ref": "P2T0A4",
                                           "name": "Card Open",
@@ -26028,6 +26829,13 @@
                               },
                               "name": "Kind Button / side project",
                               "descendants": {
+                                "N7lD7I": {
+                                  "inputs": {
+                                    "glyph": "side",
+                                    "color": "$signal-blue",
+                                    "off": "$led-off"
+                                  }
+                                },
                                 "LD91Y": {
                                   "content": "Side project"
                                 }
@@ -26045,6 +26853,13 @@
                               },
                               "name": "Kind Button / work",
                               "descendants": {
+                                "N7lD7I": {
+                                  "inputs": {
+                                    "glyph": "work",
+                                    "color": "$signal-orange",
+                                    "off": "$led-off"
+                                  }
+                                },
                                 "LD91Y": {
                                   "content": "Work"
                                 }
@@ -26062,6 +26877,13 @@
                               },
                               "name": "Kind Button / startup",
                               "descendants": {
+                                "N7lD7I": {
+                                  "inputs": {
+                                    "glyph": "startup",
+                                    "color": "$signal-orange",
+                                    "off": "$led-off"
+                                  }
+                                },
                                 "LD91Y": {
                                   "content": "Startup"
                                 }
@@ -26079,6 +26901,13 @@
                               },
                               "name": "Kind Button / lab",
                               "descendants": {
+                                "N7lD7I": {
+                                  "inputs": {
+                                    "glyph": "lab",
+                                    "color": "$signal-blue",
+                                    "off": "$led-off"
+                                  }
+                                },
                                 "LD91Y": {
                                   "content": "Lab"
                                 }
@@ -26391,14 +27220,14 @@
                       "x": 1300,
                       "y": 140,
                       "variant": {
-                        "size": "medium"
+                        "size": "wide"
                       },
                       "descendants": {
                         "BPXrR": {
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "images/localhost/f613446f649f4d6f.png",
+                            "url": "assets/images/localhost/f613446f649f4d6f.png",
                             "mode": "cover"
                           }
                         },
@@ -26420,14 +27249,14 @@
                       "x": 1300,
                       "y": 788,
                       "variant": {
-                        "size": "medium"
+                        "size": "wide"
                       },
                       "descendants": {
                         "BPXrR": {
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "images/localhost/f613446f649f4d6f.png",
+                            "url": "assets/images/localhost/f613446f649f4d6f.png",
                             "mode": "cover"
                           }
                         },
@@ -26448,12 +27277,15 @@
                       "name": "Card standard +",
                       "x": 96,
                       "y": 880,
+                      "variant": {
+                        "size": "medium"
+                      },
                       "descendants": {
                         "xBzXf": {
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "images/localhost/f613446f649f4d6f.png",
+                            "url": "assets/images/localhost/f613446f649f4d6f.png",
                             "mode": "cover"
                           }
                         },
@@ -26999,8 +27831,8 @@
         {
           "type": "frame",
           "id": "fxSwe",
-          "x": 20304,
-          "y": 1745,
+          "x": 24659,
+          "y": -1114,
           "name": "/lab (scrolled, fond blanc) — écran",
           "context": "body",
           "width": 1728,
@@ -27574,7 +28406,7 @@
                                           "fill": {
                                             "type": "image",
                                             "enabled": true,
-                                            "url": "images/localhost/fb6a417caa91b525.jpg",
+                                            "url": "assets/images/localhost/fb6a417caa91b525.jpg",
                                             "mode": "cover"
                                           }
                                         }
@@ -29023,7 +29855,7 @@
                                           "fill": {
                                             "type": "image",
                                             "enabled": true,
-                                            "url": "images/localhost/28825e3fee6b5c67.png",
+                                            "url": "assets/images/localhost/28825e3fee6b5c67.png",
                                             "mode": "cover"
                                           }
                                         }
@@ -30481,7 +31313,7 @@
                                           "fill": {
                                             "type": "image",
                                             "enabled": true,
-                                            "url": "images/localhost/c57292127198f354.jpg",
+                                            "url": "assets/images/localhost/c57292127198f354.jpg",
                                             "mode": "cover"
                                           }
                                         }
@@ -31913,7 +32745,7 @@
                                           "fill": {
                                             "type": "image",
                                             "enabled": true,
-                                            "url": "images/localhost/8e13b66adfcb1a3d.png",
+                                            "url": "assets/images/localhost/8e13b66adfcb1a3d.png",
                                             "mode": "cover"
                                           }
                                         }
@@ -33355,7 +34187,7 @@
                                           "fill": {
                                             "type": "image",
                                             "enabled": true,
-                                            "url": "images/localhost/d407b488e4ab07fc.png",
+                                            "url": "assets/images/localhost/d407b488e4ab07fc.png",
                                             "mode": "cover"
                                           }
                                         }
@@ -34793,7 +35625,7 @@
                                           "fill": {
                                             "type": "image",
                                             "enabled": true,
-                                            "url": "images/localhost/e52cca0d9b9973c4.png",
+                                            "url": "assets/images/localhost/e52cca0d9b9973c4.png",
                                             "mode": "cover"
                                           }
                                         }
@@ -36857,7 +37689,7 @@
                                           "fill": {
                                             "type": "image",
                                             "enabled": true,
-                                            "url": "images/localhost/fb6a417caa91b525.jpg",
+                                            "url": "assets/images/localhost/fb6a417caa91b525.jpg",
                                             "mode": "cover"
                                           }
                                         }
@@ -38306,7 +39138,7 @@
                                           "fill": {
                                             "type": "image",
                                             "enabled": true,
-                                            "url": "images/localhost/28825e3fee6b5c67.png",
+                                            "url": "assets/images/localhost/28825e3fee6b5c67.png",
                                             "mode": "cover"
                                           }
                                         }
@@ -39764,7 +40596,7 @@
                                           "fill": {
                                             "type": "image",
                                             "enabled": true,
-                                            "url": "images/localhost/c57292127198f354.jpg",
+                                            "url": "assets/images/localhost/c57292127198f354.jpg",
                                             "mode": "cover"
                                           }
                                         }
@@ -41196,7 +42028,7 @@
                                           "fill": {
                                             "type": "image",
                                             "enabled": true,
-                                            "url": "images/localhost/8e13b66adfcb1a3d.png",
+                                            "url": "assets/images/localhost/8e13b66adfcb1a3d.png",
                                             "mode": "cover"
                                           }
                                         }
@@ -42638,7 +43470,7 @@
                                           "fill": {
                                             "type": "image",
                                             "enabled": true,
-                                            "url": "images/localhost/d407b488e4ab07fc.png",
+                                            "url": "assets/images/localhost/d407b488e4ab07fc.png",
                                             "mode": "cover"
                                           }
                                         }
@@ -44076,7 +44908,7 @@
                                           "fill": {
                                             "type": "image",
                                             "enabled": true,
-                                            "url": "images/localhost/e52cca0d9b9973c4.png",
+                                            "url": "assets/images/localhost/e52cca0d9b9973c4.png",
                                             "mode": "cover"
                                           }
                                         }
@@ -45574,11 +46406,11 @@
           "type": "frame",
           "id": "R7w1Gp",
           "x": 20304,
-          "y": 3270,
+          "y": 2184,
           "name": "/lab (scrolled, fond blanc) — orb en clôture, règles du fond",
           "context": "body",
           "width": 1728,
-          "height": 1117,
+          "height": 2203,
           "fill": {
             "type": "mesh_gradient",
             "enabled": false,
@@ -45641,7 +46473,7 @@
               "type": "frame",
               "id": "l9I2g",
               "x": 0,
-              "y": -1715.5,
+              "y": -1308,
               "name": "div",
               "context": "GlassCanvas - div",
               "width": 1728,
@@ -45771,7 +46603,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "images/localhost/fb6a417caa91b525.jpg",
+                        "url": "assets/images/localhost/fb6a417caa91b525.jpg",
                         "mode": "cover"
                       },
                       "cornerRadius": 14
@@ -45792,7 +46624,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "images/localhost/28825e3fee6b5c67.png",
+                        "url": "assets/images/localhost/28825e3fee6b5c67.png",
                         "mode": "cover"
                       },
                       "cornerRadius": 14
@@ -45813,7 +46645,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "images/localhost/c57292127198f354.jpg",
+                        "url": "assets/images/localhost/c57292127198f354.jpg",
                         "mode": "cover"
                       },
                       "cornerRadius": 14
@@ -45834,7 +46666,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "images/localhost/8e13b66adfcb1a3d.png",
+                        "url": "assets/images/localhost/8e13b66adfcb1a3d.png",
                         "mode": "cover"
                       },
                       "cornerRadius": 14
@@ -45855,7 +46687,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "images/localhost/d407b488e4ab07fc.png",
+                        "url": "assets/images/localhost/d407b488e4ab07fc.png",
                         "mode": "cover"
                       },
                       "cornerRadius": 14
@@ -45876,7 +46708,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "images/localhost/e52cca0d9b9973c4.png",
+                        "url": "assets/images/localhost/e52cca0d9b9973c4.png",
                         "mode": "cover"
                       },
                       "cornerRadius": 14
@@ -46360,7 +47192,7 @@
                                           "fill": {
                                             "type": "image",
                                             "enabled": true,
-                                            "url": "images/localhost/fb6a417caa91b525.jpg",
+                                            "url": "assets/images/localhost/fb6a417caa91b525.jpg",
                                             "mode": "cover"
                                           }
                                         }
@@ -47809,7 +48641,7 @@
                                           "fill": {
                                             "type": "image",
                                             "enabled": true,
-                                            "url": "images/localhost/28825e3fee6b5c67.png",
+                                            "url": "assets/images/localhost/28825e3fee6b5c67.png",
                                             "mode": "cover"
                                           }
                                         }
@@ -49267,7 +50099,7 @@
                                           "fill": {
                                             "type": "image",
                                             "enabled": true,
-                                            "url": "images/localhost/c57292127198f354.jpg",
+                                            "url": "assets/images/localhost/c57292127198f354.jpg",
                                             "mode": "cover"
                                           }
                                         }
@@ -50699,7 +51531,7 @@
                                           "fill": {
                                             "type": "image",
                                             "enabled": true,
-                                            "url": "images/localhost/8e13b66adfcb1a3d.png",
+                                            "url": "assets/images/localhost/8e13b66adfcb1a3d.png",
                                             "mode": "cover"
                                           }
                                         }
@@ -52141,7 +52973,7 @@
                                           "fill": {
                                             "type": "image",
                                             "enabled": true,
-                                            "url": "images/localhost/d407b488e4ab07fc.png",
+                                            "url": "assets/images/localhost/d407b488e4ab07fc.png",
                                             "mode": "cover"
                                           }
                                         }
@@ -53579,7 +54411,7 @@
                                           "fill": {
                                             "type": "image",
                                             "enabled": true,
-                                            "url": "images/localhost/e52cca0d9b9973c4.png",
+                                            "url": "assets/images/localhost/e52cca0d9b9973c4.png",
                                             "mode": "cover"
                                           }
                                         }
@@ -97150,6 +97982,10 @@
       "type": "color",
       "value": "$accent-blue"
     },
+    "accent-blue": {
+      "type": "color",
+      "value": "#4e69c2"
+    },
     "orb-warm": {
       "type": "color",
       "value": "$accent"
@@ -97223,9 +98059,13 @@
       "type": "number",
       "value": 64
     },
-    "accent-blue": {
+    "signal-orange": {
       "type": "color",
-      "value": "#4e69c2"
+      "value": "#ff8c00"
+    },
+    "signal-blue": {
+      "type": "color",
+      "value": "#5b8cff"
     }
   },
   "fileToken": "89f6959f-c9a9-4fc1-b752-c47b211bf835",
@@ -97259,6 +98099,15 @@
           "end": 600
         }
       ]
+    },
+    {
+      "name": "Ghibli",
+      "url": "Eyad%20Al-Samman%20-%20Ghibli-Bold.otf",
+      "weight": 700
+    },
+    {
+      "name": "Ghibli",
+      "url": "Eyad%20Al-Samman%20-%20Ghibli.otf"
     },
     {
       "name": "gridular",

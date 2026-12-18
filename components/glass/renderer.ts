@@ -1,5 +1,7 @@
 import { BLUR, DOWN, PANEL, PANEL_VERT, VERT } from "./shaders";
-import { orbPainter, type Orb, type OrbPainter } from "../orb/renderer";
+import { orbPainter, type Orb, type OrbPainter } from "../webgl/renderer";
+import { guard, watchContext } from "@/components/webgl/tools/contextManager";
+import { onWake } from "@/components/webgl/tools/idle";
 
 export type GlassSettings = {
   /** Device pixel ratio cap. */
@@ -31,8 +33,8 @@ export type GlassSettings = {
   thick: number;
   /**
    * A panel an orb has become one with, as much as its --orb-merge (0 to 1) says: its bevel width
-   * (CSS px), lit in the orb's colour, up to `mergedEdge` of it at the edge; its rim, even all
-   * around; and its tint's opacity.
+   * (CSS px), an outer halo twice as wide in the orb's colour at `mergedEdge` opacity,
+   * an even rim and its tint's opacity.
    */
   mergedThick: number;
   mergedColor: string;
@@ -62,7 +64,8 @@ export type Renderer = {
  * bound, the time (ms, as rAF gives it), the canvas's size in px and its px per client px along x
  * and y, and the context's generation, which changes when it is lost and restored: what was made
  * in it is to be made again. It may leave blending and the scissor test on.
- * Whether it wants another frame. The canvas is over the screen whenever it draws: a client point
+ * Whether it wants another frame: not for its motion of its own while the visitor is away (see
+ * idle), drawn still meanwhile; the renderer goes on when they come back. The canvas is over the screen whenever it draws: a client point
  * (x, y) is at (x × kx, (clientHeight − y) × ky) from its bottom left.
  */
 export type Layer = (
@@ -83,7 +86,7 @@ type Liquid = number[];
 const SPEED = 600;
 
 const UNIFORMS =
-  "uResolution uDir uM uBox uPos uView uTint uGlass uLiquid uThick uMatter uMerge uMerged uOrb".split(
+  "uResolution uDir uM uBox uPos uView uTint uGlass uLiquid uThick uMatter uMerge uMerged uOrb uHalo".split(
     " ",
   );
 
@@ -115,18 +118,31 @@ export const defaults: GlassSettings = {
   mergedOpacity: 0.41,
 };
 
-/** The glass of the panels under `root` (see GlassPanel), drawn in `canvas`, then `layers` over it. */
+// Of every context, so that a layer drawn in a new renderer's knows to make its things again (see Layer).
+let generations = 0;
+
+/**
+ * The glass of the panels under `root` (see GlassPanel), drawn in `canvas`, then `layers` over it.
+ * The canvas is shown, and the root marked `glass-on`, once it shows the orb: until then, and while
+ * its context is lost, the page shows its CSS fallbacks. Stopped while the page is hidden; `dead`
+ * when the context is lost for good (see watchContext).
+ */
 export function createRenderer(
   root: HTMLElement,
   canvas: HTMLCanvasElement,
   layers: ReadonlySet<Layer> = new Set(),
+  dead?: () => void,
 ): Renderer | null {
   const gl = canvas.getContext("webgl2", { antialias: false, depth: false });
   if (!gl) return null;
 
   const s = { ...defaults };
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  // Made in the first frame, and again in the first after the context is restored.
   let down: Program, blur: Program, panel: Program;
+  let stale = true;
+  // Whether the canvas shows the orb, as drawn last.
+  let drawn = false;
   let live: Orb | null = null;
   let unlisten = () => {};
   // The live orb drawn in this context, built on first use.
@@ -206,11 +222,17 @@ export function createRenderer(
     orbCopy = orbPaint = orbT = null;
     orbDirty = true;
     blurred = -1;
-    generation++;
+    generation = ++generations;
+    targets = [];
     tw = th = 0;
   };
 
-  const mark = () => root.classList.toggle("glass-on", !lost);
+  // Hidden while it shows nothing: the page's fallbacks show instead (see glass.css).
+  const mark = () => {
+    const on = drawn && !lost;
+    root.classList.toggle("glass-on", on);
+    canvas.style.visibility = on ? "" : "hidden";
+  };
 
   const scan = () => {
     const [r = 0, g = 0, b = 0] = getComputedStyle(root).backgroundColor.match(/[\d.]+/g)?.map(Number) ?? [];
@@ -225,7 +247,8 @@ export function createRenderer(
   };
 
   const reduced = () => motion.matches;
-  const active = () => !lost && onScreen && !document.hidden;
+  // The context may be lost before its event comes.
+  const active = () => !lost && !gl.isContextLost() && onScreen && !document.hidden;
   // A hosted orb drawn here: it fills the canvas, as its layer fills the screen.
   const hosting = () => !!live?.hosted;
   // Keeps the canvas over the viewport, wherever the root is (scrolled, or held by position: sticky).
@@ -293,8 +316,14 @@ export function createRenderer(
     return [cs, new DOMMatrix(cs.transform == "none" ? undefined : cs.transform), x, y, ox, oy] as const;
   };
 
-  const draw = (now = performance.now()) => {
+  const draw = (now = performance.now()) => guard(gl, () => render(now));
+
+  const render = (now: number) => {
     const t0 = performance.now();
+    if (stale) {
+      init();
+      stale = false;
+    }
     const hosted = hosting();
     const w = canvas.width;
     const h = canvas.height;
@@ -415,15 +444,20 @@ export function createRenderer(
       gl.enable(gl.BLEND);
       // Premultiplied output, so antialiased edges composite cleanly over the orb.
       gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-      gl.enable(gl.SCISSOR_TEST);
       for (const [bb, m, size, x, y, r, a, l, merge] of quads) {
-        // Scissor to the transformed bounding box.
-        gl.scissor(
-          Math.floor(bb.left * kx) - 1,
-          Math.floor((ch - bb.bottom) * ky) - 1,
-          Math.ceil(bb.width * kx) + 2,
-          Math.ceil(bb.height * ky) + 2,
-        );
+        // The expanded quad bounds the halo; the DOM box would clip it after projection.
+        const halo = merge && s.mergedEdge ? 2 * s.mergedThick : 0;
+        if (halo) gl.disable(gl.SCISSOR_TEST);
+        else {
+          gl.enable(gl.SCISSOR_TEST);
+          gl.scissor(
+            Math.floor(bb.left * kx) - 1,
+            Math.floor((ch - bb.bottom) * ky) - 1,
+            Math.ceil(bb.width * kx) + 2,
+            Math.ceil(bb.height * ky) + 2,
+          );
+        }
+        gl.uniform1f(panel.u.uHalo, halo);
         gl.uniformMatrix4fv(panel.u.uM, false, m);
         gl.uniform4fv(panel.u.uBox, size);
         gl.uniform2f(panel.u.uPos, x, y);
@@ -448,6 +482,10 @@ export function createRenderer(
       }
     }
 
+    if (drawn != !!live) {
+      drawn = !!live;
+      mark();
+    }
     frames++;
     cpu += performance.now() - t0;
   };
@@ -534,23 +572,6 @@ export function createRenderer(
   const onOut = (e: PointerEvent) => {
     if (!e.relatedTarget) hovered = null;
   };
-  const onVisibility = () => (document.hidden ? stop() : request());
-  const onLost = (e: Event) => {
-    e.preventDefault();
-    lost = true;
-    stop();
-    mark();
-    canvas.style.visibility = "hidden";
-  };
-  const onRestored = () => {
-    lost = false;
-    targets = [];
-    init();
-    mark();
-    canvas.style.visibility = "";
-    request();
-  };
-
   const ro = new ResizeObserver(([e]) => {
     const dp = e.devicePixelContentBoxSize?.[0];
     const css = e.contentBoxSize[0];
@@ -585,12 +606,26 @@ export function createRenderer(
   // A CSS transition or animation starting on a panel: render until its transform settles.
   root.addEventListener("transitionrun", request);
   root.addEventListener("animationstart", request);
-  document.addEventListener("visibilitychange", onVisibility);
   motion.addEventListener("change", request);
-  canvas.addEventListener("webglcontextlost", onLost);
-  canvas.addEventListener("webglcontextrestored", onRestored);
+  const unwatch = watchContext(gl, {
+    lost() {
+      lost = true;
+      drawn = false;
+      stop();
+      mark();
+    },
+    restored() {
+      lost = false;
+      stale = true;
+      request();
+    },
+    hidden: stop,
+    shown: request,
+    dead,
+  });
+  // The layers' motion of their own stops while the visitor is away (see idle): back, they want frames.
+  const unwake = onWake(request);
 
-  init();
   scan();
   follow();
   mark();
@@ -631,10 +666,9 @@ export function createRenderer(
       root.removeEventListener("pointerout", onOut);
       root.removeEventListener("transitionrun", request);
       root.removeEventListener("animationstart", request);
-      document.removeEventListener("visibilitychange", onVisibility);
       motion.removeEventListener("change", request);
-      canvas.removeEventListener("webglcontextlost", onLost);
-      canvas.removeEventListener("webglcontextrestored", onRestored);
+      unwatch();
+      unwake();
       root.classList.remove("glass-on");
       gl.getExtension("WEBGL_lose_context")?.loseContext();
     },

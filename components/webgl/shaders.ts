@@ -189,7 +189,12 @@ o=texture(uTex,uv)*.227
 // paper (see MeshLight): its colours, each pulled to a point near the centre, weighted by inverse
 // distance over a folded plane and laid on the paper as far as their reach.
 // uMeshCol: tint, cold, shade, light, warm. uMeshShape: strength, warm share, sharpness, reach.
-// uMeshPlace: scale, folds, centre (shares of the width and of the height from the bottom).
+// uMeshPlace: scale, folds, phase of the folds' drift (rad), flow back (0..1, see MeshLight.back).
+// uMeshPts: each colour (tint, cold, shade, light, paper, warm) as a streak from its place (xy) to
+// where the ball has drawn it (zw), in screen heights from the bottom left (see MeshLight.follow):
+// weighted by distance to that segment, and less towards its far end, so it thins on its way to
+// the ball; flowing back, less towards its place instead, thick at the ball and thinning on its way
+// home. The folds are centred on the tint's place.
 // The ball takes part in the light: uBall, its centre (px, not mirrored) and radius (px), then its
 // fusion (0..1, only where the light has come): the ball turns into the light seen through it,
 // swollen as by a drop of the same matter, barely shaded by its own light, with a little of its
@@ -208,7 +213,7 @@ export const POST = `#version 300 es
 precision highp float;
 uniform sampler2D uScene,uBlur,uHeat;
 uniform vec2 uResolution,uGrain;
-uniform vec4 uPost,uMosaic,uGround[8],uGrid,uGridLight,uWarp,uRect,uMeshShape,uMeshPlace;
+uniform vec4 uPost,uMosaic,uGround[8],uGrid,uGridLight,uWarp,uRect,uMeshShape,uMeshPlace,uMeshPts[6];
 uniform vec3 uMeshCol[5],uMeshOn,uBallLens,uBallEdge;
 uniform vec4 uBall,uCard;
 uniform float uCardR,uMerge;
@@ -242,16 +247,19 @@ return clamp((y-a)/max(uGround[uGrounds-1].a-a,1e-4),0.,1.);}
 float tw=0.;
 // The light at pixel p, and how much its colours cover the paper.
 vec4 meshLight(vec2 p,vec3 paper){
-vec2 A=vec2(uResolution.x/uResolution.y,1),ct=uMeshPlace.zw*A;
+vec2 A=vec2(uResolution.x/uResolution.y,1),ct=uMeshPts[0].xy;
 p=p/uResolution*A;
-float sc=uMeshPlace.x,k=uMeshPlace.y*sc,e=uMeshShape.z,tot=0.;
+float sc=uMeshPlace.x,k=uMeshPlace.y*sc,e=uMeshShape.z,t=uMeshPlace.z,tot=0.;
 vec2 q=(p-ct)/sc;
-p+=k*.09*vec2(sin(q.y*4.2+1.3),sin(q.x*3.4+.6))+k*.04*vec2(sin(q.y*8.1+2.),sin(q.x*7.3+4.));
-vec2 O[6]=vec2[](vec2(0),vec2(.24,.16),vec2(-.16,.22),vec2(.1,.42),vec2(-.03,.13),vec2(.32,.5));
+p+=k*.09*vec2(sin(q.y*4.2+1.3+t),sin(q.x*3.4+.6-t))+k*.04*vec2(sin(q.y*8.1+2.-t),sin(q.x*7.3+4.+t));
 float K[6]=float[](1.,.8,.7,.7,.3,uMeshShape.y);
 vec3 C[6]=vec3[](uMeshCol[0],uMeshCol[1],uMeshCol[2],uMeshCol[3],paper,uMeshCol[4]);
 vec3 acc=vec3(0);
-for(int i=0;i<6;i++){vec2 d=p-ct-O[i]*sc;float w=K[i]/pow(dot(d,d)+.003,e);acc+=C[i]*w;tot+=w;}
+for(int i=0;i<6;i++){
+vec2 a=uMeshPts[i].xy,ab=uMeshPts[i].zw-a,ap=p-a;
+float h=clamp(dot(ap,ab)/max(dot(ab,ab),1e-6),0.,1.);
+vec2 d=ap-ab*h;
+float w=K[i]*(1.-mix(.7*h,.85*(1.-h),uMeshPlace.w))/pow(dot(d,d)+.003,e);acc+=C[i]*w;tot+=w;}
 // The ball's glow, as wide as the ball.
 vec2 d=p-uBall.xy/uResolution*A;
 float rb=uBall.z/uResolution.y,w=uBallLens.z*(1.-tw)/pow(dot(d,d)+.5*rb*rb,e);

@@ -3,23 +3,21 @@
 import {
   useEffect,
   useMemo,
-  useRef,
   useState,
-  type RefObject,
   type CSSProperties,
   type ReactNode,
 } from "react";
-import OrbBackdrop from "@/components/orb/OrbBackdrop";
+import OrbBackdrop from "@/components/webgl/OrbBackdrop";
 import GlassCanvas from "@/components/glass/GlassCanvas";
 import type { GlassSettings } from "@/components/glass/renderer";
-import { OrbPointerProvider, useOrbPointer } from "@/components/orb/OrbPointer";
+import { OrbPointerProvider, useOrbPointer } from "@/components/webgl/OrbPointer";
 import {
   crystal,
   sink,
   type Orb,
   type OrbPointer,
   type OrbSettings,
-} from "@/components/orb/renderer";
+} from "@/components/webgl/renderer";
 import styles from "./home.module.css";
 import { DS } from "./palette";
 import { useExtraControls } from "./ExtraControls";
@@ -159,13 +157,13 @@ type Props = {
   hero?: (
     orb: Orb | null,
     scroll: number,
-    slot: RefObject<HTMLDivElement | null>,
+    slot: HTMLDivElement | null,
   ) => ReactNode;
   /** The title, over the introduction. */
   title?: ReactNode;
   /**
    * The 2376 px frame of the / page in samy.pen, its content in the page's flow: the canvas is as
-   * tall as it, and design pixels shrink with the window, down to 0.8 px (see home.module.css).
+   * tall as it, with a centred, responsive 1280 px content column (see home.module.css).
    */
   wide?: boolean;
   children: ReactNode;
@@ -189,7 +187,7 @@ export default function HomeLab({
   const [backdrop, setBackdrop] = useState<Orb | null>(null);
   const [tune, setTune] = useState(riseDefaults);
   const extra = useExtraControls();
-  const slot = useRef<HTMLDivElement>(null);
+  const [slot, setSlot] = useState<HTMLDivElement | null>(null);
   // Scroll, in screen heights, and the screen's width / height (rise mode).
   const [view, setView] = useState({ scroll: 0, aspect: 16 / 10 });
   // The orb, and how far its turn to the end is (0..1).
@@ -271,6 +269,8 @@ export default function HomeLab({
       meshLightFuse: tune.orbFuse * end,
       meshLightLens: [tune.orbLens, tune.orbPull, tune.orbGlow],
       meshLightEdge: [tune.orbGhost, tune.orbEdge, tune.orbMerge],
+      // Going back up the page, the light flows back from the orb.
+      meshLightScroll: view.scroll,
     };
     return [settings, end];
   }, [rise, tune, view]);
@@ -337,7 +337,7 @@ export default function HomeLab({
             <p>{intro}</p>
             {/* Wide: the schemas' room in the block, as in the Top Row of samy.pen. */}
             {wide && (
-              <div ref={slot} className={styles.schemas} aria-hidden="true" />
+              <div ref={setSlot} className={styles.schemas} aria-hidden="true" />
             )}
           </div>
         </header>

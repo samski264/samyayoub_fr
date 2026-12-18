@@ -19,15 +19,16 @@ export const DOWN = `${POST()}o=(T(vec2(-1))+T(vec2(1))+T(vec2(-1,1))+T(vec2(1,-
 // 9-tap gaussian in 5 linear lookups; uDir is the direction scaled by the blur radius.
 export const BLUR = `${POST(",uDir")}o=T(0.)*.227027+(T(uDir*1.384615)+T(-uDir*1.384615))*.316216+(T(uDir*3.230769)+T(-uDir*3.230769))*.07027;}`;
 
-// Unit quad sized to the panel's layout box, then projected with its computed CSS transform.
+// Expand the quad for the outer halo before applying the panel's CSS transform.
 // All in CSS px, y down. uBox: size, transform origin. uPos: layout box position in the viewport.
 export const PANEL_VERT = `#version 300 es
 uniform mat4 uM;
 uniform vec4 uBox;
 uniform vec2 uPos,uView;
+uniform float uHalo;
 out vec2 v;
 void main(){
-v=vec2(gl_VertexID&1,gl_VertexID>>1)*uBox.xy;
+v=vec2(gl_VertexID&1,gl_VertexID>>1)*(uBox.xy+2.*uHalo)-uHalo;
 vec4 p=uM*vec4(v-uBox.zw,0,1);
 p.xy+=(uPos+uBox.zw)*p.w;
 gl_Position=vec4(p.x/uView.x*2.-p.w,p.w-p.y/uView.y*2.,0,p.w);
@@ -42,16 +43,15 @@ gl_Position=vec4(p.x/uView.x*2.-p.w,p.w-p.y/uView.y*2.,0,p.w);
 // uThick: bevel width (CSS px). Inside it the scene is pulled in from further inside, as at
 // the edge of a thick slab, and the bevel is shaded towards the light.
 // uMerge: how much an orb has become one with the panel. The glass turns to the orb's as much:
-// its bevel to uMerged.x wide, lit in the orb's colour uOrb rather than shaded, up to uMerged.w of
-// it at the edge; its rim to uMerged.y, even all around as the orb's outline; and its tint's
-// opacity to uMerged.z.
+// its bevel to uMerged.x wide, its even rim to uMerged.y and its tint's opacity to uMerged.z.
+// The orb's colour fades outwards from uMerged.w opacity at the rim to zero at uHalo CSS px.
 export const PANEL = `#version 300 es
 precision highp float;
 uniform sampler2D uTex;
 uniform vec2 uResolution,uView;
 uniform vec4 uBox,uTint,uLiquid,uMerged;
 uniform vec3 uGlass,uOrb;
-uniform float uThick,uMatter,uMerge;
+uniform float uThick,uMatter,uMerge,uHalo;
 in vec2 v;
 out vec4 o;
 float B(vec2 p,vec2 h,float r){
@@ -73,7 +73,14 @@ vec3 col=mix(texture(uTex,(c+s)/uResolution).rgb,uTint.rgb,mix(uTint.a,uMerged.z
 col+=clamp(dot(uLiquid.zw,e)*G*3e-4*uMatter,-.15,.15);
 // Lit from the top left, like the design system's inset highlights.
 float a=mix(.35+.65*max(dot(normalize(p-h+1e-3),vec2(-.6,-.8)),0.),1.,uMerge);
-col=mix(col*(1.-.06*t),mix(col,uOrb,uMerged.w*t),uMerge);
+col*=1.-.06*t*(1.-uMerge);
 col=mix(col,vec3(1),mix(uGlass.y,uMerged.y,uMerge)*a*min(clamp((d+1.)/f+.5,0.,1.)+.25*t,1.));
-o=vec4(col,clamp(.5-d/f,0.,1.)*uGlass.z);
+float cover=clamp(.5-d/f,0.,1.);
+// Only the uncovered part of the pixel receives the halo, even along the antialiased rim.
+if(uHalo>0.&&cover<1.){
+float glow=1.-clamp(d/uHalo,0.,1.);
+float halo=(1.-cover)*uMerge*uMerged.w*glow*glow;
+cover+=halo;
+col=mix(col,uOrb,halo/max(cover,1e-5));}
+o=vec4(col,cover*uGlass.z);
 }`;

@@ -11,6 +11,8 @@ export const DS = {
   ledOff: "#ffffff14",
   signalRed: "#ff3b30",
   signalMint: "#46f0cf",
+  signalOrange: "#ff8c00",
+  signalBlue: "#5b8cff",
   /** White at 18 %. */
   glassTint: "#ffffff2e",
   bgDark: "#000000",

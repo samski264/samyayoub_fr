@@ -60,11 +60,11 @@ body {
 
 /*
  * View transitions — / and /lab ↔ standard + / Immatis (components/ProjectTransition).
- * From /lab, the glass card changes into the page's header card; from /, the
- * title moves from its row to the header (and back). The rest of the page
- * fades: the old page leaves quickly, the new one arrives a beat later and
- * settles 8px up. The hover preview, portaled out of the page, leaves with it.
- * The nav stays put on top.
+ * From /lab, the glass card changes into the page's mini glass header, each of
+ * its texts and tags riding across on its own; from /, the title moves from its
+ * row to the header (and back). The rest of the page fades: the old page leaves
+ * quickly, the new one arrives a beat later and settles 8px up. The hover
+ * preview, portaled out of the page, leaves with it. The nav stays put on top.
  */
 ::view-transition-old(.page-out),
 ::view-transition-old(.project-preview) {
@@ -77,10 +77,10 @@ body {
 }
 
 /*
- * Card: the box goes from the /lab card to the header card. The card's content
- * leaves early, the header's arrives late, and in between a white surface at
- * 74 %, the design system card's, carries the move: /lab draws its glass in the
- * canvas, so its card has no surface of its own to bring along.
+ * Card: the box goes from the /lab card to the header. What only the card shows,
+ * its picture, leaves early; what only the header shows, its links, arrives
+ * late. In between a white surface, the header's, carries the move: /lab draws
+ * its glass in the canvas, so its card has no surface of its own to bring along.
  */
 ::view-transition-group(.project-card) {
   z-index: 40;
@@ -89,19 +89,19 @@ body {
   animation-duration: 480ms;
   animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
 }
+/*
+ * The card's parts ride inside its group, clipped to its rounded box: a text
+ * wider than the header (Immatis's) does not spill out of it while it fades.
+ * Only when the card itself moves: from /, the title travels alone.
+ */
+[data-project-variant] {
+  view-transition-group: contain;
+}
 ::view-transition-image-pair(.project-card) {
   animation: 480ms linear both vt-card-surface;
 }
 ::view-transition-old(.project-card) {
   animation: 170ms ease-in both vt-fade-out;
-}
-/*
- * Under a backdrop-filter that uses an SVG filter (the header card's
- * refraction, #ph-glass in ProjectHeader), Chrome draws the fading /lab card
- * at full opacity. While the card moves, the header keeps its blur only.
- */
-html:active-view-transition .ph-card {
-  backdrop-filter: blur(4px) saturate(1.5) !important;
 }
 ::view-transition-new(.project-card) {
   animation: 300ms ease-out 180ms both vt-fade-in;
@@ -113,15 +113,69 @@ html:active-view-transition .ph-card {
   }
   30%,
   65% {
-    background-color: rgb(255 255 255 / 0.74);
+    background-color: rgb(255 255 255 / 0.6);
   }
 }
 
-/* Title: on the card, above the entering page, and landing with the card. */
-::view-transition-group(.project-title) {
+/*
+ * Title, texts, tags and action: the card and the header show the same, so
+ * each rides with the card, above it, to its place on the header. The title
+ * scales (from /, its row is smaller); the others keep their own size: where a
+ * text wraps otherwise (Immatis's card is wider than the header), the two
+ * versions cross-fade early in the move. At one pace and linear, so that one
+ * which wraps the same (standard +'s card is 400 px of text, as the header)
+ * never dims.
+ */
+::view-transition-group(.project-title),
+::view-transition-group(.project-summary),
+::view-transition-group(.project-story),
+::view-transition-group(.project-role),
+::view-transition-group(.project-stack),
+::view-transition-group(.project-kind),
+::view-transition-group(.project-year) {
   z-index: 50;
   animation-duration: 480ms;
   animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+::view-transition-old(.project-summary),
+::view-transition-old(.project-story),
+::view-transition-old(.project-role),
+::view-transition-old(.project-stack),
+::view-transition-old(.project-kind),
+::view-transition-old(.project-year) {
+  inline-size: auto;
+  animation: 200ms linear 40ms both vt-fade-out;
+}
+::view-transition-new(.project-summary),
+::view-transition-new(.project-story),
+::view-transition-new(.project-role),
+::view-transition-new(.project-stack),
+::view-transition-new(.project-kind),
+::view-transition-new(.project-year) {
+  inline-size: auto;
+  animation: 200ms linear 40ms both vt-fade-in;
+}
+/*
+ * The action ("Open" on the card, the first link on the header): the group
+ * draws the Signal Button's pill and stretches from one width to the other,
+ * its LEDs in place, while one label gives way to the other.
+ */
+::view-transition-group(.project-action) {
+  /* Under the tags it may cross on its way. */
+  z-index: 49;
+  overflow: clip;
+  border-radius: 40px;
+  background: #0a0a0c;
+  animation-duration: 480ms;
+  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+::view-transition-old(.project-action) {
+  inline-size: auto;
+  animation: 120ms ease-in both vt-fade-out;
+}
+::view-transition-new(.project-action) {
+  inline-size: auto;
+  animation: 180ms ease-out 100ms both vt-fade-in;
 }
 
 ::view-transition-group(site-nav) {

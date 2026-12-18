@@ -1,0 +1,277 @@
+/* Design system v2 in samy.pen, light text tokens for the white portion of /lab. */
+.card,
+.siteFooter {
+  --ds-text: #000;
+  --ds-text-body: #323232;
+  --ds-text-muted: #afafaf;
+  --ds-space-2: 8px;
+  --ds-space-3: 16px;
+  --ds-space-4: 24px;
+  --ds-space-5: 32px;
+  color: var(--ds-text);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+  padding: var(--ds-space-4);
+  overflow: hidden;
+  border-radius: 14px;
+}
+
+:global(.glass-root:not(.glass-on)) .card {
+  background: #ffffff2e;
+  backdrop-filter: blur(24px);
+}
+
+.hero {
+  flex-direction: row;
+  height: 710px;
+}
+
+.full {
+  height: 563px;
+}
+
+.medium {
+  height: 667px;
+}
+
+/*
+ * Header variant: the mini glass over a project page's banner. 400 px of text, as on the hero card,
+ * so its texts wrap the same and ride across unchanged. No canvas on those pages: the glass is CSS.
+ */
+.header {
+  width: 100%;
+  background: rgb(255 255 255 / 0.6);
+  backdrop-filter: blur(24px) saturate(1.5);
+  box-shadow:
+    inset 1.5px 1.5px 0 rgb(255 255 255 / 0.6),
+    inset 0 0 0 1px rgb(255 255 255 / 0.25),
+    inset -1px -1px 0 rgb(255 255 255 / 0.08);
+}
+
+@media (min-width: 768px) {
+  .header {
+    width: 448px;
+  }
+}
+
+.headerFooter,
+.actions {
+  display: flex;
+  gap: var(--ds-space-3);
+}
+
+.headerFooter {
+  flex-direction: column;
+}
+
+.actions {
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.linkButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-block: 10px;
+  color: var(--ds-text-body);
+  font-size: 12px;
+  letter-spacing: -0.6px;
+}
+
+.linkButton:hover,
+.linkButton:focus-visible {
+  color: var(--ds-text);
+}
+
+.picture {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 12px;
+}
+
+.picture img,
+.picture video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.preview {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: opacity 200ms ease;
+}
+
+.full .picture {
+  flex: 0 1 252px;
+}
+
+.medium .picture {
+  flex: 0 1 315px;
+}
+
+.info {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+  min-width: 0;
+}
+
+.hero .info {
+  flex: 0 0 400px;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.title {
+  font-size: 33px;
+  font-weight: 400;
+  letter-spacing: -2.64px;
+}
+
+.summary {
+  font-size: 16px;
+  letter-spacing: -0.2px;
+}
+
+.story {
+  color: var(--ds-text-body);
+  font-size: 14px;
+}
+
+.role {
+  color: var(--ds-text-body);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.stack {
+  color: var(--ds-text-muted);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.cardFooter,
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.cardFooter {
+  justify-content: space-between;
+  gap: var(--ds-space-3);
+}
+
+.tags {
+  gap: var(--ds-space-2);
+}
+
+.signalButton {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 6px 16px 6px 6px;
+  border-radius: 40px;
+  background: #0a0a0c;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.4px;
+  white-space: nowrap;
+}
+
+.signalButton svg {
+  flex: none;
+  width: 32px;
+  height: 32px;
+}
+
+.noSignal {
+  padding-inline: 16px;
+}
+
+.action {
+  color: #46f0cf;
+}
+
+.action:focus-visible {
+  outline: 2px solid #4e69c2;
+  outline-offset: 3px;
+}
+
+.siteFooter {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-4);
+  font-weight: 300;
+}
+
+.callout {
+  font-size: 24px;
+  line-height: 1.35;
+}
+
+.meta,
+.links {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.meta {
+  justify-content: space-between;
+  gap: var(--ds-space-2);
+  color: var(--ds-text-muted);
+  font-size: 10px;
+  line-height: 1.35;
+}
+
+.links {
+  gap: var(--ds-space-2) var(--ds-space-5);
+}
+
+.links a:hover,
+.links a:focus-visible {
+  color: var(--ds-text);
+}
+
+@container (max-width: 1023px) {
+  .hero {
+    flex-direction: column;
+  }
+
+  .hero .info {
+    flex: 0 0 auto;
+  }
+}
+
+@container (max-width: 767px) {
+  .card {
+    height: auto;
+  }
+
+  .card .picture {
+    flex: none;
+    aspect-ratio: 4 / 3;
+  }
+}

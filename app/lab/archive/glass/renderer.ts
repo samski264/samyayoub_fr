@@ -11,7 +11,7 @@ import {
   PANEL_VERT,
   VERT,
 } from "./shaders";
-import { orbPainter, type Orb, type OrbPainter } from "@/components/orb/renderer";
+import { orbPainter, type Orb, type OrbPainter } from "@/components/webgl/renderer";
 
 export type GlassSettings = {
   /** gl: glass drawn by the renderer; css and flat leave the panels to CSS. */
