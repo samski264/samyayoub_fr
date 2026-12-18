@@ -5,6 +5,7 @@ import SchemaFlow from '@/components/immatis/SchemaFlow'
 import LandscapeStrip from '@/components/immatis_designSystem/LandscapeStrip'
 import Showcase from '@/components/immatis_designSystem/Showcase'
 import Nav from '@/components/Nav'
+import { ProjectPage } from '@/components/ProjectTransition'
 import InfrastructureBricks, {
   type Brick,
 } from '@/components/standardPlus_designSystem/InfrastructureBricks'
@@ -60,7 +61,7 @@ const BRICKS: Brick[] = [
 
 export default function Immatis() {
   return (
-    <main className="relative w-full overflow-x-hidden text-black">
+    <ProjectPage className="relative w-full overflow-x-hidden text-black">
       <Nav />
 
       <HeaderElement
@@ -70,6 +71,7 @@ export default function Immatis() {
           </div>
         }
         title="Immatis"
+        transitionId="immatis"
         badge="2026"
         titleColor="#273e00"
         description="Reads a foreign car’s registration document and tells you what the French administration will decide, before you buy."
@@ -146,6 +148,6 @@ export default function Immatis() {
 
         <Footer />
       </div>
-    </main>
+    </ProjectPage>
   )
 }
