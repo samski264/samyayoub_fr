@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react'
 import Button from '@/components/Button'
+import { ProjectCard, ProjectTitle } from '@/components/ProjectTransition'
 import SecondaryButton from '@/components/SecondaryButton'
 
 /*
@@ -28,6 +29,8 @@ type ProjectHeaderProps = {
   titleColor?: string
   className?: string
   style?: CSSProperties
+  /** Id shared with the home card and title: they change into these (ProjectTransition). */
+  transitionId?: string
 }
 
 export default function ProjectHeader({
@@ -39,6 +42,7 @@ export default function ProjectHeader({
   titleColor = '#2da4ff',
   className = '',
   style,
+  transitionId,
 }: ProjectHeaderProps) {
   const hasButtons = Boolean(primaryButton || secondaryButton)
 
@@ -78,50 +82,52 @@ export default function ProjectHeader({
           </filter>
         </defs>
       </svg>
-      <div
-        className={`relative flex w-full flex-col items-start gap-[23px] overflow-hidden rounded-[14px] bg-[rgba(255,255,255,0.74)] px-[40px] py-[24px] lg:w-[434px] ${className}`}
-        style={{
-          backdropFilter: 'url(#ph-glass) blur(4px) saturate(1.5)',
-          WebkitBackdropFilter: 'blur(8px) saturate(1.5)',
-          // Inset only — these are surface reflections from Figma's lightAngle 307°
-          // (top-left), not drop shadow. Pure glass-surface highlights.
-          boxShadow:
-            'inset 1.5px 1.5px 0 rgba(255,255,255,0.55), inset 0 0 0 1px rgba(255,255,255,0.20), inset -1px -1px 0 rgba(255,255,255,0.06)',
-          ...style,
-        }}
-      >
-        <div className="flex w-full items-center gap-[15px]">
-          <h1
-            className="min-w-0 flex-1 font-light text-[33px] leading-[normal] tracking-[-2.64px] break-words"
-            style={{ color: titleColor }}
-          >
-            {title}
-          </h1>
+      <ProjectCard id={transitionId}>
+        <div
+          className={`ph-card relative flex w-full flex-col items-start gap-[23px] overflow-hidden rounded-[14px] bg-[rgba(255,255,255,0.74)] px-[40px] py-[24px] lg:w-[434px] ${className}`}
+          style={{
+            backdropFilter: 'url(#ph-glass) blur(4px) saturate(1.5)',
+            WebkitBackdropFilter: 'blur(8px) saturate(1.5)',
+            // Inset only — these are surface reflections from Figma's lightAngle 307°
+            // (top-left), not drop shadow. Pure glass-surface highlights.
+            boxShadow:
+              'inset 1.5px 1.5px 0 rgba(255,255,255,0.55), inset 0 0 0 1px rgba(255,255,255,0.20), inset -1px -1px 0 rgba(255,255,255,0.06)',
+            ...style,
+          }}
+        >
+          <div className="flex w-full items-center gap-[15px]">
+            <h1
+              className="min-w-0 flex-1 font-light text-[33px] leading-[normal] tracking-[-2.64px] break-words"
+              style={{ color: titleColor }}
+            >
+              <ProjectTitle id={transitionId}>{title}</ProjectTitle>
+            </h1>
 
-          <span className="inline-flex h-[26px] w-[87px] shrink-0 items-center justify-center rounded-[43px] border border-[#e0e0e0] font-normal text-[8px] leading-none tracking-[-0.48px] text-black">
-            {badge}
-          </span>
-        </div>
-
-        <div className="w-full font-normal text-[16px] leading-[1.3] tracking-[-0.32px] text-justify text-[#afafaf] break-words">
-          {description}
-        </div>
-
-        {hasButtons && (
-          <div className="flex w-full items-center gap-[23px]">
-            {primaryButton && (
-              <Button variant="primary" href={primaryButton.href}>
-                {primaryButton.label}
-              </Button>
-            )}
-            {secondaryButton && (
-              <SecondaryButton href={secondaryButton.href}>
-                {secondaryButton.label}
-              </SecondaryButton>
-            )}
+            <span className="inline-flex h-[26px] w-[87px] shrink-0 items-center justify-center rounded-[43px] border border-[#e0e0e0] font-normal text-[8px] leading-none tracking-[-0.48px] text-black">
+              {badge}
+            </span>
           </div>
-        )}
-      </div>
+
+          <div className="w-full font-normal text-[16px] leading-[1.3] tracking-[-0.32px] text-justify text-[#afafaf] break-words">
+            {description}
+          </div>
+
+          {hasButtons && (
+            <div className="flex w-full items-center gap-[23px]">
+              {primaryButton && (
+                <Button variant="primary" href={primaryButton.href}>
+                  {primaryButton.label}
+                </Button>
+              )}
+              {secondaryButton && (
+                <SecondaryButton href={secondaryButton.href}>
+                  {secondaryButton.label}
+                </SecondaryButton>
+              )}
+            </div>
+          )}
+        </div>
+      </ProjectCard>
     </>
   )
 }

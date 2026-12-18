@@ -58,3 +58,113 @@ body {
   }
 }
 
+/*
+ * View transitions — / and /lab ↔ standard + / Immatis (components/ProjectTransition).
+ * From /lab, the glass card changes into the page's header card; from /, the
+ * title moves from its row to the header (and back). The rest of the page
+ * fades: the old page leaves quickly, the new one arrives a beat later and
+ * settles 8px up. The hover preview, portaled out of the page, leaves with it.
+ * The nav stays put on top.
+ */
+::view-transition-old(.page-out),
+::view-transition-old(.project-preview) {
+  animation: 140ms ease-in both vt-fade-out;
+}
+::view-transition-new(.page-in) {
+  animation:
+    260ms ease-out 100ms both vt-fade-in,
+    360ms cubic-bezier(0.2, 0, 0, 1) both vt-settle;
+}
+
+/*
+ * Card: the box goes from the /lab card to the header card. The card's content
+ * leaves early, the header's arrives late, and in between a white surface at
+ * 74 %, the design system card's, carries the move: /lab draws its glass in the
+ * canvas, so its card has no surface of its own to bring along.
+ */
+::view-transition-group(.project-card) {
+  z-index: 40;
+  border-radius: 14px;
+  overflow: clip;
+  animation-duration: 480ms;
+  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+::view-transition-image-pair(.project-card) {
+  animation: 480ms linear both vt-card-surface;
+}
+::view-transition-old(.project-card) {
+  animation: 170ms ease-in both vt-fade-out;
+}
+/*
+ * Under a backdrop-filter that uses an SVG filter (the header card's
+ * refraction, #ph-glass in ProjectHeader), Chrome draws the fading /lab card
+ * at full opacity. While the card moves, the header keeps its blur only.
+ */
+html:active-view-transition .ph-card {
+  backdrop-filter: blur(4px) saturate(1.5) !important;
+}
+::view-transition-new(.project-card) {
+  animation: 300ms ease-out 180ms both vt-fade-in;
+}
+@keyframes vt-card-surface {
+  0%,
+  100% {
+    background-color: rgb(255 255 255 / 0);
+  }
+  30%,
+  65% {
+    background-color: rgb(255 255 255 / 0.74);
+  }
+}
+
+/* Title: on the card, above the entering page, and landing with the card. */
+::view-transition-group(.project-title) {
+  z-index: 50;
+  animation-duration: 480ms;
+  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+
+::view-transition-group(site-nav) {
+  animation: none;
+  z-index: 100;
+}
+/* The nav on both pages: the new one, still. */
+::view-transition-old(site-nav):not(:only-child) {
+  display: none;
+}
+::view-transition-new(site-nav):not(:only-child) {
+  animation: none;
+}
+/* Only on one side (/lab has none): it comes and goes with the page. */
+::view-transition-old(site-nav):only-child {
+  animation: 140ms ease-in both vt-fade-out;
+}
+::view-transition-new(site-nav):only-child {
+  animation: 260ms ease-out 100ms both vt-fade-in;
+}
+
+@keyframes vt-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes vt-settle {
+  from {
+    translate: 0 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-image-pair(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}

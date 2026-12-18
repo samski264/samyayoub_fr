@@ -3,6 +3,7 @@ import Footer from '@/components/Footer'
 import GlyphGridVideo from '@/components/GlyphGridVideo'
 import HeaderElement from '@/components/HeaderElement'
 import Nav from '@/components/Nav'
+import { ProjectPage } from '@/components/ProjectTransition'
 import CtaButton from '@/components/standardPlus_designSystem/CtaButton'
 import InfrastructureBricks from '@/components/standardPlus_designSystem/InfrastructureBricks'
 import MarketingVideos from '@/components/standardPlus_designSystem/MarketingVideos'
@@ -13,12 +14,13 @@ import Vitrine from '@/components/standardPlus_designSystem/Vitrine'
 
 export default function StandardPlus() {
   return (
-    <main className="relative w-full overflow-x-hidden text-black">
+    <ProjectPage className="relative w-full overflow-x-hidden text-black">
       <Nav />
 
       {/* HeaderElement — Figma node 187:2066 */}
       <HeaderElement
         title="standard +"
+        transitionId="standard-plus"
         badge="2023 - 2026"
         titleColor="#56748b"
         banner={<GlyphGridVideo className="block h-full w-full" />}
@@ -185,6 +187,6 @@ export default function StandardPlus() {
         <Footer />
 
       </div>
-    </main>
+    </ProjectPage>
   )
 }

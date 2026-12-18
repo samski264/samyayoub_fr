@@ -2,6 +2,7 @@ import Link from 'next/link'
 import Footer from '@/components/Footer'
 import Nav from '@/components/Nav'
 import ProjectEntry, { type Project } from '@/components/ProjectEntry'
+import { ProjectPage } from '@/components/ProjectTransition'
 import StackWords from '@/components/StackWords'
 
 
@@ -35,6 +36,7 @@ const SECTIONS: Section[] = [
           'Founder of a design + additive manufacturing startup. End to end shipped product 2023- 2026.',
         href: '/standard-plus',
         image: '/archives/assets/img/std/cover.webp',
+        transitionId: 'standard-plus',
       },
       {
         label: 'Immatis',
@@ -42,6 +44,7 @@ const SECTIONS: Section[] = [
           'Reads a foreign car’s registration and gives the French administration’s verdict before you buy. 2026.',
         href: '/immatis',
         image: '/video/immatis.mp4',
+        transitionId: 'immatis',
       },
       {
         label: 'DDB',
@@ -84,7 +87,7 @@ const SECTIONS: Section[] = [
 
 export default function Home() {
   return (
-    <main className="relative w-full overflow-x-hidden text-black">
+    <ProjectPage className="relative w-full overflow-x-hidden text-black">
       <Nav />
 
       <div className="relative flex flex-col items-center px-6 pt-[110px] lg:pt-[150px]">
@@ -131,6 +134,6 @@ export default function Home() {
         {/* Footer — Figma node 206:3030 */}
         <Footer />
       </div>
-    </main>
+    </ProjectPage>
   )
 }
