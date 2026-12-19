@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import GlassPanel from "@/components/glass/GlassPanel";
+import GlassPanel from "@/components/webgl/glass/GlassPanel";
 import { ProjectCard, ProjectPart } from "@/components/ProjectTransition";
 import { CardBody, CardTags } from "./ProjectCardParts";
 import type { PortfolioProject } from "./projects";

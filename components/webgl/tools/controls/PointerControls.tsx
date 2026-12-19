@@ -1,12 +1,11 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
-import { allSettings } from "@/components/home-lab/allSettings";
-import { ExtraControls } from "@/components/home-lab/ExtraControls";
-import { POINTER } from "@/components/home-lab/pointer";
+import { ExtraControls, allSettings } from "./ExtraControls";
+import { POINTER } from "./settings";
 import { OrbPointerProvider } from "@/components/webgl/OrbPointer";
 import { noPointer, type OrbPointer } from "@/components/webgl/renderer";
-import { Color, Range, Section } from "./controls";
+import { Color, Range, Section } from "./fields";
 
 const KEY = "home-pointer-10";
 
@@ -61,7 +60,7 @@ const pick = (saved: Partial<OrbPointer>): OrbPointer => ({
   ...Object.fromEntries(Object.entries(saved).filter(([k]) => k in POINTER)),
 });
 
-/** The settings as the body of components/home-lab/pointer.ts. */
+/** The settings as the body of POINTER in components/webgl/tools/controls/settings.ts. */
 const source = (p: OrbPointer) =>
   `export const POINTER: OrbPointer = {\n${Object.entries(p)
     .map(([k, v]) => `  ${k}: ${JSON.stringify(v)},`)
@@ -70,7 +69,7 @@ const source = (p: OrbPointer) =>
 const noop = () => () => {};
 
 /** The page given as children, with a panel tuning the pointer effects of its orb. */
-export default function PointerLab({ children }: { children: ReactNode }) {
+export default function PointerControls({ children }: { children: ReactNode }) {
   // The server renders POINTER; once hydrated, remount once with the saved settings.
   const client = useSyncExternalStore(
     noop,

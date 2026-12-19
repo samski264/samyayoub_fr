@@ -152,63 +152,6 @@
 }
 
 /*
- * The 2376 px Pencil frame centres a 1280 px content column. On narrower screens,
- * leave room for the title and LED markers that hang 32 px into the gutter.
- */
-.wide {
-  --lab-inset: max(48px, (100% - 1280px) / 2);
-  width: min(100%, 2376px);
-  height: auto;
-}
-
-/*
- * The Top Row of samy.pen: one block in the page's flow, 82 px under the top, the title, the
- * introduction and the schemas' room 32 px apart; the projects follow it (see app/lab/page.module.css).
- */
-.wide .intro {
-  position: relative;
-  top: auto;
-  left: auto;
-  display: flex;
-  flex-direction: column;
-  gap: calc(32 * var(--u));
-  width: auto;
-  padding: calc(82 * var(--u)) var(--lab-inset) 0;
-  line-height: 1.33;
-  letter-spacing: -0.045em;
-}
-
-/* Hung 32 px left of the column, on the lines' [●] markers, as in samy.pen. */
-.wide .intro h1 {
-  margin-left: calc(-32 * var(--u));
-  min-height: calc(330 * var(--u));
-  color: #fff;
-  font-family: "IBM Plex Sans", system-ui, sans-serif;
-  font-size: min(117px, (100cqw - 64px) / 9);
-  font-weight: 600;
-  letter-spacing: normal;
-  white-space: pre-line;
-}
-
-.wide .intro p {
-  display: flex;
-  flex-direction: column;
-  gap: calc(4 * var(--u));
-  margin-top: 0;
-}
-
-:global(.glass-root:not(.glass-on)) .wide .intro {
-  background: linear-gradient(#000 calc(100% - 32px), transparent);
-}
-
-/* The LED schemas' room (536 × 115 in samy.pen) stays fixed as SignalHero redraws the cells. */
-.schemas {
-  position: relative;
-  width: min(100%, calc(536 * var(--u)));
-  height: calc(115 * var(--u));
-}
-
-/*
  * Phones: the 430 px frame at 1:1, and the panels stacked in one column after the first screen.
  * Their desktop placement is inline (see place() in units.ts), hence the !important.
  */
@@ -243,30 +186,5 @@
 
   .panel {
     min-height: calc(320 * var(--u));
-  }
-
-  .wide {
-    --lab-inset: 20px;
-    gap: 0;
-    padding: 0 0 calc(64 * var(--u));
-  }
-
-  /* Keep the hero above the projects, even if the intro wraps on a small screen. */
-  .wide .intro {
-    gap: calc(25 * var(--u));
-    min-height: 85svh;
-    width: auto;
-    padding: calc(var(--intro) * var(--u)) var(--lab-inset) 0;
-  }
-
-  .wide .intro h1 {
-    margin-left: 0;
-    min-height: 0;
-    /* The second line of the headline is just under 9 em wide. */
-    font-size: min(calc(44 * var(--u)), (100cqw - 40 * var(--u)) / 9);
-  }
-
-  .schemas {
-    display: none;
   }
 }

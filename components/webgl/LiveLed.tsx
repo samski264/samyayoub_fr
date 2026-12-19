@@ -4,7 +4,7 @@ import { useEffect, useRef, type ComponentProps } from "react";
 import LedGlyph, { isLit } from "@/components/webgl/LedGlyph";
 import { idle, onWake } from "@/components/webgl/tools/idle";
 import { ball } from "./ball";
-import { DS } from "./palette";
+import { DS } from "./designSystem";
 
 // One loop for every matrix on the page: each is given the time and the time since the last frame,
 // in s. It stops while the visitor is away (see idle), all of them still where they are: by then

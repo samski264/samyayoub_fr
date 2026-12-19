@@ -1,0 +1,81 @@
+/* Centre the 1280px project column, leaving space for the markers on its left. */
+.canvas {
+  --u: 1px;
+  --lab-inset: max(48px, (100% - 1280px) / 2);
+  position: relative;
+  width: min(100%, 2376px);
+  margin-inline: auto;
+}
+
+.intro {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  padding: 82px var(--lab-inset) 0;
+  font-size: 33px;
+  font-weight: 300;
+  line-height: 1.33;
+  letter-spacing: -0.045em;
+}
+
+.intro h1 {
+  margin-left: -32px;
+  min-height: 330px;
+  color: #fff;
+  font-family: "IBM Plex Sans", system-ui, sans-serif;
+  font-size: min(117px, (100cqw - 64px) / 9);
+  font-weight: 600;
+  letter-spacing: normal;
+  white-space: pre-line;
+}
+
+.intro p {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: #fff;
+  white-space: pre-line;
+}
+
+:global(.glass-root:not(.glass-on)) .intro {
+  background: linear-gradient(#000 calc(100% - 32px), transparent);
+}
+
+/* Reserve the LED panel's space while SignalHero redraws its cells. */
+.schemas {
+  position: relative;
+  width: min(100%, 536px);
+  height: 115px;
+}
+
+@container (max-width: 767px) {
+  .canvas {
+    --lab-inset: 20px;
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 64px;
+  }
+
+  .intro {
+    gap: 25px;
+    min-height: 85svh;
+    padding-top: 54px;
+    font-size: 28px;
+  }
+
+  .intro h1 {
+    margin-left: 0;
+    min-height: 0;
+    font-size: min(44px, (100cqw - 40px) / 9);
+  }
+
+  .intro p {
+    font-size: 20px;
+    white-space: normal;
+  }
+
+  .schemas {
+    display: none;
+  }
+}

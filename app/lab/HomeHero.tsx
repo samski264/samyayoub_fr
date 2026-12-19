@@ -8,22 +8,14 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
-import GlassOrbit, {
-  ORBIT,
-  OrbitControls,
-  type OrbitSettings,
-} from "@/components/home-lab/GlassOrbit";
-import HomeLab from "@/components/home-lab/HomeLab";
-import {
-  ExtraControls,
-  useExtraControls,
-} from "@/components/home-lab/ExtraControls";
-import { RISE, type Rise } from "@/components/home-lab/RiseControls";
-import SchemaControls from "@/components/home-lab/SchemaControls";
-import SignalHero, {
-  SCHEMAS,
-  type SchemaSettings,
-} from "@/components/home-lab/SignalHero";
+import { ExtraControls, useExtraControls } from "@/components/webgl/tools/controls/ExtraControls";
+import OrbitControls from "@/components/webgl/tools/controls/OrbitControls";
+import { RISE, type Rise } from "@/components/webgl/tools/controls/settings";
+import SchemaControls from "@/components/webgl/tools/controls/SchemaControls";
+import GlassOrbit, { ORBIT, type OrbitSettings } from "@/components/webgl/GlassOrbit";
+import RisingScene from "@/components/webgl/RisingScene";
+import SignalHero, { SCHEMAS, type SchemaSettings } from "@/components/webgl/SignalHero";
+import styles from "./home.module.css";
 
 // The introduction line by line, each with the words its scene of the panel stands for.
 const LINES: [string, string[]][] = [
@@ -85,7 +77,7 @@ const noop = () => () => {};
  * orb turns around once past the hero.
  * Comes with the schemas' and the orbit's settings, in the page's panel, kept in the browser.
  */
-export default function Home({ children }: { children: ReactNode }) {
+export default function HomeHero({ children }: { children: ReactNode }) {
   const [active, setActive] = useState(-1);
   // The server renders the defaults; once hydrated, the settings kept in the browser, then the edits.
   const client = useSyncExternalStore(
@@ -111,41 +103,14 @@ export default function Home({ children }: { children: ReactNode }) {
     localStorage.setItem(KEY, JSON.stringify(next));
   };
   const lines = useRef<(HTMLElement | null)[]>([]);
+  const [slot, setSlot] = useState<HTMLDivElement | null>(null);
   const more = useExtraControls();
-  return (
-    <ExtraControls
-      controls={
-        <>
-          <SchemaControls value={schemas} onChange={setSchemas} />
-          <OrbitControls value={orbit} onChange={setOrbit} />
-          {more}
-        </>
-      }
-    >
-      <HomeLab
-        wide
-        rise
-        riseDefaults={RISE_DEFAULTS}
-        title={
-          <>
-       Product engineer
-       for the physical world.
-          </>
-        }
-        hero={(orb, scroll, slot) => (
-          <>
-            <SignalHero
-              orb={orb}
-              settings={schemas}
-              onActive={setActive}
-              lines={lines}
-              scroll={scroll}
-              slot={slot}
-            />
-            <GlassOrbit orb={orb} settings={orbit} />
-          </>
-        )}
-        intro={LINES.map(([text, words], i) => {
+
+  const intro = (
+    <div className={styles.intro}>
+      <h1>Product engineer for the physical world.</h1>
+      <p>
+        {LINES.map(([text, words], i) => {
           const on = active == i;
           return (
             <span
@@ -187,9 +152,41 @@ export default function Home({ children }: { children: ReactNode }) {
             </span>
           );
         })}
-      >
-        {children}
-      </HomeLab>
+      </p>
+      <div ref={setSlot} className={styles.schemas} aria-hidden="true" />
+    </div>
+  );
+
+  return (
+    <ExtraControls
+      controls={
+        <>
+          <SchemaControls value={schemas} onChange={setSchemas} />
+          <OrbitControls value={orbit} onChange={setOrbit} />
+          {more}
+        </>
+      }
+    >
+      <RisingScene defaults={RISE_DEFAULTS}>
+        {({ background, orb, scroll }) => (
+          <div className={styles.canvas}>
+            <header>
+              {background}
+              <SignalHero
+                orb={orb}
+                settings={schemas}
+                onActive={setActive}
+                lines={lines}
+                scroll={scroll}
+                slot={slot}
+              />
+              <GlassOrbit orb={orb} settings={orbit} />
+              {intro}
+            </header>
+            {children}
+          </div>
+        )}
+      </RisingScene>
     </ExtraControls>
   );
 }

@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect } from "react";
-import { Color, Range, Section } from "./controls";
-import { allSettings } from "./allSettings";
-import { SCHEMAS, type SchemaSettings } from "./SignalHero";
+import { Color, Range, Section } from "./fields";
+import { allSettings } from "./ExtraControls";
+import { SCHEMAS, type SchemaSettings } from "./settings";
 
 type Numeric = {
   [K in keyof SchemaSettings]: SchemaSettings[K] extends number ? K : never;

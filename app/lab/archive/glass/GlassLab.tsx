@@ -4,7 +4,7 @@ import { StrictMode, useEffect, useState, useSyncExternalStore, type CSSProperti
 import Button from "@/components/Button";
 import SecondaryButton from "@/components/SecondaryButton";
 import GlassCanvas from "./GlassCanvas";
-import GlassPanel from "@/components/glass/GlassPanel";
+import GlassPanel from "@/components/webgl/glass/GlassPanel";
 import { defaults, type GlassSettings } from "./renderer";
 import { crystal, ice, type Orb, type OrbSettings } from "@/components/webgl/renderer";
 import OrbBackdrop from "@/components/webgl/OrbBackdrop";

@@ -11,12 +11,12 @@ import HomeLab from "@/components/home-lab/HomeLab";
 import {
   ExtraControls,
   useExtraControls,
-} from "@/components/home-lab/ExtraControls";
-import SchemaControls from "@/components/home-lab/SchemaControls";
+} from "@/components/webgl/tools/controls/ExtraControls";
+import SchemaControls from "@/components/webgl/tools/controls/SchemaControls";
 import SignalHero, {
   SCHEMAS,
   type SchemaSettings,
-} from "@/components/home-lab/SignalHero";
+} from "@/components/webgl/SignalHero";
 
 // The introduction line by line, each with the words its scene of the panel stands for.
 const LINES: [string, string[]][] = [

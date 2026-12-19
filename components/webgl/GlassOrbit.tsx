@@ -3,49 +3,10 @@
 import { useEffect, useRef } from "react";
 import { outline, type Orb } from "@/components/webgl/renderer";
 import { idle } from "@/components/webgl/tools/idle";
-import { allSettings } from "./allSettings";
 import { ball } from "./ball";
-import { Range, Section } from "./controls";
+import type { OrbitSettings } from "./tools/controls/settings";
 
-export type OrbitSettings = {
-  /** 0 = the orb stays at its place in the hero. */
-  on: number;
-  /** Scroll, in screen heights, past which the orb leaves the hero for the cards. */
-  from: number;
-  /** The ball's diameter, as a share of the card's shorter side. */
-  size: number;
-  /** How far from the card's centre it turns: 1 = its centre rides the card's edges. */
-  radius: number;
-  /** Time of a turn around the card, in s; 0 = still. */
-  period: number;
-  /** How fast it comes to the pointer's side of its card while that is over it; 0 = it turns on. */
-  pull: number;
-  /**
-   * While the pointer is over its card, the ball takes the card's shape, its outline on the card's,
-   * its corners rounded as the card's; 0 = it stays a ball.
-   */
-  wrap: number;
-  /**
-   * How near its outline has to come to a card's for the two to start being one, as a share of the
-   * card's shorter side: the ball's outline then gives way to the card's (see Orb.aim), and the card's
-   * glass to the orb's (its --orb-merge, see GlassSettings.mergedThick).
-   */
-  merge: number;
-  /** Time it takes to get where it goes, in s. */
-  ease: number;
-};
-
-export const ORBIT: OrbitSettings = {
-  on: 1,
-  from: 0.45,
-  size: 0.8,
-  radius: 1,
-  period: 18,
-  pull: 0.7,
-  wrap: 1,
-  merge: 0.45,
-  ease: 1.1,
-};
+export { ORBIT, type OrbitSettings } from "./tools/controls/settings";
 
 // Keep the return to a sphere quicker than the rest of the orbit.
 const RETURN_EASE = 0.55;
@@ -242,44 +203,4 @@ export default function GlassOrbit({
   }, [orb]);
 
   return null;
-}
-
-type Props = { value: OrbitSettings; onChange: (next: OrbitSettings) => void };
-
-/** The orbit's settings, for the page's settings panel. */
-export function OrbitControls({ value, onChange }: Props) {
-  // For the panel's copy button.
-  useEffect(() => {
-    allSettings.set("orbit", value);
-    return () => void allSettings.delete("orbit");
-  }, [value]);
-  const range = (key: keyof OrbitSettings, label: string, min: number, max: number, step: number) => (
-    <Range
-      label={label}
-      min={min}
-      max={max}
-      step={step}
-      value={value[key]}
-      onChange={(v) => onChange({ ...value, [key]: v })}
-    />
-  );
-  return (
-    <div className="mt-4 border-t-2 border-black/25 pt-3">
-      <p className="font-semibold">Orbite autour du verre</p>
-      <p className="mt-1 text-black/60">
-        Passé le hero, l’orbe rejoint la carte survolée et reprend sa forme du côté où la souris sort.
-      </p>
-      <Section title="Orbite">
-        {range("on", "Active (0 = l’orbe reste à sa place)", 0, 1, 1)}
-        {range("from", "Départ du hero (écrans de défilement)", 0, 1.5, 0.05)}
-        {range("size", "Diamètre (part du petit côté de la carte)", 0.2, 1.6, 0.05)}
-        {range("radius", "Rayon (1 = sur les bords de la carte)", 0, 1.6, 0.05)}
-        {range("period", "Durée d’un tour (s, 0 = immobile)", 0, 60, 1)}
-        {range("wrap", "Au survol, prend la forme de la carte (0 = non)", 0, 1, 1)}
-        {range("merge", "Ne fait qu’un avec la carte à moins de (part du petit côté)", 0.02, 1, 0.01)}
-        {range("pull", "Sans englober : vient du côté de la souris (0 = non)", 0, 1, 0.05)}
-        {range("ease", "Temps de trajet (s)", 0.2, 3, 0.05)}
-      </Section>
-    </div>
-  );
 }

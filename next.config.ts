@@ -1,7 +1,24 @@
 import type { NextConfig } from "next";
 
+const glslLoader = require.resolve("./glsl-loader.cjs");
+
 const nextConfig: NextConfig = {
   reactStrictMode: false,
+  turbopack: {
+    rules: {
+      "*.glsl": {
+        loaders: [glslLoader],
+        as: "*.js",
+      },
+    },
+  },
+  webpack(config) {
+    config.module.rules.push({
+      test: /\.glsl$/,
+      type: "asset/source",
+    });
+    return config;
+  },
   // Route navigations run React's <ViewTransition> (home ↔ standard + / Immatis).
   experimental: {
     viewTransition: true,

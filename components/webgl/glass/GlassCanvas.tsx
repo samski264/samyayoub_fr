@@ -8,9 +8,14 @@ import {
   useRef,
   type ComponentPropsWithoutRef,
 } from "react";
-import type { Orb } from "../webgl/renderer";
+import {
+  createRenderer,
+  type GlassSettings,
+  type Layer,
+  type Orb,
+  type Renderer,
+} from "../renderer";
 import { RESTORE_WAIT, useRetries } from "@/components/webgl/tools/contextManager";
-import { createRenderer, type GlassSettings, type Layer, type Renderer } from "./renderer";
 import "./glass.css";
 
 type Props = ComponentPropsWithoutRef<"div"> & {

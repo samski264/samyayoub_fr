@@ -1,8 +1,8 @@
 import Link from "next/link";
 import LedGlyph, { type Glyph } from "@/components/webgl/LedGlyph";
 import { PROJECT_TRANSITION } from "@/components/ProjectTransition";
-import LiveLed from "./LiveLed";
-import { DS } from "./palette";
+import LiveLed from "../LiveLed";
+import { DS } from "../designSystem";
 import styles from "./portfolio.module.css";
 
 type Props =

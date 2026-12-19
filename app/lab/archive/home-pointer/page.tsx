@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import HomeGlassPage from "../home-glass/page";
-import PointerLab from "@/components/home-lab/PointerLab";
+import PointerControls from "@/components/webgl/tools/controls/PointerControls";
 
 export const metadata: Metadata = {
   title: "Lab — Accueil, animations souris",
@@ -10,8 +10,8 @@ export const metadata: Metadata = {
 /** /lab/archive/home-glass as it is, with a panel tuning its orb's pointer effects. */
 export default function HomePointerPage() {
   return (
-    <PointerLab>
+    <PointerControls>
       <HomeGlassPage />
-    </PointerLab>
+    </PointerControls>
   );
 }

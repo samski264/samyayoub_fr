@@ -2,54 +2,12 @@
 
 import { useEffect, useRef, type RefObject } from "react";
 import type { Orb } from "@/components/webgl/renderer";
-import { useGlassLayers } from "@/components/glass/GlassCanvas";
+import { useGlassLayers } from "@/components/webgl/glass/GlassCanvas";
 import { idle } from "@/components/webgl/tools/idle";
-import { ledPainter, type LedPainter, type Look } from "./ledPanel";
-import { DS } from "./palette";
+import { ledPainter, type LedPainter } from "./ledPanel";
+import type { SchemaSettings } from "./tools/controls/settings";
 
-export type SchemaSettings = Look & {
-  /** Width and height of the schemas, in mosaic tiles. */
-  width: number;
-  height: number;
-  /** Space between the text and the schemas, in px, where the block gives them no room. */
-  gap: number;
-  /** Pace of what the schemas show; 0 = still. */
-  speed: number;
-  /** Time a scene stays before the next one, in s, while no line is pointed at. */
-  stay: number;
-  /** Time a scene takes to replace another, in s. */
-  swap: number;
-  /** How a scene replaces another: 0 = swept from the left, 1 = scattered, 2 = raining down. */
-  dissolve: number;
-  /** How much the column under the pointer shows, 0 to 1. */
-  track: number;
-  /** The only scene shown; -1 = each in turn. */
-  pin: number;
-  /** One colour per scene, in the lines' order. */
-  colors: string[];
-};
-
-/** One tile per cell, a small bright dot in each, each scene in one colour of the design system. */
-export const SCHEMAS: SchemaSettings = {
-  per: 1,
-  width: 42,
-  height: 9,
-  gap: 18,
-  gain: 1.6,
-  glow: 1.8,
-  off: 0,
-  line: 0.3,
-  grain: 0.05,
-  fill: 0.28,
-  round: 0,
-  speed: 1,
-  stay: 6,
-  swap: 0.8,
-  dissolve: 0,
-  track: 1,
-  pin: -1,
-  colors: [DS.accentBlue, DS.accent, DS.accentPeak],
-};
+export { SCHEMAS, type SchemaSettings } from "./tools/controls/settings";
 
 type RGB = number[];
 /** The cells being drawn: RGBA, a byte each, rows from the bottom. */
