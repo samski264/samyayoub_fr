@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import HomeLab from "@/components/home-lab/HomeLab";
+import HomeLab from "../home-lab/HomeLab";
 import SignalCard from "@/app/lab/archive/home-signal/SignalCard";
 import { readShader } from "@/app/lab/archive/_shared/pen/read-shader";
 

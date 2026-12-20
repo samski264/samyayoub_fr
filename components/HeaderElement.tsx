@@ -51,7 +51,13 @@ type HeaderElementProps = {
     }
   | Pick<
       ProjectHeaderProps,
-      'title' | 'badge' | 'description' | 'primaryButton' | 'secondaryButton' | 'titleColor'
+      | 'title'
+      | 'badge'
+      | 'description'
+      | 'primaryButton'
+      | 'secondaryButton'
+      | 'titleColor'
+      | 'transitionId'
     >
 )
 
@@ -105,6 +111,7 @@ export default function HeaderElement(props: HeaderElementProps) {
             primaryButton={props.primaryButton}
             secondaryButton={props.secondaryButton}
             titleColor={props.titleColor}
+            transitionId={props.transitionId}
           />
         )}
       </div>

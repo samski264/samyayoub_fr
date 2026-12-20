@@ -4,7 +4,7 @@ import {
   type MeshLight,
   type OrbPointer,
   type OrbSettings,
-} from "../../renderer";
+} from "../../context/renderer";
 import { DS } from "../../designSystem";
 import type { Look } from "../../ledPanel";
 
@@ -96,21 +96,21 @@ export type Rise = {
 };
 
 export const RISE: Rise = {
-  rise: 0.7,
-  ease: 1,
-  band: 0.5,
+  rise: 0.55,
+  ease: 0,
+  band: 0.4,
   bend: 0.15,
   bendEnd: 0,
-  bendShape: 6,
+  bendShape: 1,
   bendCenter: 0,
   columns: 0,
-  scatter: 0.14,
-  column: 6,
+  scatter: 0.02,
+  column: 1,
   gridOut: 0.08,
-  colors: ["#000000", "#000000", "#1a1fc4", "#ffffff", "#ffffff"],
-  stops: [0, 0.69, 0.47, 1, 1],
+  colors: ["#000000", "#04276c", "#1920f5", "#ffffff", "#ffffff"],
+  stops: [0, 0.18, 0.35, 1, 1],
   page: DS.bgLight,
-  tail: 1.06,
+  tail: 1.16,
   // mesh-light.glsl on the glass-canvas of "/lab (scrolled, fond blanc)" in samy.pen.
   light: {
     tint: "#6188ff",
@@ -135,12 +135,12 @@ export const RISE: Rise = {
     back: 1,
     drift: 0.5,
   },
-  orbEnd: 1,
+  orbEnd: 0.45,
   orbFuse: 1,
-  orbLens: 0.4,
-  orbPull: 0.25,
-  orbGlow: 0.3,
-  orbMerge: 0.6,
+  orbLens: 0.65,
+  orbPull: 0,
+  orbGlow: 1.05,
+  orbMerge: 0.9,
   orbGhost: 1,
   orbEdge: 0.25,
   size: 0.57,
@@ -148,8 +148,8 @@ export const RISE: Rise = {
   offsetY: 0.05,
   windowPower: 3.55,
   glow: 0.46,
-  reflect: 0.54,
-  specular: 0.5,
+  reflect: 0,
+  specular: 0,
   reflectEnd: 0.6,
   specularEnd: 0.4,
   window: DS.orbBlue,

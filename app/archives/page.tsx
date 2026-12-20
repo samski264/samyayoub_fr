@@ -1,6 +1,6 @@
 import Footer from '@/components/Footer'
 import Nav from '@/components/Nav'
-import ProjectEntry, { type Project } from '@/components/ProjectEntry'
+import ProjectEntry, { type Project } from '@/components/transition/ProjectEntry'
 
 const ENTRIES: Project[] = [
   {

@@ -6,7 +6,7 @@
  * Below 760px the same stations stack.
  */
 
-import { parabole } from '@/components/immatis_designSystem/fonts'
+import { parabole } from '@/components/importedDS/immatis_designSystem/fonts'
 
 function Dot() {
   return (

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import GlassPanel from "@/components/webgl/glass/GlassPanel";
-import styles from "@/components/home-lab/home.module.css";
+import { ContextPanel as GlassPanel } from "@/components/webgl/context/Context";
+import styles from "../home-lab/home.module.css";
 import { place, u } from "@/app/lab/archive/_shared/units";
 import PointerControls from "@/components/webgl/tools/controls/PointerControls";
 import HomeMatrix from "./HomeMatrix";

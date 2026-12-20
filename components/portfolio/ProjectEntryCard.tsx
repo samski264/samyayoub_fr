@@ -2,11 +2,11 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import GlassPanel from "@/components/webgl/glass/GlassPanel";
-import { ProjectCard, ProjectPart } from "@/components/ProjectTransition";
+import { ContextPanel } from "@/components/webgl/context/Context";
+import { ProjectCard, ProjectPart } from "@/components/transition/ProjectTransition";
 import { CardBody, CardTags } from "./ProjectCardParts";
 import type { PortfolioProject } from "./projects";
-import { SignalButton } from "./SignalButton";
+import { SignalButton } from "@/components/button/SignalButton";
 import styles from "./portfolio.module.css";
 
 type Variant = "hero" | "full" | "medium";
@@ -39,7 +39,7 @@ export default function ProjectEntryCard({ project, variant }: { project: Portfo
 
   return (
     <ProjectCard id={transitionId}>
-      <GlassPanel
+      <ContextPanel
         className={`${styles.card} ${styles[variant]}`}
         data-project-variant={variant}
         onPointerEnter={(event) => {
@@ -57,11 +57,11 @@ export default function ProjectEntryCard({ project, variant }: { project: Portfo
           <div className={styles.cardFooter}>
             <CardTags project={project} />
             <ProjectPart id={transitionId} part="action">
-              <SignalButton tone="action" label="Open" href={href} title={title} transition={!!transitionId} />
+              <SignalButton label="Open" href={href} title={title} transition={!!transitionId} />
             </ProjectPart>
           </div>
         </div>
-      </GlassPanel>
+      </ContextPanel>
     </ProjectCard>
   );
 }

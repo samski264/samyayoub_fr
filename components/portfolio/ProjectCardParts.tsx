@@ -1,6 +1,7 @@
-import { ProjectPart, ProjectTitle } from "@/components/ProjectTransition";
+import { ProjectPart, ProjectTitle } from "@/components/transition/ProjectTransition";
 import type { PortfolioProject } from "./projects";
-import { KindButton, SignalButton } from "./SignalButton";
+import { KindLabel } from "@/components/label/KindLabel";
+import { YearLabel } from "@/components/label/YearLabel";
 import styles from "./portfolio.module.css";
 
 /*
@@ -39,17 +40,17 @@ export function CardBody({ project, heading: Heading = "h2" }: { project: Portfo
   );
 }
 
-/** Kind Button and year. */
+/** Kind and year labels. */
 export function CardTags({ project }: { project: PortfolioProject }) {
   const { kind, year, transitionId: id } = project;
   return (
     <div className={styles.tags}>
       <ProjectPart id={id} part="kind">
-        <KindButton kind={kind} />
+        <KindLabel kind={kind} />
       </ProjectPart>
       {year && (
         <ProjectPart id={id} part="year">
-          <SignalButton tone="neutral" label={year} />
+          <YearLabel year={year} />
         </ProjectPart>
       )}
     </div>

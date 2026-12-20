@@ -1,4 +1,4 @@
-import { LED as PANEL, VERT } from "@/components/webgl/shaders";
+import { LED as PANEL, VERT } from "@/components/webgl/context/shaders";
 
 const UNIFORMS = [
   "uBox",

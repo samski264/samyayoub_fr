@@ -1,9 +1,9 @@
 import Link from 'next/link'
 import Footer from '@/components/Footer'
 import Nav from '@/components/Nav'
-import ProjectEntry, { type Project } from '@/components/ProjectEntry'
+import ProjectEntry, { type Project } from '@/components/transition/ProjectEntry'
 import { animatedPreviews } from '@/components/projectPreviews'
-import { ProjectPage } from '@/components/ProjectTransition'
+import { ProjectPage } from '@/components/transition/ProjectTransition'
 import StackWords from '@/components/StackWords'
 
 

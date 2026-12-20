@@ -1,11 +1,11 @@
 "use client";
 
 import { useState, type CSSProperties, type ReactNode } from "react";
-import GlassCanvas from "@/components/webgl/glass/GlassCanvas";
+import Context from "@/components/webgl/context/Context";
 import OrbBackdrop from "@/components/webgl/OrbBackdrop";
 import { ORB, RISE, band, glass } from "@/components/webgl/tools/controls/settings";
 import RisingScene from "@/components/webgl/RisingScene";
-import type { Orb, OrbSettings } from "@/components/webgl/renderer";
+import type { Orb, OrbSettings } from "@/components/webgl/context/renderer";
 import styles from "./home.module.css";
 
 // Static mode: the 903 px orb frame over the 732 px hero, black down to the middle.
@@ -56,10 +56,10 @@ export default function HomeLab({ height, intro, rise, hero, children }: Props) 
   }
 
   return (
-    <GlassCanvas settings={GLASS} backdrop={backdrop} className={styles.page} style={{ background: RISE.page }}>
+    <Context settings={GLASS} backdrop={backdrop} className={styles.page} style={{ background: RISE.page }}>
       {layout(
         <OrbBackdrop settings={STATIC} onOrb={setBackdrop} className="absolute inset-0" style={{}} />,
       )}
-    </GlassCanvas>
+    </Context>
   );
 }

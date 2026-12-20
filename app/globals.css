@@ -59,7 +59,7 @@ body {
 }
 
 /*
- * View transitions — / and /lab ↔ standard + / Immatis (components/ProjectTransition).
+ * View transitions — / and /lab ↔ standard + / Immatis (components/transition/ProjectTransition).
  * From /lab, the glass card changes into the page's mini glass header, each of
  * its texts and tags riding across on its own; from /, the title moves from its
  * row to the header (and back). The rest of the page fades: the old page leaves

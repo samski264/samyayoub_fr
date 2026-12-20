@@ -7,14 +7,14 @@ import {
   type ReactNode,
 } from "react";
 import OrbBackdrop from "@/components/webgl/OrbBackdrop";
-import GlassCanvas from "@/components/webgl/glass/GlassCanvas";
+import Context from "@/components/webgl/context/Context";
 import { OrbPointerProvider, useOrbPointer } from "@/components/webgl/OrbPointer";
 import {
   sink,
   type Orb,
   type OrbPointer,
   type OrbSettings,
-} from "@/components/webgl/renderer";
+} from "@/components/webgl/context/renderer";
 import styles from "./RisingScene.module.css";
 import { useExtraControls } from "./tools/controls/ExtraControls";
 import RiseControls from "./tools/controls/RiseControls";
@@ -190,7 +190,7 @@ export default function RisingScene({ defaults = RISE, children }: Props) {
   }, []);
 
   return (
-    <GlassCanvas
+    <Context
       settings={glassSettings}
       backdrop={backdrop}
       host
@@ -209,6 +209,6 @@ export default function RisingScene({ defaults = RISE, children }: Props) {
       <RiseControls value={tune} defaults={defaults} onChange={setTune}>
         {extra}
       </RiseControls>
-    </GlassCanvas>
+    </Context>
   );
 }

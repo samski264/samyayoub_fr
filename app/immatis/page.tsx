@@ -1,16 +1,14 @@
 import BodyText from '@/components/BodyText'
 import Footer from '@/components/Footer'
 import HeaderElement from '@/components/HeaderElement'
-import ProjectGlassHeader from '@/components/webgl/portfolio/ProjectGlassHeader'
-import { IMMATIS } from '@/components/webgl/portfolio/projects'
-import SchemaFlow from '@/components/immatis/SchemaFlow'
-import LandscapeStrip from '@/components/immatis_designSystem/LandscapeStrip'
-import Showcase from '@/components/immatis_designSystem/Showcase'
+import SchemaFlow from './SchemaFlow'
+import LandscapeStrip from '@/components/importedDS/immatis_designSystem/LandscapeStrip'
+import Showcase from '@/components/importedDS/immatis_designSystem/Showcase'
 import Nav from '@/components/Nav'
-import { ProjectPage } from '@/components/ProjectTransition'
+import { ProjectPage } from '@/components/transition/ProjectTransition'
 import InfrastructureBricks, {
   type Brick,
-} from '@/components/standardPlus_designSystem/InfrastructureBricks'
+} from '@/components/importedDS/standardPlus_designSystem/InfrastructureBricks'
 
 const BRICKS: Brick[] = [
   {
@@ -72,7 +70,16 @@ export default function Immatis() {
             <LandscapeStrip abstract />
           </div>
         }
-        encart={<ProjectGlassHeader project={IMMATIS} />}
+        title="Immatis"
+        transitionId="immatis"
+        badge="2026"
+        titleColor="#273e00"
+        description="Reads a foreign car’s registration document and tells you what the French administration will decide, before you buy."
+        primaryButton={{ label: 'See in production', href: 'https://immatis.com' }}
+        secondaryButton={{
+          label: 'Github →',
+          href: 'https://github.com/samski264/immatis',
+        }}
         introText="I imported a car and lost months to the procedure. Everything the administration would decide was already on the registration document, but reading it means knowing the law, and the law is written for no one who imports a car once. Immatis does that reading: a photo in, the verdict out, with the reason."
         bullets={[
           'Free, no account, live at immatis.com',

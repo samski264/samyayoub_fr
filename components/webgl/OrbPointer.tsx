@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, type ReactNode } from "react";
-import type { OrbPointer } from "./renderer";
+import type { OrbPointer } from "./context/renderer";
 
 const Context = createContext<OrbPointer | null>(null);
 

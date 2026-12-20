@@ -1,7 +1,7 @@
 "use client";
 
 import { memo, useState, type ReactNode } from "react";
-import type { MeshLight } from "@/components/webgl/renderer";
+import type { MeshLight } from "@/components/webgl/context/renderer";
 import { Color, Range, Section } from "./fields";
 import { allSettings } from "./ExtraControls";
 import { ORB_COLORS, type Rise } from "./settings";

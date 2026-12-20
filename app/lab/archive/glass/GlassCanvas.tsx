@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useRef, type ComponentPropsWithoutRef, type CSSProperties } from "react";
-import type { Orb } from "@/components/webgl/renderer";
+import type { Orb } from "@/components/webgl/context/renderer";
 import { createRenderer, type GlassSettings, type Renderer } from "./renderer";
-import "@/components/webgl/glass/glass.css";
+import "@/components/webgl/context/glass.css";
 import "./glass-lab.css";
 
 type Props = ComponentPropsWithoutRef<"div"> & {

@@ -17,6 +17,9 @@ import { ViewTransition, type ReactNode } from 'react'
  *   tagged PROJECT_TRANSITION (the rows of /, "Open" on the cards of /lab, and
  *   "work" in the nav when leaving one of PROJECT_PAGES). Every other navigation
  *   stays instant.
+ *
+ * From /lab, all of it is paused: its cards carry no transitionId and open the
+ * copies under /lab (components/portfolio/projects.ts).
  */
 
 export const PROJECT_TRANSITION = 'project'

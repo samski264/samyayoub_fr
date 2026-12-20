@@ -1,6 +1,8 @@
 import type { CSSProperties, ReactNode } from 'react'
-import Button from '@/components/Button'
-import SecondaryButton from '@/components/SecondaryButton'
+import Button from '@/components/button/Button'
+import SecondaryButton from '@/components/button/SecondaryButton'
+import { Tag } from '@/components/label/Tag'
+import { ProjectTitle } from '@/components/transition/ProjectTransition'
 
 /*
  * ProjectHeader — glassmorphic card used as the heading block on each
@@ -28,6 +30,8 @@ export type ProjectHeaderProps = {
   titleColor?: string
   className?: string
   style?: CSSProperties
+  /** Id shared with the title of the home row: it moves into this one (ProjectTransition). */
+  transitionId?: string
 }
 
 export default function ProjectHeader({
@@ -39,6 +43,7 @@ export default function ProjectHeader({
   titleColor = '#2da4ff',
   className = '',
   style,
+  transitionId,
 }: ProjectHeaderProps) {
   const hasButtons = Boolean(primaryButton || secondaryButton)
 
@@ -95,12 +100,10 @@ export default function ProjectHeader({
             className="min-w-0 flex-1 font-light text-[33px] leading-[normal] tracking-[-2.64px] break-words"
             style={{ color: titleColor }}
           >
-            {title}
+            <ProjectTitle id={transitionId}>{title}</ProjectTitle>
           </h1>
 
-          <span className="inline-flex h-[26px] w-[87px] shrink-0 items-center justify-center rounded-[43px] border border-[#e0e0e0] font-normal text-[8px] leading-none tracking-[-0.48px] text-black">
-            {badge}
-          </span>
+          <Tag>{badge}</Tag>
         </div>
 
         <div className="w-full font-normal text-[16px] leading-[1.3] tracking-[-0.32px] text-justify text-[#afafaf] break-words">

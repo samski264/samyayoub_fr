@@ -1,9 +1,9 @@
-import PortfolioFooter from "@/components/webgl/portfolio/PortfolioFooter";
+import Footer from "@/components/Footer";
 import PointerControls from "@/components/webgl/tools/controls/PointerControls";
-import ProjectEntryCard from "@/components/webgl/portfolio/ProjectEntryCard";
-import { IMMATIS, STANDARD_PLUS, type PortfolioProject } from "@/components/webgl/portfolio/projects";
+import ProjectEntryCard from "@/components/portfolio/ProjectEntryCard";
+import { IMMATIS, STANDARD_PLUS, type PortfolioProject } from "@/components/portfolio/projects";
 import { animatedPreviews } from "@/components/projectPreviews";
-import { ProjectPage } from "@/components/ProjectTransition";
+import { ProjectPage } from "@/components/transition/ProjectTransition";
 import HomeHero from "./HomeHero";
 import styles from "./projects.module.css";
 
@@ -65,7 +65,7 @@ export default function PortfolioHome() {
                 ))}
               </div>
             </div>
-            <PortfolioFooter />
+            <Footer width={1280} />
           </div>
         </HomeHero>
       </PointerControls>

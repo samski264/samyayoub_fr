@@ -1,7 +1,7 @@
-import { ProjectCard, ProjectPart } from "@/components/ProjectTransition";
+import { ProjectCard, ProjectPart } from "@/components/transition/ProjectTransition";
 import { CardBody, CardTags } from "./ProjectCardParts";
 import type { PortfolioProject } from "./projects";
-import { LinkButton, SignalButton } from "./SignalButton";
+import { LinkButton, SignalButton } from "@/components/button/SignalButton";
 import styles from "./portfolio.module.css";
 
 /**
@@ -23,7 +23,7 @@ export default function ProjectGlassHeader({ project }: { project: PortfolioProj
             {main && (
               <div className={styles.actions}>
                 <ProjectPart id={transitionId} part="action">
-                  <SignalButton tone="action" label={main.label} href={main.href} title={title} />
+                  <SignalButton label={main.label} href={main.href} title={title} />
                 </ProjectPart>
                 {more.map((link) => (
                   <LinkButton key={link.href} {...link} />

@@ -2,17 +2,15 @@ import BodyText from '@/components/BodyText'
 import Footer from '@/components/Footer'
 import GlyphGridVideo from '@/components/GlyphGridVideo'
 import HeaderElement from '@/components/HeaderElement'
-import ProjectGlassHeader from '@/components/webgl/portfolio/ProjectGlassHeader'
-import { STANDARD_PLUS } from '@/components/webgl/portfolio/projects'
 import Nav from '@/components/Nav'
-import { ProjectPage } from '@/components/ProjectTransition'
-import CtaButton from '@/components/standardPlus_designSystem/CtaButton'
-import InfrastructureBricks from '@/components/standardPlus_designSystem/InfrastructureBricks'
-import MarketingVideos from '@/components/standardPlus_designSystem/MarketingVideos'
-import PaiementBloc from '@/components/standardPlus_designSystem/PaiementBloc'
-import SchemaFlow from '@/components/standardPlus_designSystem/SchemaFlow'
-import UserBloc from '@/components/standardPlus_designSystem/UserBloc'
-import Vitrine from '@/components/standardPlus_designSystem/Vitrine'
+import { ProjectPage } from '@/components/transition/ProjectTransition'
+import CtaButton from '@/components/importedDS/standardPlus_designSystem/CtaButton'
+import InfrastructureBricks from '@/components/importedDS/standardPlus_designSystem/InfrastructureBricks'
+import MarketingVideos from '@/components/importedDS/standardPlus_designSystem/MarketingVideos'
+import PaiementBloc from '@/components/importedDS/standardPlus_designSystem/PaiementBloc'
+import SchemaFlow from '@/components/importedDS/standardPlus_designSystem/SchemaFlow'
+import UserBloc from '@/components/importedDS/standardPlus_designSystem/UserBloc'
+import Vitrine from '@/components/importedDS/standardPlus_designSystem/Vitrine'
 
 export default function StandardPlus() {
   return (
@@ -21,9 +19,15 @@ export default function StandardPlus() {
 
       {/* HeaderElement — Figma node 187:2066 */}
       <HeaderElement
-        encart={<ProjectGlassHeader project={STANDARD_PLUS} />}
+        title="standard +"
+        transitionId="standard-plus"
+        badge="2023 - 2026"
+        titleColor="#56748b"
         banner={<GlyphGridVideo className="block h-full w-full" />}
         bannerHeight={420}
+        description="A production platform connecting designers and local workshops through an automated 3D-print pipeline, with cryptographic NFC certification for each piece."
+        primaryButton={{ label: 'See in production', href: 'https://standardplus.app' }}
+        secondaryButton={{ label: 'Github →', href: 'https://github.com/samski264' }}
         introText="standard+ is a platform I designed and engineered end-to-end — a system where each home object is generated on-demand by local 3D printers and certified by a cryptographic NFC chip."
         bullets={[
           '€40K BPI France raised',

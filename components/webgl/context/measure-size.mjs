@@ -1,14 +1,13 @@
-// Gzip size of the glass module (JS + shaders), without the lab page.
-// Usage: node components/webgl/glass/measure-size.mjs
+// Gzip size of the context module (JS + shaders), without the lab page.
+// Usage: node components/webgl/context/measure-size.mjs
 import { readdirSync, readFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import ts from "typescript";
 import terser from "next/dist/compiled/terser/bundle.min.js";
 
 const files = [
-  new URL("../renderer.ts", import.meta.url),
-  new URL("GlassCanvas.tsx", import.meta.url),
-  new URL("GlassPanel.tsx", import.meta.url),
+  new URL("renderer.ts", import.meta.url),
+  new URL("Context.tsx", import.meta.url),
 ];
 let code = "";
 for (const f of files) {
@@ -18,7 +17,7 @@ for (const f of files) {
   }).outputText;
   code += (await terser.minify(js, { module: true, compress: true, mangle: true })).code + "\n";
 }
-const shaderDir = new URL("../shaders/", import.meta.url);
+const shaderDir = new URL("shaders/", import.meta.url);
 for (const name of readdirSync(shaderDir).filter((f) => f.endsWith(".glsl"))) {
   code += readFileSync(new URL(name, shaderDir), "utf8") + "\n";
 }

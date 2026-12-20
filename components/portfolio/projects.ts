@@ -1,5 +1,5 @@
 import { animatedPreviews } from "@/components/projectPreviews";
-import type { ProjectKind } from "./SignalButton";
+import type { ProjectKind } from "@/components/label/KindLabel";
 
 export type ProjectLink = { label: string; href: string };
 
@@ -21,8 +21,9 @@ export type PortfolioProject = {
 };
 
 /*
- * The projects whose /lab card changes into their page's header. Both read their texts from here,
- * so the two always show the same ones, and each text rides from one to the other.
+ * The projects whose /lab card opens their page's copy under /lab, headed by the mini glass. Both
+ * read their texts from here, so the two always show the same ones.
+ * Without transitionId, the card does not change into the header: that transition is paused.
  */
 
 export const STANDARD_PLUS: PortfolioProject = {
@@ -33,9 +34,8 @@ export const STANDARD_PLUS: PortfolioProject = {
   stack: ["TypeScript", "Next.js", "Node.js", "3D printing", "NFC"],
   year: "2023–2026",
   kind: "Startup",
-  href: "/standard-plus",
+  href: "/lab/standard-plus",
   image: "/images/lab/std-cover.webp",
-  transitionId: "standard-plus",
   links: [
     { label: "See in production", href: "https://standardplus.app" },
     { label: "Github", href: "https://github.com/samski264" },
@@ -49,10 +49,9 @@ export const IMMATIS: PortfolioProject = {
   stack: ["TypeScript", "Zod", "Hono", "Gemini", "Next.js", "WebGL2"],
   year: "2026",
   kind: "Side project",
-  href: "/immatis",
+  href: "/lab/immatis",
   image: "/images/lab/immatis-moulins.png",
   preview: animatedPreviews.immatis,
-  transitionId: "immatis",
   links: [
     { label: "See in production", href: "https://immatis.com" },
     { label: "Github", href: "https://github.com/samski264/immatis" },

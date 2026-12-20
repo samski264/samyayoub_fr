@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, type CSSProperties } from "react";
 import { useOrbPointer } from "@/components/webgl/OrbPointer";
-import { createOrb, type Orb, type OrbSettings } from "@/components/webgl/renderer";
-import { RESTORE_WAIT, useRetries } from "@/components/webgl/tools/contextManager";
+import { createOrb, type Orb, type OrbSettings } from "@/components/webgl/context/renderer";
+import { RESTORE_WAIT, useRetries } from "@/components/webgl/context/contextManager";
 
 type Props = {
   settings: OrbSettings;

@@ -10,7 +10,7 @@ import {
   type RefObject,
 } from 'react'
 import { createPortal } from 'react-dom'
-import { PROJECT_TRANSITION, ProjectTitle } from '@/components/ProjectTransition'
+import { PROJECT_TRANSITION, ProjectTitle } from '@/components/transition/ProjectTransition'
 
 export type Project = {
   label: string

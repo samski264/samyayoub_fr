@@ -1,9 +1,8 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { outline, type Orb } from "@/components/webgl/renderer";
-import { idle } from "@/components/webgl/tools/idle";
-import { ball } from "./ball";
+import { outline, type Orb } from "@/components/webgl/context/renderer";
+import { idle } from "@/components/webgl/context/idle";
 import type { OrbitSettings } from "./tools/controls/settings";
 
 export { ORBIT, type OrbitSettings } from "./tools/controls/settings";
@@ -79,12 +78,12 @@ export default function GlassOrbit({
       const dt = last ? Math.min((now - last) / 1000, 0.1) : 0;
       last = now;
 
-      // Where the ball was drawn last, for the buttons that show it, and its outline then.
+      // Where the ball was drawn last, and its outline then.
       const f = orb.frame();
       const o = orb.canvas.getBoundingClientRect();
       const [ox, oy, or, obx, oby] = outline(f).map((v) => v / f.k);
-      ball.x = o.left + ox;
-      ball.y = o.bottom - oy;
+      const x = o.left + ox;
+      const y = o.bottom - oy;
 
       // How much that outline lies on each card's: its glass turns to the orb's as much.
       const glass = [...document.querySelectorAll<HTMLElement>("[data-glass]")].map(
@@ -93,8 +92,8 @@ export default function GlassOrbit({
       let merge = 0;
       for (const [el, r] of glass) {
         const off = Math.max(
-          Math.abs(ball.x - r.left - r.width / 2),
-          Math.abs(ball.y - r.top - r.height / 2),
+          Math.abs(x - r.left - r.width / 2),
+          Math.abs(y - r.top - r.height / 2),
           Math.abs(or + obx - r.width / 2),
           Math.abs(or + oby - r.height / 2),
         );
@@ -162,8 +161,8 @@ export default function GlassOrbit({
           // its way to another card it changes when far from both.
           const far = ([, c]: (typeof visible)[number]) =>
             Math.hypot(
-              Math.max(c.left - ball.x, 0, ball.x - c.right),
-              Math.max(c.top - ball.y, 0, ball.y - c.bottom),
+              Math.max(c.left - x, 0, x - c.right),
+              Math.max(c.top - y, 0, y - c.bottom),
             );
           const [near, c] = visible.reduce((a, b) => (far(a) <= far(b) ? a : b));
           to.push(c.left, c.top, c.width, c.height, corner(near));
@@ -174,7 +173,6 @@ export default function GlassOrbit({
         wrapped = false;
         releaseUntil = 0;
       }
-      ball.away += ((to ? 1 : 0) - ball.away) * (1 - Math.exp(-dt / 0.4));
       return to;
     };
     const ease = () => conf.current.ease * (last < releaseUntil ? RETURN_EASE : 1);
@@ -184,7 +182,7 @@ export default function GlassOrbit({
         orb.aim(null, conf.current.ease);
         held = active = null;
         wrapped = false;
-        releaseUntil = last = ball.away = 0;
+        releaseUntil = last = 0;
         unmerge(merged);
       }
     };
@@ -194,7 +192,6 @@ export default function GlassOrbit({
     return () => {
       orb.aim(null);
       configureAim.current = null;
-      ball.away = 0;
       unmerge(merged);
       removeEventListener("pointermove", move);
       removeEventListener("blur", leave);

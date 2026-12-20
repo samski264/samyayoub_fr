@@ -1,12 +1,13 @@
 "use client";
 
 import { StrictMode, useEffect, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
-import Button from "@/components/Button";
-import SecondaryButton from "@/components/SecondaryButton";
+import Button from "@/components/button/Button";
+import SecondaryButton from "@/components/button/SecondaryButton";
+import { Tag } from "@/components/label/Tag";
 import GlassCanvas from "./GlassCanvas";
-import GlassPanel from "@/components/webgl/glass/GlassPanel";
+import { ContextPanel as GlassPanel } from "@/components/webgl/context/Context";
 import { defaults, type GlassSettings } from "./renderer";
-import { crystal, ice, type Orb, type OrbSettings } from "@/components/webgl/renderer";
+import { crystal, ice, type Orb, type OrbSettings } from "@/components/webgl/context/renderer";
 import OrbBackdrop from "@/components/webgl/OrbBackdrop";
 
 const IMAGES = [
@@ -187,9 +188,7 @@ function Lab({ saved }: { saved: Partial<Saved> | null }) {
         <GlassPanel id="intro" className={`${card} w-full lg:w-[434px]`}>
           <div className="flex w-full items-center gap-[15px]">
             <h1 className={`${title} min-w-0 flex-1 break-words text-[#2da4ff]`}>Papier calque</h1>
-            <span className="inline-flex h-[26px] w-[87px] shrink-0 items-center justify-center rounded-[43px] border border-[#e0e0e0] font-normal text-[8px] leading-none tracking-[-0.48px] text-black">
-              Lab 2026
-            </span>
+            <Tag>Lab 2026</Tag>
           </div>
           <p className={`${muted} w-full`}>
             Un seul canvas WebGL2 dessine le fond et le verre. Le contenu reste du HTML : le texte se sélectionne et

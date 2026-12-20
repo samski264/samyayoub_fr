@@ -1,4 +1,4 @@
-import Button from '@/components/Button'
+import Button from '@/components/button/Button'
 import Footer from '@/components/Footer'
 import Nav from '@/components/Nav'
 

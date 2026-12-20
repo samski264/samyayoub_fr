@@ -7,7 +7,7 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
-import HomeLab from "@/components/home-lab/HomeLab";
+import HomeLab from "../home-lab/HomeLab";
 import {
   ExtraControls,
   useExtraControls,

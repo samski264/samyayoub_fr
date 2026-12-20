@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import GlassPanel from "@/components/webgl/glass/GlassPanel";
+import { ContextPanel as GlassPanel } from "@/components/webgl/context/Context";
 import LedGlyph, { type Glyph } from "@/components/webgl/LedGlyph";
 import PenShader from "@/app/lab/archive/_shared/pen/PenShader";
 import type { PenImage } from "@/app/lab/archive/_shared/pen/shader";
-import styles from "@/components/home-lab/home.module.css";
+import styles from "../home-lab/home.module.css";
 import { place } from "@/app/lab/archive/_shared/units";
 
 type Props = {

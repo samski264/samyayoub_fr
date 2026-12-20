@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useRef, type RefObject } from "react";
-import type { Orb } from "@/components/webgl/renderer";
-import { useGlassLayers } from "@/components/webgl/glass/GlassCanvas";
-import { idle } from "@/components/webgl/tools/idle";
+import type { Orb } from "@/components/webgl/context/renderer";
+import { useContextLayers } from "@/components/webgl/context/Context";
+import { idle } from "@/components/webgl/context/idle";
 import { ledPainter, type LedPainter } from "./ledPanel";
 import type { SchemaSettings } from "./tools/controls/settings";
 
@@ -171,7 +171,7 @@ export default function SignalHero({
   }, [here, settings]);
 
   // The glass canvas that hosts the page's WebGL: the schemas are drawn in it, over the orb.
-  const glass = useGlassLayers();
+  const glass = useContextLayers();
 
   useEffect(() => {
     if (!glass) return;

@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { PROJECT_PAGES, PROJECT_TRANSITION } from '@/components/ProjectTransition'
+import { PROJECT_PAGES, PROJECT_TRANSITION } from '@/components/transition/ProjectTransition'
 
 type Item = { label: string; href: string }
 

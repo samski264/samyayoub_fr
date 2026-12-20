@@ -1,7 +1,7 @@
 "use client";
 
 import { StrictMode, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { createOrb, crystal, ice, type Orb, type OrbSettings } from "@/components/webgl/renderer";
+import { createOrb, crystal, ice, type Orb, type OrbSettings } from "@/components/webgl/context/renderer";
 import { Color, Range, Section } from "@/components/webgl/tools/controls/fields";
 
 // Bumped when the defaults change enough that old saved settings would hide them.

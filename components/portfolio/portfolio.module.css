@@ -1,13 +1,11 @@
 /* Design system v2 in samy.pen, light text tokens for the white portion of /lab. */
-.card,
-.siteFooter {
+.card {
   --ds-text: #000;
   --ds-text-body: #323232;
   --ds-text-muted: #afafaf;
   --ds-space-2: 8px;
   --ds-space-3: 16px;
   --ds-space-4: 24px;
-  --ds-space-5: 32px;
   color: var(--ds-text);
 }
 
@@ -72,21 +70,6 @@
 .actions {
   flex-wrap: wrap;
   align-items: center;
-}
-
-.linkButton {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding-block: 10px;
-  color: var(--ds-text-body);
-  font-size: 12px;
-  letter-spacing: -0.6px;
-}
-
-.linkButton:hover,
-.linkButton:focus-visible {
-  color: var(--ds-text);
 }
 
 .picture {
@@ -183,76 +166,6 @@
 
 .tags {
   gap: var(--ds-space-2);
-}
-
-.signalButton {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  padding: 6px 16px 6px 6px;
-  border-radius: 40px;
-  background: #0a0a0c;
-  color: #fff;
-  font-size: 14px;
-  font-weight: 600;
-  letter-spacing: -0.4px;
-  white-space: nowrap;
-}
-
-.signalButton svg {
-  flex: none;
-  width: 32px;
-  height: 32px;
-}
-
-.noSignal {
-  padding-inline: 16px;
-}
-
-.action {
-  color: #46f0cf;
-}
-
-.action:focus-visible {
-  outline: 2px solid #4e69c2;
-  outline-offset: 3px;
-}
-
-.siteFooter {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ds-space-4);
-  font-weight: 300;
-}
-
-.callout {
-  font-size: 24px;
-  line-height: 1.35;
-}
-
-.meta,
-.links {
-  display: flex;
-  flex-wrap: wrap;
-}
-
-.meta {
-  justify-content: space-between;
-  gap: var(--ds-space-2);
-  color: var(--ds-text-muted);
-  font-size: 10px;
-  line-height: 1.35;
-}
-
-.links {
-  gap: var(--ds-space-2) var(--ds-space-5);
-}
-
-.links a:hover,
-.links a:focus-visible {
-  color: var(--ds-text);
 }
 
 @container (max-width: 1023px) {

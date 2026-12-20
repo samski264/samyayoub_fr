@@ -1,6 +1,6 @@
 import { BLUR, DOWN, GLASS_BLUR, ORB, PANEL, PANEL_VERT, POST, POST_COPY, VERT } from "./shaders";
-import { guard, watchContext } from "@/components/webgl/tools/contextManager";
-import { idle, onWake } from "@/components/webgl/tools/idle";
+import { guard, watchContext } from "./contextManager";
+import { idle, onWake } from "./idle";
 
 /**
  * Effects of the pointer, followed over the whole window so that layers on top don't block it.

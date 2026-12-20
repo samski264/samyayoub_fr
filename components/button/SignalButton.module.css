@@ -1,0 +1,45 @@
+.linkButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-block: 10px;
+  color: #323232;
+  font-size: 12px;
+  letter-spacing: -0.6px;
+}
+
+.linkButton:hover,
+.linkButton:focus-visible {
+  color: #000;
+}
+
+.signalButton {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 6px 16px 6px 6px;
+  border-radius: 40px;
+  background: #0a0a0c;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.4px;
+  white-space: nowrap;
+}
+
+.signalButton svg {
+  flex: none;
+  width: 32px;
+  height: 32px;
+}
+
+.action {
+  color: #46f0cf;
+}
+
+.action:focus-visible {
+  outline: 2px solid #4e69c2;
+  outline-offset: 3px;
+}
