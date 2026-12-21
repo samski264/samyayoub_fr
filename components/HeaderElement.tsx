@@ -1,7 +1,6 @@
 import type { ReactElement, ReactNode } from 'react'
 import Image from 'next/image'
 import GlyphGrid from '@/components/GlyphGrid'
-import ProjectHeader, { type ProjectHeaderProps } from '@/components/ProjectHeader'
 
 /*
  * HeaderElement — full-width section combining a banner, the glassmorphic
@@ -15,10 +14,7 @@ import ProjectHeader, { type ProjectHeaderProps } from '@/components/ProjectHead
  * Encart:
  *   `encartPaddingTop` controls how far from the top the card starts (default 229px).
  *   This lets the card straddle the banner/content boundary at any offset.
- *   Pass `encart` for a card of its own (the mini glass, Card's header);
- *   otherwise ProjectHeader's, from title, badge, description and buttons.
- *   NoButton variant activates automatically when neither primaryButton nor
- *   secondaryButton is provided.
+ *   `encart` is the card itself: the mini glass, Card's header variant.
  *
  * IntroText:
  *   Both `introText` and `bullets` are optional. When omitted the block is hidden.
@@ -44,22 +40,9 @@ type HeaderElementProps = {
   bannerHeight?: number
   /** Top padding in px before the ProjectEncart card (default 229) */
   encartPaddingTop?: number
-} & (
-  | {
-      /** The card over the banner, in place of ProjectHeader's. */
-      encart: ReactElement
-    }
-  | Pick<
-      ProjectHeaderProps,
-      | 'title'
-      | 'badge'
-      | 'description'
-      | 'primaryButton'
-      | 'secondaryButton'
-      | 'titleColor'
-      | 'transitionId'
-    >
-)
+  /** The card over the banner. */
+  encart: ReactElement
+}
 
 export default function HeaderElement(props: HeaderElementProps) {
   const {
@@ -69,6 +52,7 @@ export default function HeaderElement(props: HeaderElementProps) {
     banner,
     bannerHeight = 281,
     encartPaddingTop = 229,
+    encart,
   } = props
   const hasIntro = Boolean(introText || bullets?.length)
 
@@ -101,19 +85,7 @@ export default function HeaderElement(props: HeaderElementProps) {
         className="relative z-10 flex items-start overflow-clip px-[15px] w-full lg:px-px lg:w-[1110px]"
         style={{ paddingTop: encartPaddingTop }}
       >
-        {'encart' in props ? (
-          props.encart
-        ) : (
-          <ProjectHeader
-            title={props.title}
-            badge={props.badge}
-            description={props.description}
-            primaryButton={props.primaryButton}
-            secondaryButton={props.secondaryButton}
-            titleColor={props.titleColor}
-            transitionId={props.transitionId}
-          />
-        )}
+        {encart}
       </div>
 
       {/* IntroText — Figma node 187:2201 / 245:4003 (mobile) */}

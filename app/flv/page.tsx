@@ -3,7 +3,10 @@ import Image from 'next/image'
 import BodyText from '@/components/BodyText'
 import Footer from '@/components/Footer'
 import HeaderElement from '@/components/HeaderElement'
+import Card from '@/components/card/Card'
+import { FLV } from '@/components/card/cards'
 import Nav from '@/components/Nav'
+import { PageTransition } from '@/components/transition/ProjectTransition'
 
 /*
  * FLV page — Fondation Louis Vuitton.
@@ -13,7 +16,7 @@ import Nav from '@/components/Nav'
 
 export default function Flv() {
   return (
-    <main className="relative w-full overflow-x-hidden text-black flex flex-col items-center">
+    <PageTransition className="relative w-full overflow-x-hidden text-black flex flex-col items-center">
       <Nav />
 
       {/* HeaderElement — Figma node 190:2814 */}
@@ -32,16 +35,7 @@ export default function Flv() {
         }
         bannerHeight={281}
         encartPaddingTop={229}
-        title={
-          <>
-            Fondation
-            <br />
-            Louis Vuitton
-          </>
-        }
-        badge="2020"
-        titleColor="#005290"
-        description="FLVX is a real-time mediation installation built for the Fondation Louis Vuitton auditorium, developed during FLV LAB#4."
+        encart={<Card project={FLV} variant="header" />}
         introText="It starts from a premise: imagine the Fondation has disappeared, and the only thing left to rebuild it is the flow of data it once produced visitor movement, gestures, traces."
       />
 
@@ -144,6 +138,6 @@ export default function Flv() {
 
       {/* Footer — Figma node 206:3030 */}
       <Footer />
-    </main>
+    </PageTransition>
   )
 }

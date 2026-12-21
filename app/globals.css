@@ -59,15 +59,13 @@ body {
 }
 
 /*
- * View transitions — / and /lab ↔ standard + / Immatis (components/transition/ProjectTransition).
- * From /lab, the glass card changes into the page's mini glass header, each of
- * its texts and tags riding across on its own; from /, the title moves from its
- * row to the header (and back). The rest of the page fades: the old page leaves
- * quickly, the new one arrives a beat later and settles 8px up. The hover
- * preview, portaled out of the page, leaves with it. The nav stays put on top.
+ * View transitions — / ↔ the project pages (components/transition/ProjectTransition).
+ * The glass card of the home changes into the page's mini glass header, each of
+ * its texts and tags riding across on its own (and back). The rest of the page
+ * fades: the old page leaves quickly, the new one arrives a beat later and
+ * settles 8px up. The nav stays put on top.
  */
-::view-transition-old(.page-out),
-::view-transition-old(.project-preview) {
+::view-transition-old(.page-out) {
   animation: 140ms ease-in both vt-fade-out;
 }
 ::view-transition-new(.page-in) {
@@ -77,10 +75,11 @@ body {
 }
 
 /*
- * Card: the box goes from the /lab card to the header. What only the card shows,
+ * Card: the box goes from the home card to the header. What only the card shows,
  * its picture, leaves early; what only the header shows, its links, arrives
- * late. In between a white surface, the header's, carries the move: /lab draws
- * its glass in the canvas, so its card has no surface of its own to bring along.
+ * late. In between a white surface, the header's, carries the move: the home
+ * draws its glass in the canvas, so its card has no surface of its own to bring
+ * along.
  */
 ::view-transition-group(.project-card) {
   z-index: 40;
@@ -92,7 +91,6 @@ body {
 /*
  * The card's parts ride inside its group, clipped to its rounded box: a text
  * wider than the header (Immatis's) does not spill out of it while it fades.
- * Only when the card itself moves: from /, the title travels alone.
  */
 [data-project-variant] {
   view-transition-group: contain;
@@ -120,7 +118,7 @@ body {
 /*
  * Title, texts, tags and action: the card and the header show the same, so
  * each rides with the card, above it, to its place on the header. The title
- * scales (from /, its row is smaller); the others keep their own size: where a
+ * scales; the others keep their own size: where a
  * text wraps otherwise (Immatis's card is wider than the header), the two
  * versions cross-fade early in the move. At one pace and linear, so that one
  * which wraps the same (standard +'s card is 400 px of text, as the header)
@@ -189,7 +187,7 @@ body {
 ::view-transition-new(site-nav):not(:only-child) {
   animation: none;
 }
-/* Only on one side (/lab has none): it comes and goes with the page. */
+/* Only on one side (the home has none): it comes and goes with the page. */
 ::view-transition-old(site-nav):only-child {
   animation: 140ms ease-in both vt-fade-out;
 }

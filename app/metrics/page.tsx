@@ -1,7 +1,10 @@
 import BodyText from '@/components/BodyText'
 import Footer from '@/components/Footer'
 import HeaderElement from '@/components/HeaderElement'
+import Card from '@/components/card/Card'
+import { METRICS } from '@/components/card/cards'
 import Nav from '@/components/Nav'
+import { PageTransition } from '@/components/transition/ProjectTransition'
 
 /*
  * Metrics page — Figma node 206:3051 (/gtm_metrics).
@@ -10,7 +13,7 @@ import Nav from '@/components/Nav'
 
 export default function Metrics() {
   return (
-    <main
+    <PageTransition
       className="relative w-full overflow-x-hidden text-black flex flex-col items-center"
       style={{
         backgroundImage: `url("data:image/svg+xml;utf8,<svg viewBox='0 0 1728 2032' xmlns='http://www.w3.org/2000/svg' preserveAspectRatio='none'><rect x='0' y='0' height='100%' width='100%' fill='url(%23grad)' opacity='1'/><defs><radialGradient id='grad' gradientUnits='userSpaceOnUse' cx='0' cy='0' r='10' gradientTransform='matrix(-35.8 65.694 -65.187 2.659 1092.5 1024.1)'><stop stop-color='rgba(255,255,255,1)' offset='0'/><stop stop-color='rgba(241,241,241,1)' offset='1'/></radialGradient></defs></svg>"), linear-gradient(90deg, rgb(255, 255, 255) 0%, rgb(255, 255, 255) 100%)`,
@@ -20,10 +23,7 @@ export default function Metrics() {
 
       {/* HeaderElement — Figma node I206:3052;187:2046 */}
       <HeaderElement
-        title="Server side tracking and metrics"
-        badge="2025"
-        titleColor="#005290"
-        description="A first-party, fully server-side analytics stack for standard+, running on Google Cloud."
+        encart={<Card project={METRICS} variant="header" />}
         introText={
           <>
             standard+ needed metrics it could trust.
@@ -85,6 +85,6 @@ export default function Metrics() {
 
       {/* Footer — Figma node 206:3062 */}
       <Footer />
-    </main>
+    </PageTransition>
   )
 }

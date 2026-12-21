@@ -1,7 +1,10 @@
 import BodyText from '@/components/BodyText'
 import Footer from '@/components/Footer'
 import HeaderElement from '@/components/HeaderElement'
+import Card from '@/components/card/Card'
+import { NFC } from '@/components/card/cards'
 import Nav from '@/components/Nav'
+import { PageTransition } from '@/components/transition/ProjectTransition'
 
 /*
  * NFC physical certification — Figma node 155:1554 (file yHPjBbzQtc3QXBuv2EOmPt).
@@ -19,19 +22,11 @@ import Nav from '@/components/Nav'
  */
 export default function Nfc() {
   return (
-    <main className="relative w-full overflow-x-hidden text-black">
+    <PageTransition className="relative w-full overflow-x-hidden text-black">
       <Nav />
 
       <HeaderElement
-        title={
-          <>
-            NFC physical
-            <br />
-            certification
-          </>
-        }
-        badge="2024"
-        description="A physical object that proves its own origin. No app, no QR redirect, no central database to query — the chip itself produces a unique cryptographic proof on every tap, readable by any phone."
+        encart={<Card project={NFC} variant="header" />}
         introText={
           <>
             <p>
@@ -184,6 +179,6 @@ export default function Nfc() {
         <Footer />
 
       </div>
-    </main>
+    </PageTransition>
   )
 }

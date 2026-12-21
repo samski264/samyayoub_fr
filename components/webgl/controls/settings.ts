@@ -242,7 +242,7 @@ export const glass = ({
   mergedOpacity,
 });
 
-/** The home orb's pointer effects, as tuned in /lab/archive/home-pointer: the light leans to the pointer, the dimples stay behind the ball, seen through its glass, more of them than the orb's own, and shift with the pointer wherever it is on the screen, gliding on a little when it stops; all of it stays as it is when the mouse leaves the window, and the mosaic's lines glow white right under it. */
+/** The home orb's pointer effects: the light leans to the pointer, the dimples stay behind the ball, seen through its glass, more of them than the orb's own, and shift with the pointer wherever it is on the screen, gliding on a little when it stops; all of it stays as it is when the mouse leaves the window, and the mosaic's lines glow white right under it. */
 export const POINTER: OrbPointer = {
   follow: 0,
   parallax: 0,

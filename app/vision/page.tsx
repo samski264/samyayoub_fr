@@ -1,18 +1,18 @@
 import BodyText from '@/components/BodyText'
 import Footer from '@/components/Footer'
 import HeaderElement from '@/components/HeaderElement'
+import Card from '@/components/card/Card'
+import { VISION } from '@/components/card/cards'
 import Nav from '@/components/Nav'
+import { PageTransition } from '@/components/transition/ProjectTransition'
 
 export default function Vision() {
   return (
-    <main className="relative w-full overflow-x-hidden text-black">
+    <PageTransition className="relative w-full overflow-x-hidden text-black">
       <Nav />
 
       <HeaderElement
-        title="Vision +"
-        badge="2021"
-        titleColor="#005290"
-        description="Explore how persistent AR overlays could be monetized. I prototyped an attention-to-credits economy where users can trade engagement for benefits (ad filtering / alternative content)."
+        encart={<Card project={VISION} variant="header" />}
         introText={
           <>
             <p className="mb-[1em]">
@@ -102,6 +102,6 @@ export default function Vision() {
         <Footer />
 
       </div>
-    </main>
+    </PageTransition>
   )
 }

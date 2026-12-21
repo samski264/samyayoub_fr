@@ -10,7 +10,6 @@ import {
   type RefObject,
 } from 'react'
 import { createPortal } from 'react-dom'
-import { PROJECT_TRANSITION, ProjectTitle } from '@/components/transition/ProjectTransition'
 
 export type Project = {
   label: string
@@ -18,11 +17,6 @@ export type Project = {
   href?: string
   /** Still or short clip shown in the hover window. */
   image?: string
-  /**
-   * Id shared with the project page title (ProjectTitle): the label moves into
-   * the page header on navigation and the two pages fade (ProjectTransition).
-   */
-  transitionId?: string
 }
 
 const PREVIEW_W = 340
@@ -129,13 +123,11 @@ function ProjectHoverPreview({
 
   if (!mounted || !present) return null
 
-  // Portaled out of the page's <main>, so it is named on its own to leave with
-  // the page on a project navigation (fade in globals.css, .project-preview).
   return createPortal(
     <div
       ref={frameRef}
       aria-hidden
-      className="pointer-events-none fixed top-0 left-0 z-[70] [view-transition-name:match-element] [view-transition-class:project-preview]"
+      className="pointer-events-none fixed top-0 left-0 z-[70]"
       style={{ width: PREVIEW_W }}
     >
       <div
@@ -180,8 +172,7 @@ function ProjectHoverPreview({
 function EntryInner({
   label,
   description,
-  transitionId,
-}: Pick<Project, 'label' | 'description' | 'transitionId'>) {
+}: Pick<Project, 'label' | 'description'>) {
   return (
     <>
       {/*
@@ -195,7 +186,7 @@ function EntryInner({
         className="pointer-events-none absolute -top-[11px] -bottom-[10px] -left-[15px] -right-[17px] -z-10 origin-center scale-97 rounded-[9px] bg-[#ededed] opacity-0 transition-[opacity,transform] duration-150 ease-out group-hover:scale-100 group-hover:opacity-100 lg:bottom-[3px] lg:-right-[18px]"
       />
       <span className="w-full font-normal text-black lg:w-[204px] lg:shrink-0 lg:pr-[52px]">
-        <ProjectTitle id={transitionId}>{label}</ProjectTitle>
+        {label}
       </span>
       <span className="w-full font-normal text-[#afafaf] underline decoration-from-font [text-underline-position:from-font] group-hover:no-underline lg:flex-1 lg:pr-[49px]">
         {description}
@@ -218,12 +209,10 @@ function EntryInner({
 function Wrapper({
   href,
   image,
-  transitionId,
   children,
 }: {
   href?: string
   image?: string
-  transitionId?: string
   children: ReactNode
 }) {
   const fine = useFinePointer()
@@ -253,7 +242,6 @@ function Wrapper({
     <li className="group relative isolate lg:min-h-[51px]" {...hover}>
       <Link
         href={href}
-        transitionTypes={transitionId ? [PROJECT_TRANSITION] : undefined}
         className="relative flex flex-col gap-[5px] cursor-pointer lg:min-h-[51px] lg:flex-row lg:items-start lg:gap-0"
       >
         {children}
@@ -279,11 +267,10 @@ export default function ProjectEntry({
   description,
   href,
   image,
-  transitionId,
 }: Project) {
   return (
-    <Wrapper href={href} image={image} transitionId={transitionId}>
-      <EntryInner label={label} description={description} transitionId={transitionId} />
+    <Wrapper href={href} image={image}>
+      <EntryInner label={label} description={description} />
     </Wrapper>
   )
 }

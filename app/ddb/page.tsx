@@ -5,8 +5,11 @@ import { imageSize } from 'image-size'
 import BodyText from '@/components/BodyText'
 import Footer from '@/components/Footer'
 import HeaderElement from '@/components/HeaderElement'
+import Card from '@/components/card/Card'
+import { DDB } from '@/components/card/cards'
 import Marquee from '@/components/Marquee'
 import Nav from '@/components/Nav'
+import { PageTransition } from '@/components/transition/ProjectTransition'
 
 /*
  * DDB page — Figma node 119:613.
@@ -81,7 +84,7 @@ export default function Ddb() {
   const thalysImagesShuffled = shuffle(thalysAll)
 
   return (
-    <main className="relative w-full overflow-x-hidden text-black flex flex-col items-center">
+    <PageTransition className="relative w-full overflow-x-hidden text-black flex flex-col items-center">
       <Nav />
 
       {/* HeaderElement — Figma node 187:2143.
@@ -100,17 +103,7 @@ export default function Ddb() {
         }
         bannerHeight={281}
         encartPaddingTop={229}
-        title="DDB Paris"
-        badge="2020"
-        titleColor="#56748b"
-        description={
-          <>
-            Art direction internship at DDB Paris.{' '}
-            <br />
-            Social creative production for McDonald&apos;s, Volkswagen, Arte.
-            Concept work alongside copywriters, producers and strategists.
-          </>
-        }
+        encart={<Card project={DDB} variant="header" />}
         bullets={[
           'Highlights 3M+ cumulative views on social content',
           'End-to-end ownership on a published Arte piece',
@@ -215,6 +208,6 @@ export default function Ddb() {
 
       {/* Footer — Figma node 206:3030 */}
       <Footer />
-    </main>
+    </PageTransition>
   )
 }

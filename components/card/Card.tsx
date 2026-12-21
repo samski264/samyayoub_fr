@@ -111,7 +111,7 @@ export default function Card({ project, variant }: { project: CardProject; varia
       >
         {!header && (
           <div className={styles.picture}>
-            <Image src={image} alt="" fill sizes={imageSizes[variant]} />
+            {image && <Image src={image} alt="" fill sizes={imageSizes[variant]} />}
             {hovered && preview && <HoverPreview src={preview} />}
           </div>
         )}

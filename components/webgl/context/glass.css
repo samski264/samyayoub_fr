@@ -28,7 +28,7 @@
   initial-value: 0;
 }
 
-/* Design system card (ProjectHeader). Without WebGL2: flat white at 74 %. */
+/* Design system card (Card). Without WebGL2: flat white at 74 %. */
 .glass-panel {
   border-radius: 14px;
   background: rgb(255 255 255 / 0.74);
