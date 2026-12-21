@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { ContextPanel as GlassPanel } from "@/components/webgl/context/Context";
 import styles from "../home-lab/home.module.css";
 import { place, u } from "@/app/lab/archive/_shared/units";
-import PointerControls from "@/components/webgl/tools/controls/PointerControls";
+import ControlPanel from "@/components/webgl/controls/ControlPanel";
+import Controls from "@/components/webgl/controls/Controls";
 import HomeMatrix from "./HomeMatrix";
 
 export const metadata: Metadata = {
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
 /** /lab/archive/home-pointer with, in its hero, the data behind each line of the introduction drawn in the orb's mosaic. */
 export default function HomeMatrixPage() {
   return (
-    <PointerControls>
+    <Controls>
       <HomeMatrix>
         <GlassPanel
           className={styles.panel}
@@ -43,6 +44,7 @@ export default function HomeMatrixPage() {
           </h2>
         </GlassPanel>
       </HomeMatrix>
-    </PointerControls>
+      <ControlPanel />
+    </Controls>
   );
 }

@@ -1,22 +1,9 @@
 "use client";
 
-import {
-  useMemo,
-  useRef,
-  useState,
-  useSyncExternalStore,
-  type ReactNode,
-} from "react";
+import { useRef, useState, type ReactNode } from "react";
 import HomeLab from "../home-lab/HomeLab";
-import {
-  ExtraControls,
-  useExtraControls,
-} from "@/components/webgl/tools/controls/ExtraControls";
-import SchemaControls from "@/components/webgl/tools/controls/SchemaControls";
-import SignalHero, {
-  SCHEMAS,
-  type SchemaSettings,
-} from "@/components/webgl/SignalHero";
+import { useSettings } from "@/components/webgl/controls/Controls";
+import SignalHero from "@/components/webgl/SignalHero";
 
 // The introduction line by line, each with the words its scene of the panel stands for.
 const LINES: [string, string[]][] = [
@@ -31,57 +18,15 @@ const LINES: [string, string[]][] = [
   ["in small teams and with AI agents.", ["small teams", "AI agents"]],
 ];
 
-const KEY = "home-schemas-1";
-
-/** The schemas' settings kept in the browser, over the defaults; only the keys those still have. */
-const load = (): SchemaSettings => {
-  try {
-    const saved = JSON.parse(localStorage.getItem(KEY) ?? "{}");
-    return {
-      ...SCHEMAS,
-      ...Object.fromEntries(
-        Object.entries(saved).filter(([k]) => k in SCHEMAS),
-      ),
-    };
-  } catch {
-    return SCHEMAS;
-  }
-};
-
-const noop = () => () => {};
-
 /**
  * The home lab's rising hero, its introduction articulated line by line over schemas drawn in the
  * orb's mosaic: the line whose data they show is lit, its key words in the scene's colour, the others dimmed.
- * Comes with the schemas' settings, in the page's panel, kept in the browser.
  */
 export default function HomeMatrix({ children }: { children: ReactNode }) {
+  const { schemas } = useSettings();
   const [active, setActive] = useState(-1);
-  // The server renders the defaults; once hydrated, the settings kept in the browser, then the edits.
-  const client = useSyncExternalStore(
-    noop,
-    () => true,
-    () => false,
-  );
-  const saved = useMemo(() => (client ? load() : SCHEMAS), [client]);
-  const [edited, setEdited] = useState<SchemaSettings | null>(null);
-  const schemas = edited ?? saved;
-  const setSchemas = (next: SchemaSettings) => {
-    setEdited(next);
-    localStorage.setItem(KEY, JSON.stringify(next));
-  };
   const lines = useRef<(HTMLElement | null)[]>([]);
-  const more = useExtraControls();
   return (
-    // The schemas' settings, before the ones the page was given, in the page's panel.
-    <ExtraControls
-      controls={
-        <>
-          <SchemaControls value={schemas} onChange={setSchemas} />
-          {more}
-        </>
-      }
-    >
       <HomeLab
         height={3318}
         rise
@@ -135,6 +80,5 @@ export default function HomeMatrix({ children }: { children: ReactNode }) {
       >
         {children}
       </HomeLab>
-    </ExtraControls>
   );
 }

@@ -1,5 +1,5 @@
 import LedGlyph from "@/components/webgl/LedGlyph";
-import { DS } from "@/components/webgl/designSystem";
+import { DS } from "@/components/designSystem";
 import styles from "./labels.module.css";
 
 const KINDS = {

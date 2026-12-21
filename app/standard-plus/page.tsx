@@ -3,7 +3,7 @@ import Footer from '@/components/Footer'
 import GlyphGridVideo from '@/components/GlyphGridVideo'
 import HeaderElement from '@/components/HeaderElement'
 import Nav from '@/components/Nav'
-import { ProjectPage } from '@/components/transition/ProjectTransition'
+import { PageTransition } from '@/components/transition/ProjectTransition'
 import CtaButton from '@/components/importedDS/standardPlus_designSystem/CtaButton'
 import InfrastructureBricks from '@/components/importedDS/standardPlus_designSystem/InfrastructureBricks'
 import MarketingVideos from '@/components/importedDS/standardPlus_designSystem/MarketingVideos'
@@ -14,7 +14,7 @@ import Vitrine from '@/components/importedDS/standardPlus_designSystem/Vitrine'
 
 export default function StandardPlus() {
   return (
-    <ProjectPage className="relative w-full overflow-x-hidden text-black">
+    <PageTransition className="relative w-full overflow-x-hidden text-black">
       <Nav />
 
       {/* HeaderElement — Figma node 187:2066 */}
@@ -187,6 +187,6 @@ export default function StandardPlus() {
         <Footer />
 
       </div>
-    </ProjectPage>
+    </PageTransition>
   )
 }

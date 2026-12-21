@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { anchor, createSignal, defaults, GLYPHS, type Signal, type SignalSettings } from "@/app/lab/archive/_shared/signal/renderer";
-import { Color, Range, Section } from "@/components/webgl/tools/controls/fields";
+import { Color, Range, Section } from "@/components/webgl/controls/ControlPanel";
 
 const LAYOUTS = ["Grille", "Quinconce", "Anneaux"];
 

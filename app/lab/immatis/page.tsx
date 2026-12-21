@@ -2,13 +2,13 @@ import type { Metadata } from 'next'
 import BodyText from '@/components/BodyText'
 import Footer from '@/components/Footer'
 import HeaderElement from '@/components/HeaderElement'
-import ProjectGlassHeader from '@/components/portfolio/ProjectGlassHeader'
-import { IMMATIS } from '@/components/portfolio/projects'
+import Card from '@/components/card/Card'
+import { IMMATIS } from '@/components/card/cards'
 import SchemaFlow from '@/app/immatis/SchemaFlow'
 import LandscapeStrip from '@/components/importedDS/immatis_designSystem/LandscapeStrip'
 import Showcase from '@/components/importedDS/immatis_designSystem/Showcase'
 import Nav from '@/components/Nav'
-import { ProjectPage } from '@/components/transition/ProjectTransition'
+import { PageTransition } from '@/components/transition/ProjectTransition'
 import InfrastructureBricks, {
   type Brick,
 } from '@/components/importedDS/standardPlus_designSystem/InfrastructureBricks'
@@ -69,7 +69,7 @@ export const metadata: Metadata = {
 
 export default function LabImmatis() {
   return (
-    <ProjectPage className="relative w-full overflow-x-hidden text-black">
+    <PageTransition className="relative w-full overflow-x-hidden text-black">
       <Nav />
 
       <HeaderElement
@@ -78,7 +78,7 @@ export default function LabImmatis() {
             <LandscapeStrip abstract />
           </div>
         }
-        encart={<ProjectGlassHeader project={IMMATIS} />}
+        encart={<Card project={IMMATIS} variant="header" />}
         introText="I imported a car and lost months to the procedure. Everything the administration would decide was already on the registration document, but reading it means knowing the law, and the law is written for no one who imports a car once. Immatis does that reading: a photo in, the verdict out, with the reason."
         bullets={[
           'Free, no account, live at immatis.com',
@@ -147,6 +147,6 @@ export default function LabImmatis() {
 
         <Footer />
       </div>
-    </ProjectPage>
+    </PageTransition>
   )
 }

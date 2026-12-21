@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { THEMES, type PivotSettings } from "@/app/lab/archive/_shared/pivot/renderer";
-import { Color, Range, Section } from "@/components/webgl/tools/controls/fields";
+import { Color, Range, Section } from "@/components/webgl/controls/ControlPanel";
 
 const AA = [1, 2, 4];
 

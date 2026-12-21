@@ -4,9 +4,9 @@ import {
   type MeshLight,
   type OrbPointer,
   type OrbSettings,
-} from "../../context/renderer";
-import { DS } from "../../designSystem";
-import type { Look } from "../../ledPanel";
+} from "../context/renderer";
+import { DS } from "@/components/designSystem";
+import type { Look } from "../ledPanel";
 
 /** Settings of the rise effect, tunable from the page. */
 export type Rise = {

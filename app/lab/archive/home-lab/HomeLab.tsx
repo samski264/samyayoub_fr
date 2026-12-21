@@ -3,7 +3,7 @@
 import { useState, type CSSProperties, type ReactNode } from "react";
 import Context from "@/components/webgl/context/Context";
 import OrbBackdrop from "@/components/webgl/OrbBackdrop";
-import { ORB, RISE, band, glass } from "@/components/webgl/tools/controls/settings";
+import { ORB, RISE, band, glass } from "@/components/webgl/controls/settings";
 import RisingScene from "@/components/webgl/RisingScene";
 import type { Orb, OrbSettings } from "@/components/webgl/context/renderer";
 import styles from "./home.module.css";

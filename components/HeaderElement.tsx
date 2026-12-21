@@ -15,7 +15,7 @@ import ProjectHeader, { type ProjectHeaderProps } from '@/components/ProjectHead
  * Encart:
  *   `encartPaddingTop` controls how far from the top the card starts (default 229px).
  *   This lets the card straddle the banner/content boundary at any offset.
- *   Pass `encart` for a card of its own (the mini glass, ProjectGlassHeader);
+ *   Pass `encart` for a card of its own (the mini glass, Card's header);
  *   otherwise ProjectHeader's, from title, badge, description and buttons.
  *   NoButton variant activates automatically when neither primaryButton nor
  *   secondaryButton is provided.

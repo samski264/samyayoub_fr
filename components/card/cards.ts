@@ -3,7 +3,7 @@ import type { ProjectKind } from "@/components/label/KindLabel";
 
 export type ProjectLink = { label: string; href: string };
 
-export type PortfolioProject = {
+export type CardProject = {
   title: string;
   summary: string;
   story?: string;
@@ -26,7 +26,7 @@ export type PortfolioProject = {
  * Without transitionId, the card does not change into the header: that transition is paused.
  */
 
-export const STANDARD_PLUS: PortfolioProject = {
+export const STANDARD_PLUS: CardProject = {
   title: "standard +",
   summary: "An on-demand manufacturing platform that lets independent designers sell physical objects without managing production.",
   story: "I took standard+ from product definition to production, designing the experience, building the full-stack application and leading the development of its automated manufacturing and NFC certification systems.",
@@ -42,7 +42,7 @@ export const STANDARD_PLUS: PortfolioProject = {
   ],
 };
 
-export const IMMATIS: PortfolioProject = {
+export const IMMATIS: CardProject = {
   title: "Immatis",
   summary: "Reads a foreign car’s registration and gives the French administration’s verdict before you buy.",
   story: "I turned the official import rules into a TypeScript rules engine. It shows which fields it read and which rule led to its decision.",

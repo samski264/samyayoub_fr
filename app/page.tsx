@@ -3,7 +3,7 @@ import Footer from '@/components/Footer'
 import Nav from '@/components/Nav'
 import ProjectEntry, { type Project } from '@/components/transition/ProjectEntry'
 import { animatedPreviews } from '@/components/projectPreviews'
-import { ProjectPage } from '@/components/transition/ProjectTransition'
+import { PageTransition } from '@/components/transition/ProjectTransition'
 import StackWords from '@/components/StackWords'
 
 
@@ -88,7 +88,7 @@ const SECTIONS: Section[] = [
 
 export default function Home() {
   return (
-    <ProjectPage className="relative w-full overflow-x-hidden text-black">
+    <PageTransition className="relative w-full overflow-x-hidden text-black">
       <Nav />
 
       <div className="relative flex flex-col items-center px-6 pt-[110px] lg:pt-[150px]">
@@ -135,6 +135,6 @@ export default function Home() {
         {/* Footer — Figma node 206:3030 */}
         <Footer />
       </div>
-    </ProjectPage>
+    </PageTransition>
   )
 }

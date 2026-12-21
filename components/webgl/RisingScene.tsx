@@ -16,9 +16,8 @@ import {
   type OrbSettings,
 } from "@/components/webgl/context/renderer";
 import styles from "./RisingScene.module.css";
-import { useExtraControls } from "./tools/controls/ExtraControls";
-import RiseControls from "./tools/controls/RiseControls";
-import { ORB, ORB_COLORS, RISE, band, glass, type Rise } from "./tools/controls/settings";
+import { useSettings } from "./controls/Controls";
+import { ORB, ORB_COLORS, band, glass } from "./controls/settings";
 
 // Once the rise is over, the pale ball of "/lab (scrolled, fond blanc)" in samy.pen: what its
 // orb-mosaic.glsl sets otherwise than ORB, besides the colours and tiles of the rise's settings.
@@ -66,15 +65,13 @@ const blend = (a: string, b: string, t: number) =>
 const inOut = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2);
 
 type Props = {
-  defaults?: Rise;
   children: (scene: { background: ReactNode; orb: Orb | null; scroll: number }) => ReactNode;
 };
 
 /** One WebGL context for the full-screen orb, the glass panels and the LED layers. */
-export default function RisingScene({ defaults = RISE, children }: Props) {
+export default function RisingScene({ children }: Props) {
   const [backdrop, setBackdrop] = useState<Orb | null>(null);
-  const [tune, setTune] = useState(defaults);
-  const extra = useExtraControls();
+  const tune = useSettings().rise;
   // Scroll, in screen heights, and the screen's width / height (rise mode).
   const [view, setView] = useState({ scroll: 0, aspect: 16 / 10 });
   // The orb, and how far its turn to the end is (0..1).
@@ -206,9 +203,6 @@ export default function RisingScene({ defaults = RISE, children }: Props) {
         orb: backdrop,
         scroll: view.scroll,
       })}
-      <RiseControls value={tune} defaults={defaults} onChange={setTune}>
-        {extra}
-      </RiseControls>
     </Context>
   );
 }

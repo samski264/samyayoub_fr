@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { PROJECT_TRANSITION } from "@/components/transition/ProjectTransition";
 import LiveLed from "@/components/webgl/LiveLed";
-import { DS } from "@/components/webgl/designSystem";
+import { DS } from "@/components/designSystem";
 import styles from "./SignalButton.module.css";
 
 type Props = { label: string; href: string; title: string; transition?: boolean };

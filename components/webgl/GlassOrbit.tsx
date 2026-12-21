@@ -3,9 +3,9 @@
 import { useEffect, useRef } from "react";
 import { outline, type Orb } from "@/components/webgl/context/renderer";
 import { idle } from "@/components/webgl/context/idle";
-import type { OrbitSettings } from "./tools/controls/settings";
+import type { OrbitSettings } from "./controls/settings";
 
-export { ORBIT, type OrbitSettings } from "./tools/controls/settings";
+export { ORBIT, type OrbitSettings } from "./controls/settings";
 
 // Keep the return to a sphere quicker than the rest of the orbit.
 const RETURN_EASE = 0.55;

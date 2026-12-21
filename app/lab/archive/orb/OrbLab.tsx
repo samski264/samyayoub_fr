@@ -2,7 +2,7 @@
 
 import { StrictMode, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createOrb, crystal, ice, type Orb, type OrbSettings } from "@/components/webgl/context/renderer";
-import { Color, Range, Section } from "@/components/webgl/tools/controls/fields";
+import { Color, Range, Section } from "@/components/webgl/controls/ControlPanel";
 
 // Bumped when the defaults change enough that old saved settings would hide them.
 const KEY = "orb-lab-3";

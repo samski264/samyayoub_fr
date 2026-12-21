@@ -5,9 +5,9 @@ import type { Orb } from "@/components/webgl/context/renderer";
 import { useContextLayers } from "@/components/webgl/context/Context";
 import { idle } from "@/components/webgl/context/idle";
 import { ledPainter, type LedPainter } from "./ledPanel";
-import type { SchemaSettings } from "./tools/controls/settings";
+import type { SchemaSettings } from "./controls/settings";
 
-export { SCHEMAS, type SchemaSettings } from "./tools/controls/settings";
+export { SCHEMAS, type SchemaSettings } from "./controls/settings";
 
 type RGB = number[];
 /** The cells being drawn: RGBA, a byte each, rows from the bottom. */

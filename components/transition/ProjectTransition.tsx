@@ -13,13 +13,13 @@ import { ViewTransition, type ReactNode } from 'react'
  * - ProjectPart: the same for each text and button the card and the header
  *   share (they show the same texts): each rides from its place on the card to
  *   its place on the header.
- * - ProjectPage: the page's <main>, which fades out / in only on navigations
+ * - PageTransition: the page's <main>, which fades out / in only on navigations
  *   tagged PROJECT_TRANSITION (the rows of /, "Open" on the cards of /lab, and
  *   "work" in the nav when leaving one of PROJECT_PAGES). Every other navigation
  *   stays instant.
  *
  * From /lab, all of it is paused: its cards carry no transitionId and open the
- * copies under /lab (components/portfolio/projects.ts).
+ * copies under /lab (components/card/cards.ts).
  */
 
 export const PROJECT_TRANSITION = 'project'
@@ -60,7 +60,7 @@ export function ProjectCard({ id, children }: { id?: string; children: ReactNode
   )
 }
 
-export function ProjectPage({
+export function PageTransition({
   className,
   children,
 }: {

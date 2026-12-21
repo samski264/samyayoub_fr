@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createLens, lensDefaults, type Lens, type LensSettings } from "@/app/lab/archive/lens/lens";
 import { GLYPHS } from "@/app/lab/archive/_shared/signal/renderer";
-import { Color, Range, Section } from "@/components/webgl/tools/controls/fields";
+import { Color, Range, Section } from "@/components/webgl/controls/ControlPanel";
 
 const LAYOUTS = ["Grille", "Quinconce", "Anneaux"];
 

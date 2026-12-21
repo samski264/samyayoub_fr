@@ -11,7 +11,7 @@ import {
   type Ledger,
   type LedgerSettings,
 } from "@/app/lab/archive/_shared/ledger/renderer";
-import { Color, Range, Section } from "@/components/webgl/tools/controls/fields";
+import { Color, Range, Section } from "@/components/webgl/controls/ControlPanel";
 
 export default function LedgerLab() {
   const [settings, setSettings] = useState(defaults);

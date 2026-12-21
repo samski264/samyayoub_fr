@@ -3,10 +3,10 @@ import BodyText from '@/components/BodyText'
 import Footer from '@/components/Footer'
 import GlyphGridVideo from '@/components/GlyphGridVideo'
 import HeaderElement from '@/components/HeaderElement'
-import ProjectGlassHeader from '@/components/portfolio/ProjectGlassHeader'
-import { STANDARD_PLUS } from '@/components/portfolio/projects'
+import Card from '@/components/card/Card'
+import { STANDARD_PLUS } from '@/components/card/cards'
 import Nav from '@/components/Nav'
-import { ProjectPage } from '@/components/transition/ProjectTransition'
+import { PageTransition } from '@/components/transition/ProjectTransition'
 import CtaButton from '@/components/importedDS/standardPlus_designSystem/CtaButton'
 import InfrastructureBricks from '@/components/importedDS/standardPlus_designSystem/InfrastructureBricks'
 import MarketingVideos from '@/components/importedDS/standardPlus_designSystem/MarketingVideos'
@@ -22,12 +22,12 @@ export const metadata: Metadata = {
 
 export default function LabStandardPlus() {
   return (
-    <ProjectPage className="relative w-full overflow-x-hidden text-black">
+    <PageTransition className="relative w-full overflow-x-hidden text-black">
       <Nav />
 
       {/* HeaderElement — Figma node 187:2066 */}
       <HeaderElement
-        encart={<ProjectGlassHeader project={STANDARD_PLUS} />}
+        encart={<Card project={STANDARD_PLUS} variant="header" />}
         banner={<GlyphGridVideo className="block h-full w-full" />}
         bannerHeight={420}
         introText="standard+ is a platform I designed and engineered end-to-end — a system where each home object is generated on-demand by local 3D printers and certified by a cryptographic NFC chip."
@@ -189,6 +189,6 @@ export default function LabStandardPlus() {
         <Footer />
 
       </div>
-    </ProjectPage>
+    </PageTransition>
   )
 }
