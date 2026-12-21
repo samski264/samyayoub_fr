@@ -1,3 +1,4 @@
+import { DS } from "@/components/designSystem";
 import { BLUR, DOWN, GLASS_BLUR, ORB, PANEL, PANEL_VERT, POST, POST_COPY, VERT } from "./shaders";
 import { guard, watchContext } from "./contextManager";
 import { idle, onWake } from "./idle";
@@ -105,7 +106,7 @@ export const noPointer: OrbPointer = {
   gridFloor: 0,
   gridLines: 0,
   gridGlow: 0,
-  gridColor: "#598eff",
+  gridColor: DS.signalBlue,
   gridReveal: 0,
   gridRelief: 0,
   gridSize: 0,
@@ -304,7 +305,7 @@ export const crystal: OrbSettings = {
   dispersion: 0.05,
   samples: 5,
   absorb: 0.25,
-  tint: "#171717",
+  tint: DS.ink,
   reflect: 0.6,
   specular: 0.4,
   halo: 0.25,
@@ -312,12 +313,12 @@ export const crystal: OrbSettings = {
   light: -99,
   mullions: 7,
   soft: 0.5,
-  window: "#7aa4ff",
+  window: DS.signalBlue,
   windowPower: 1.4,
-  warm: "#d67d00",
+  warm: DS.accent,
   warmPower: 2.5,
-  ambient: "#171717",
-  bg: "#171717",
+  ambient: DS.ink,
+  bg: DS.ink,
   res: 0.3,
   blur: 1.3,
   passes: 2,
@@ -366,7 +367,7 @@ export const ice: OrbSettings = {
   dispersion: 0.16,
   samples: 7,
   absorb: 0.15,
-  tint: "#e4ecff",
+  tint: DS.accentBluePale,
   reflect: 1.6,
   specular: 2.5,
   halo: 0.2,
@@ -374,11 +375,11 @@ export const ice: OrbSettings = {
   light: -60,
   mullions: 3,
   soft: 0.3,
-  window: "#e8eefc",
+  window: DS.accentBluePale,
   windowPower: 1.1,
-  warm: "#ff7a2e",
+  warm: DS.accent,
   warmPower: 3,
-  ambient: "#242f45",
+  ambient: DS.accentBlueDeep,
   res: 0.35,
   blur: 0.8,
   blurMix: 0.45,
@@ -1497,7 +1498,7 @@ type Liquid = number[];
 const SPEED = 600;
 
 const GLASS_UNIFORMS =
-  "uResolution uDir uM uBox uPos uView uTint uGlass uLiquid uThick uMatter uMerge uMerged uOrb uHalo".split(
+  "uResolution uDir uM uBox uPos uView uTint uGlass uLiquid uThick uMatter uMerge uMerged uOrb uHalo uHighlight".split(
     " ",
   );
 
@@ -1510,7 +1511,7 @@ export const defaults: GlassSettings = {
   dpr: 1.5,
   blur: 0.5,
   passes: 6,
-  tint: "#ffffff",
+  tint: DS.bgLight,
   opacity: 0.41,
   rim: 0.45,
   liquid: 0.8,
@@ -1523,7 +1524,7 @@ export const defaults: GlassSettings = {
   matter: 1,
   thick: 36,
   mergedThick: 36,
-  mergedColor: "#ffffff",
+  mergedColor: DS.bgLight,
   mergedEdge: 0,
   mergedRim: 0.45,
   mergedOpacity: 0.41,
@@ -1839,6 +1840,7 @@ export function createRenderer(
       gl.uniform4f(panel.u.uTint, ...rgb(s.tint), s.opacity);
       gl.uniform4f(panel.u.uMerged, s.mergedThick, s.mergedRim, s.mergedOpacity, s.mergedEdge);
       gl.uniform3f(panel.u.uOrb, ...rgb(s.mergedColor));
+      gl.uniform3f(panel.u.uHighlight, ...rgb(DS.bgLight));
       gl.enable(gl.BLEND);
       // Premultiplied output, so antialiased edges composite cleanly over the orb.
       gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);

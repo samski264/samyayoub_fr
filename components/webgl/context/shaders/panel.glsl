@@ -5,7 +5,7 @@ precision highp float;
 uniform sampler2D uTex;
 uniform vec2 uResolution,uView;
 uniform vec4 uBox,uTint,uLiquid,uMerged;
-uniform vec3 uGlass,uOrb;
+uniform vec3 uGlass,uOrb,uHighlight;
 uniform float uThick,uMatter,uMerge,uHalo;
 in vec2 v;
 out vec4 o;
@@ -29,7 +29,7 @@ col+=clamp(dot(uLiquid.zw,e)*G*3e-4*uMatter,-.15,.15);
 // Lit from the top left, like the design system's inset highlights.
 float a=mix(.35+.65*max(dot(normalize(p-h+1e-3),vec2(-.6,-.8)),0.),1.,uMerge);
 col*=1.-.06*t*(1.-uMerge);
-col=mix(col,vec3(1),mix(uGlass.y,uMerged.y,uMerge)*a*min(clamp((d+1.)/f+.5,0.,1.)+.25*t,1.));
+col=mix(col,uHighlight,mix(uGlass.y,uMerged.y,uMerge)*a*min(clamp((d+1.)/f+.5,0.,1.)+.25*t,1.));
 float cover=clamp(.5-d/f,0.,1.);
 // Only the uncovered part of the pixel receives the halo, even along the antialiased rim.
 if(uHalo>0.&&cover<1.){

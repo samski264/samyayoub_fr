@@ -6,8 +6,8 @@
   isolation: isolate;
   /* The canvas is translated by scrollY; clip it so it never extends the page. */
   overflow: clip;
-  background: #8f8f8b;
-  color: #111;
+  background: var(--ds-bg-light);
+  color: var(--ds-text-light);
 }
 
 .glass-canvas {
@@ -30,8 +30,8 @@
 
 /* Design system card (Card). Without WebGL2: flat white at 74 %. */
 .glass-panel {
-  border-radius: 14px;
-  background: rgb(255 255 255 / 0.74);
+  border-radius: var(--ds-radius-l);
+  background: color-mix(in srgb, var(--ds-bg-light) 80%, transparent);
   /*
    * Unitless tuning, set on the root:
    * --glass-perspective (px);
@@ -94,9 +94,9 @@
 /* Surface highlights lit from the top left; in GLSL mode the shader draws them. */
 .glass-root:not(.glass-on) .glass-panel {
   box-shadow:
-    inset 1.5px 1.5px 0 rgb(255 255 255 / 0.55),
-    inset 0 0 0 1px rgb(255 255 255 / 0.2),
-    inset -1px -1px 0 rgb(255 255 255 / 0.06);
+    inset 1.5px 1.5px 0 color-mix(in srgb, var(--ds-bg-light) 65%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--ds-bg-light) 20%, transparent),
+    inset -1px -1px 0 color-mix(in srgb, var(--ds-bg-light) 8%, transparent);
 }
 
 /* The glass is drawn in the canvas. */

@@ -53,7 +53,7 @@ function LabHome() {
               }}
               className="relative block transition-colors duration-500"
               style={{
-                color: active < 0 || on ? undefined : "rgb(255 255 255 / 0.4)",
+                color: active < 0 || on ? undefined : "var(--ds-text-muted-dark)",
               }}
             >
               {active >= 0 && (

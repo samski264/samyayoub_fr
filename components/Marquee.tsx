@@ -218,7 +218,7 @@ export default function Marquee({
             }}
             data-src={src}
             alt={altPrefix ? `${altPrefix} ${(i % images.length) + 1}` : ''}
-            className="block flex-none rounded-[4px] object-cover bg-[#f0f0f0]"
+            className="block flex-none rounded-[4px] object-cover bg-[#ededed]"
             style={{ width: tileWidths[i], height: tileSize }}
             decoding="async"
             draggable={false}

@@ -11,7 +11,7 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 32px;
+  gap: var(--ds-space-5);
   padding: 82px var(--lab-inset) 0;
   font-size: 33px;
   font-weight: 300;
@@ -22,7 +22,7 @@
 .intro h1 {
   margin-left: -32px;
   min-height: 330px;
-  color: #fff;
+  color: var(--ds-text-dark);
   font-family: "IBM Plex Sans", system-ui, sans-serif;
   font-size: min(117px, (100cqw - 64px) / 9);
   font-weight: 600;
@@ -33,13 +33,13 @@
 .intro p {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  color: #fff;
+  gap: var(--ds-space-1);
+  color: var(--ds-text-dark);
   white-space: pre-line;
 }
 
 :global(.glass-root:not(.glass-on)) .intro {
-  background: linear-gradient(#000 calc(100% - 32px), transparent);
+  background: linear-gradient(var(--ds-bg-dark) calc(100% - 32px), transparent);
 }
 
 /* Reserve the LED panel's space while SignalHero redraws its cells. */
@@ -54,7 +54,7 @@
     --lab-inset: 20px;
     display: flex;
     flex-direction: column;
-    padding-bottom: 64px;
+    padding-bottom: var(--ds-space-6);
   }
 
   .intro {

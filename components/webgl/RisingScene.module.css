@@ -1,5 +1,5 @@
 .page {
   container-type: inline-size;
   width: 100%;
-  color: #0a0a0c;
+  color: var(--ds-text-light);
 }

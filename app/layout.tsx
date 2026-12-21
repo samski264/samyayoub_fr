@@ -1,9 +1,15 @@
+import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { Analytics } from "@vercel/analytics/next";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import Hotjar from "@/components/Hotjar";
+import { DS } from "@/components/designSystem";
 import "./globals.css";
+
+const colors = Object.fromEntries(
+  Object.entries(DS).map(([name, value]) => [`--ds-${name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`, value]),
+) as CSSProperties;
 
 const rand = localFont({
   variable: "--font-rand",
@@ -160,6 +166,7 @@ export default function RootLayout({
     <html
       lang="en"
       className={`${surt.variable} ${ibmPlexSerif.variable} ${ibmPlexMono.variable} ${rand.variable} ${gridular.variable} h-full antialiased`}
+      style={colors}
     >
       <body className="min-h-full flex flex-col font-sans">
         <script

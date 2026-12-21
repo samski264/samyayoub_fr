@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { DS } from "@/components/designSystem";
 
 type KindGlyph = "work" | "startup" | "lab" | "side";
 export type Glyph = "plus" | "arrow" | "disc" | KindGlyph;
@@ -55,14 +56,14 @@ export default function LedGlyph({ glyph, color, grid, matrix = "round", classNa
       const v = ((j + 0.5) / n) * 2 - 1;
       if (Math.hypot(u, v) > (matrix === "pencil" ? 0.96 : 0.86)) continue;
       const key = j * n + i;
-      const fill = isLit(glyph, u, v, matrix) ? color : "#ffffff14";
+      const fill = isLit(glyph, u, v, matrix) ? color : DS.ledOff;
       leds.push(matrix === "pencil"
         ? <rect key={key} data-led={key} x={i + 0.25} y={j + 0.25} width={0.5} height={0.5} fill={fill} />
         : <circle key={key} data-led={key} cx={i + 0.5} cy={j + 0.5} r={0.36} fill={fill} />);
     }
   return (
     <svg viewBox={`0 0 ${n} ${n}`} aria-hidden="true" className={className} style={style}>
-      <circle cx={n / 2} cy={n / 2} r={n / 2} fill="#0a0a0c" />
+      <circle cx={n / 2} cy={n / 2} r={n / 2} fill={DS.ink} />
       {leds}
     </svg>
   );

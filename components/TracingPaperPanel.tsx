@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
+import { DS } from '@/components/designSystem'
 import styles from './TracingPaperPanel.module.css'
 
 /*
@@ -33,6 +34,7 @@ const VERT = `attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}`
 
 const FRAG = `precision highp float;
 uniform vec2 r;
+uniform vec3 uInk;
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
   return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
@@ -50,7 +52,7 @@ void main(){
   float d=clamp(fib+pulp+tooth,0.,1.);
   // dark fibres on transparent, premultiplied: the backdrop still shows through
   float a=d*.22;
-  gl_FragColor=vec4(vec3(.25)*a,a);
+  gl_FragColor=vec4(uInk*a,a);
 }`
 
 function drawGrain(canvas: HTMLCanvasElement) {
@@ -83,6 +85,13 @@ function drawGrain(canvas: HTMLCanvasElement) {
   gl.enableVertexAttribArray(loc)
   gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0)
   gl.uniform2f(gl.getUniformLocation(prog, 'r'), w, h)
+  const ink = parseInt(DS.ink.slice(1), 16)
+  gl.uniform3f(
+    gl.getUniformLocation(prog, 'uInk'),
+    (ink >> 16) / 255,
+    ((ink >> 8) & 255) / 255,
+    (ink & 255) / 255,
+  )
 
   gl.viewport(0, 0, w, h)
   gl.drawArrays(gl.TRIANGLES, 0, 3)

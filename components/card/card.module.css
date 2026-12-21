@@ -1,14 +1,3 @@
-/* Design system v2 in samy.pen, light text tokens for the white portion of the home. */
-.card {
-  --ds-text: #000;
-  --ds-text-body: #323232;
-  --ds-text-muted: #afafaf;
-  --ds-space-2: 8px;
-  --ds-space-3: 16px;
-  --ds-space-4: 24px;
-  color: var(--ds-text);
-}
-
 .card {
   display: flex;
   flex-direction: column;
@@ -16,11 +5,12 @@
   min-width: 0;
   padding: var(--ds-space-4);
   overflow: hidden;
-  border-radius: 14px;
+  border-radius: var(--ds-radius-l);
+  color: var(--ds-text-light);
 }
 
 :global(.glass-root:not(.glass-on)) .card {
-  background: #ffffff2e;
+  background: var(--ds-glass-tint);
   backdrop-filter: blur(24px);
 }
 
@@ -44,12 +34,12 @@
  */
 .card.header {
   width: 100%;
-  background: rgb(255 255 255 / 0.6);
+  background: color-mix(in srgb, var(--ds-bg-light) 65%, transparent);
   backdrop-filter: blur(24px) saturate(1.5);
   box-shadow:
-    inset 1.5px 1.5px 0 rgb(255 255 255 / 0.6),
-    inset 0 0 0 1px rgb(255 255 255 / 0.25),
-    inset -1px -1px 0 rgb(255 255 255 / 0.08);
+    inset 1.5px 1.5px 0 color-mix(in srgb, var(--ds-bg-light) 65%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--ds-bg-light) 25%, transparent),
+    inset -1px -1px 0 color-mix(in srgb, var(--ds-bg-light) 8%, transparent);
 }
 
 :global(.glass-on) .card.header {
@@ -85,7 +75,7 @@
   min-width: 0;
   min-height: 0;
   overflow: hidden;
-  border-radius: 12px;
+  border-radius: var(--ds-radius-m);
 }
 
 .picture img,
@@ -154,7 +144,7 @@
 }
 
 .stack {
-  color: var(--ds-text-muted);
+  color: var(--ds-text-muted-light);
   font-family: var(--font-mono);
   font-size: 12px;
 }

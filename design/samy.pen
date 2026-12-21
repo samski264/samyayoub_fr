@@ -21646,7 +21646,6 @@
           "name": "/",
           "rotation": -0.012768597442137096,
           "width": 2376,
-          "height": 4420,
           "fill": "#ffffff",
           "layout": "vertical",
           "gap": 98,
@@ -21688,7 +21687,7 @@
                     "u_dispersion": 0.05,
                     "u_samples": 5,
                     "u_absorb": 0.25,
-                    "u_tint": "#171717",
+                    "u_tint": "$ink",
                     "u_reflect": 0.6,
                     "u_specular": 0.4,
                     "u_halo": 0.25,
@@ -21700,7 +21699,7 @@
                     "u_windowPower": 3.55,
                     "u_warm": "#ff8c00",
                     "u_warmPower": 2.5,
-                    "u_ambient": "#141414",
+                    "u_ambient": "$ink",
                     "u_bg": "#000000",
                     "u_glow": 0.46,
                     "u_blur": 1.3,
@@ -21715,6 +21714,39 @@
                   }
                 }
               ]
+            },
+            {
+              "type": "rectangle",
+              "id": "XM5Fa",
+              "x": 0,
+              "y": 859,
+              "name": "glass-canvas (mesh-light.glsl)",
+              "layoutPosition": "absolute",
+              "width": 2376,
+              "height": 3809.8146349608724,
+              "fill": {
+                "type": "shader",
+                "enabled": true,
+                "url": "assets/shaders/mesh-light.glsl",
+                "uniforms": {
+                  "u_paper": "$bg",
+                  "u_cold": "$accent-blue",
+                  "u_warm": "$accent",
+                  "u_tint": "$signal-blue",
+                  "u_shade": "$text-muted",
+                  "u_light": "$accent-blue-light",
+                  "u_strength": 0.8,
+                  "u_warmMix": 0.15,
+                  "u_sharp": 1.6,
+                  "u_reach": 0.27,
+                  "u_scale": 1,
+                  "u_warp": 1,
+                  "u_posX": 0.84,
+                  "u_posY": 0.16,
+                  "u_grain": 0.03,
+                  "u_drift": 0
+                }
+              }
             },
             {
               "type": "frame",
@@ -21759,7 +21791,7 @@
                           "fontSize": 95,
                           "fontWeight": "700",
                           "lineHeight": 1.33,
-                          "content": "Product Engineer"
+                          "content": "Product engineer"
                         },
                         {
                           "type": "text",
@@ -22131,10 +22163,27 @@
                         "BO2Fs": {
                           "content": "standard +"
                         },
+                        "pMtTt": {
+                          "content": "An on-demand manufacturing platform that lets independent designers sell physical objects without managing production."
+                        },
+                        "ElguU": {
+                          "content": "I took standard+ from product definition to production, designing the experience, building the full-stack application and leading the development of its automated manufacturing and NFC certification systems."
+                        },
+                        "EnsHI": {
+                          "content": "Founder & Product Engineer",
+                          "enabled": true
+                        },
+                        "aqObq": {
+                          "content": "TypeScript · Next.js · Node.js · 3D printing · NFC",
+                          "enabled": true
+                        },
                         "Dz8qV": {
                           "variant": {
                             "kind": "startup"
                           }
+                        },
+                        "WUFQ8/LD91Y": {
+                          "content": "2023–2026"
                         }
                       }
                     }
@@ -22171,10 +22220,26 @@
                         "UcdLV": {
                           "content": "Immatis"
                         },
+                        "l9Nj0e": {
+                          "content": "Reads a foreign car’s registration and gives the French administration’s verdict before you buy."
+                        },
+                        "BxBZ6": {
+                          "content": "I turned the official import rules into a TypeScript rules engine. It shows which fields it read and which rule led to its decision."
+                        },
+                        "Ms710": {
+                          "enabled": false
+                        },
+                        "Z37Y7A": {
+                          "content": "TypeScript · Zod · Hono · Gemini · Next.js · WebGL2",
+                          "enabled": true
+                        },
                         "YiV2m": {
                           "variant": {
                             "kind": "side project"
                           }
+                        },
+                        "vc8un/LD91Y": {
+                          "content": "2026"
                         }
                       }
                     }
@@ -22201,17 +22266,32 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "assets/images/localhost/f613446f649f4d6f.png",
+                            "url": "../public/images/home/ddb.webp",
                             "mode": "cover"
                           }
                         },
                         "xwKNn": {
                           "content": "DDB"
                         },
+                        "C4Jo7N": {
+                          "content": "Multi-brand social creative production."
+                        },
+                        "H7F3x1": {
+                          "content": "Art direction internship at DDB Paris. Social creative production for McDonald's, Volkswagen, Arte. Concept work alongside copywriters, producers and strategists."
+                        },
+                        "gROVz": {
+                          "enabled": false
+                        },
+                        "GVjyy": {
+                          "enabled": false
+                        },
                         "t8yTB": {
                           "variant": {
                             "kind": "work"
                           }
+                        },
+                        "ZH8ro/LD91Y": {
+                          "content": "2020"
                         }
                       }
                     },
@@ -22236,10 +22316,25 @@
                         "xwKNn": {
                           "content": "NFC physical certification"
                         },
+                        "C4Jo7N": {
+                          "content": "standard + core certification system."
+                        },
+                        "H7F3x1": {
+                          "content": "A physical object that proves its own origin. No app, no QR redirect, no central database to query — the chip itself produces a unique cryptographic proof on every tap, readable by any phone."
+                        },
+                        "gROVz": {
+                          "enabled": false
+                        },
+                        "GVjyy": {
+                          "enabled": false
+                        },
                         "t8yTB": {
                           "variant": {
                             "kind": "lab"
                           }
+                        },
+                        "ZH8ro/LD91Y": {
+                          "content": "2024"
                         }
                       }
                     }
@@ -22273,10 +22368,25 @@
                         "xwKNn": {
                           "content": "Fondation Louis Vuitton"
                         },
+                        "C4Jo7N": {
+                          "content": "Real-time installation, student exhibition."
+                        },
+                        "H7F3x1": {
+                          "content": "FLVX is a real-time mediation installation built for the Fondation Louis Vuitton auditorium, developed during FLV LAB#4."
+                        },
+                        "gROVz": {
+                          "enabled": false
+                        },
+                        "GVjyy": {
+                          "enabled": false
+                        },
                         "t8yTB": {
                           "variant": {
                             "kind": "lab"
                           }
+                        },
+                        "ZH8ro/LD91Y": {
+                          "content": "2020"
                         }
                       }
                     },
@@ -22301,10 +22411,72 @@
                         "xwKNn": {
                           "content": "Vision +"
                         },
+                        "C4Jo7N": {
+                          "content": "VR concept exploring attention as currency."
+                        },
+                        "H7F3x1": {
+                          "content": "Explore how persistent AR overlays could be monetized. I prototyped an attention-to-credits economy where users can trade engagement for benefits (ad filtering / alternative content)."
+                        },
+                        "gROVz": {
+                          "enabled": false
+                        },
+                        "GVjyy": {
+                          "enabled": false
+                        },
                         "t8yTB": {
                           "variant": {
                             "kind": "lab"
                           }
+                        },
+                        "ZH8ro/LD91Y": {
+                          "content": "2021"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "x2Mp7",
+                  "name": "Entries Row 3",
+                  "width": "fill_container",
+                  "gap": 24,
+                  "children": [
+                    {
+                      "id": "gLfY5",
+                      "type": "ref",
+                      "ref": "UJ2j8",
+                      "name": "Entry Server side tracking and metrics",
+                      "variant": {
+                        "size": "medium"
+                      },
+                      "width": 628,
+                      "descendants": {
+                        "xBzXf": {
+                          "fill": "transparent"
+                        },
+                        "xwKNn": {
+                          "content": "Server side tracking and metrics"
+                        },
+                        "C4Jo7N": {
+                          "content": "standard + server side metrics system stack."
+                        },
+                        "H7F3x1": {
+                          "content": "A first-party, fully server-side analytics stack for standard+, running on Google Cloud."
+                        },
+                        "gROVz": {
+                          "enabled": false
+                        },
+                        "GVjyy": {
+                          "enabled": false
+                        },
+                        "t8yTB": {
+                          "variant": {
+                            "kind": "lab"
+                          }
+                        },
+                        "ZH8ro/LD91Y": {
+                          "content": "2025"
                         }
                       }
                     }
@@ -22487,46 +22659,26 @@
                           "clip": true,
                           "children": [
                             {
-                              "type": "frame",
-                              "id": "wMUBf",
-                              "name": "Ground light",
+                              "type": "rectangle",
+                              "id": "Km7p5",
+                              "name": "Tone light",
                               "theme": {
                                 "mode": "light"
                               },
                               "width": "fill_container",
                               "height": "fill_container",
-                              "fill": "#ffffff",
-                              "children": [
-                                {
-                                  "type": "rectangle",
-                                  "id": "m6jWh",
-                                  "name": "Tone light",
-                                  "width": "fill_container",
-                                  "height": "fill_container",
-                                  "fill": "$bg"
-                                }
-                              ]
+                              "fill": "$bg"
                             },
                             {
-                              "type": "frame",
-                              "id": "CZquV",
-                              "name": "Ground dark",
+                              "type": "rectangle",
+                              "id": "QFs45",
+                              "name": "Tone dark",
                               "theme": {
                                 "mode": "dark"
                               },
                               "width": "fill_container",
                               "height": "fill_container",
-                              "fill": "#000000",
-                              "children": [
-                                {
-                                  "type": "rectangle",
-                                  "id": "jwoBb",
-                                  "name": "Tone dark",
-                                  "width": "fill_container",
-                                  "height": "fill_container",
-                                  "fill": "$bg"
-                                }
-                              ]
+                              "fill": "$bg"
                             }
                           ]
                         },
@@ -22569,52 +22721,9 @@
                           "stroke": "$border",
                           "strokeWidth": 1,
                           "strokeAlignment": "inner",
+                          "fill": "$surface-hover",
                           "cornerRadius": "$radius-m",
-                          "clip": true,
-                          "children": [
-                            {
-                              "type": "frame",
-                              "id": "be6DA",
-                              "name": "Ground light",
-                              "theme": {
-                                "mode": "light"
-                              },
-                              "width": "fill_container",
-                              "height": "fill_container",
-                              "fill": "#ffffff",
-                              "children": [
-                                {
-                                  "type": "rectangle",
-                                  "id": "T3aE5G",
-                                  "name": "Tone light",
-                                  "width": "fill_container",
-                                  "height": "fill_container",
-                                  "fill": "$surface-hover"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "V9DsQ",
-                              "name": "Ground dark",
-                              "theme": {
-                                "mode": "dark"
-                              },
-                              "width": "fill_container",
-                              "height": "fill_container",
-                              "fill": "#000000",
-                              "children": [
-                                {
-                                  "type": "rectangle",
-                                  "id": "m2A2kJ",
-                                  "name": "Tone dark",
-                                  "width": "fill_container",
-                                  "height": "fill_container",
-                                  "fill": "$surface-hover"
-                                }
-                              ]
-                            }
-                          ]
+                          "clip": true
                         },
                         {
                           "type": "text",
@@ -22634,7 +22743,7 @@
                           "fontFamily": "$font-mono",
                           "fontSize": 11,
                           "fontWeight": "300",
-                          "content": "#ededed  |  #ffffff1f"
+                          "content": "#ededed"
                         }
                       ]
                     },
@@ -22655,52 +22764,9 @@
                           "stroke": "$border",
                           "strokeWidth": 1,
                           "strokeAlignment": "inner",
+                          "fill": "$nav-fill",
                           "cornerRadius": "$radius-m",
-                          "clip": true,
-                          "children": [
-                            {
-                              "type": "frame",
-                              "id": "W90In",
-                              "name": "Ground light",
-                              "theme": {
-                                "mode": "light"
-                              },
-                              "width": "fill_container",
-                              "height": "fill_container",
-                              "fill": "#ffffff",
-                              "children": [
-                                {
-                                  "type": "rectangle",
-                                  "id": "YpyxM",
-                                  "name": "Tone light",
-                                  "width": "fill_container",
-                                  "height": "fill_container",
-                                  "fill": "$nav-fill"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "Xgxt7",
-                              "name": "Ground dark",
-                              "theme": {
-                                "mode": "dark"
-                              },
-                              "width": "fill_container",
-                              "height": "fill_container",
-                              "fill": "#000000",
-                              "children": [
-                                {
-                                  "type": "rectangle",
-                                  "id": "sR32K",
-                                  "name": "Tone dark",
-                                  "width": "fill_container",
-                                  "height": "fill_container",
-                                  "fill": "$nav-fill"
-                                }
-                              ]
-                            }
-                          ]
+                          "clip": true
                         },
                         {
                           "type": "text",
@@ -22720,7 +22786,7 @@
                           "fontFamily": "$font-mono",
                           "fontSize": 11,
                           "fontWeight": "300",
-                          "content": "#ffffffa6  |  #ffffff24"
+                          "content": "#ffffffa6"
                         }
                       ]
                     },
@@ -22741,52 +22807,9 @@
                           "stroke": "$border",
                           "strokeWidth": 1,
                           "strokeAlignment": "inner",
+                          "fill": "$glass-tint",
                           "cornerRadius": "$radius-m",
-                          "clip": true,
-                          "children": [
-                            {
-                              "type": "frame",
-                              "id": "E6zRn",
-                              "name": "Ground light",
-                              "theme": {
-                                "mode": "light"
-                              },
-                              "width": "fill_container",
-                              "height": "fill_container",
-                              "fill": "#ffffff",
-                              "children": [
-                                {
-                                  "type": "rectangle",
-                                  "id": "w5NFp",
-                                  "name": "Tone light",
-                                  "width": "fill_container",
-                                  "height": "fill_container",
-                                  "fill": "$glass-tint"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "J4IyA",
-                              "name": "Ground dark",
-                              "theme": {
-                                "mode": "dark"
-                              },
-                              "width": "fill_container",
-                              "height": "fill_container",
-                              "fill": "#000000",
-                              "children": [
-                                {
-                                  "type": "rectangle",
-                                  "id": "op102",
-                                  "name": "Tone dark",
-                                  "width": "fill_container",
-                                  "height": "fill_container",
-                                  "fill": "$glass-tint"
-                                }
-                              ]
-                            }
-                          ]
+                          "clip": true
                         },
                         {
                           "type": "text",
@@ -22827,52 +22850,9 @@
                           "stroke": "$border",
                           "strokeWidth": 1,
                           "strokeAlignment": "inner",
+                          "fill": "$ink",
                           "cornerRadius": "$radius-m",
-                          "clip": true,
-                          "children": [
-                            {
-                              "type": "frame",
-                              "id": "YO8rL",
-                              "name": "Ground light",
-                              "theme": {
-                                "mode": "light"
-                              },
-                              "width": "fill_container",
-                              "height": "fill_container",
-                              "fill": "#ffffff",
-                              "children": [
-                                {
-                                  "type": "rectangle",
-                                  "id": "x6qnXz",
-                                  "name": "Tone light",
-                                  "width": "fill_container",
-                                  "height": "fill_container",
-                                  "fill": "$ink"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "fux1t",
-                              "name": "Ground dark",
-                              "theme": {
-                                "mode": "dark"
-                              },
-                              "width": "fill_container",
-                              "height": "fill_container",
-                              "fill": "#000000",
-                              "children": [
-                                {
-                                  "type": "rectangle",
-                                  "id": "QB8cz",
-                                  "name": "Tone dark",
-                                  "width": "fill_container",
-                                  "height": "fill_container",
-                                  "fill": "$ink"
-                                }
-                              ]
-                            }
-                          ]
+                          "clip": true
                         },
                         {
                           "type": "text",
@@ -22913,52 +22893,9 @@
                           "stroke": "$border",
                           "strokeWidth": 1,
                           "strokeAlignment": "inner",
+                          "fill": "$border",
                           "cornerRadius": "$radius-m",
-                          "clip": true,
-                          "children": [
-                            {
-                              "type": "frame",
-                              "id": "fsYBx",
-                              "name": "Ground light",
-                              "theme": {
-                                "mode": "light"
-                              },
-                              "width": "fill_container",
-                              "height": "fill_container",
-                              "fill": "#ffffff",
-                              "children": [
-                                {
-                                  "type": "rectangle",
-                                  "id": "SKhYI",
-                                  "name": "Tone light",
-                                  "width": "fill_container",
-                                  "height": "fill_container",
-                                  "fill": "$border"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "ghGlx",
-                              "name": "Ground dark",
-                              "theme": {
-                                "mode": "dark"
-                              },
-                              "width": "fill_container",
-                              "height": "fill_container",
-                              "fill": "#000000",
-                              "children": [
-                                {
-                                  "type": "rectangle",
-                                  "id": "FUG2e",
-                                  "name": "Tone dark",
-                                  "width": "fill_container",
-                                  "height": "fill_container",
-                                  "fill": "$border"
-                                }
-                              ]
-                            }
-                          ]
+                          "clip": true
                         },
                         {
                           "type": "text",
@@ -22978,7 +22915,7 @@
                           "fontFamily": "$font-mono",
                           "fontSize": 11,
                           "fontWeight": "300",
-                          "content": "#00000026  |  #ffffff33"
+                          "content": "#00000026"
                         }
                       ]
                     }
@@ -23024,46 +22961,26 @@
                           "clip": true,
                           "children": [
                             {
-                              "type": "frame",
-                              "id": "Q30Ni",
-                              "name": "Ground light",
+                              "type": "rectangle",
+                              "id": "GDTM3",
+                              "name": "Tone light",
                               "theme": {
                                 "mode": "light"
                               },
                               "width": "fill_container",
                               "height": "fill_container",
-                              "fill": "#ffffff",
-                              "children": [
-                                {
-                                  "type": "rectangle",
-                                  "id": "wtuj2",
-                                  "name": "Tone light",
-                                  "width": "fill_container",
-                                  "height": "fill_container",
-                                  "fill": "$text"
-                                }
-                              ]
+                              "fill": "$text"
                             },
                             {
-                              "type": "frame",
-                              "id": "PlAjL",
-                              "name": "Ground dark",
+                              "type": "rectangle",
+                              "id": "odEbr",
+                              "name": "Tone dark",
                               "theme": {
                                 "mode": "dark"
                               },
                               "width": "fill_container",
                               "height": "fill_container",
-                              "fill": "#000000",
-                              "children": [
-                                {
-                                  "type": "rectangle",
-                                  "id": "aomC9",
-                                  "name": "Tone dark",
-                                  "width": "fill_container",
-                                  "height": "fill_container",
-                                  "fill": "$text"
-                                }
-                              ]
+                              "fill": "$text"
                             }
                           ]
                         },
@@ -23106,52 +23023,9 @@
                           "stroke": "$border",
                           "strokeWidth": 1,
                           "strokeAlignment": "inner",
+                          "fill": "$text-body",
                           "cornerRadius": "$radius-m",
-                          "clip": true,
-                          "children": [
-                            {
-                              "type": "frame",
-                              "id": "ahvkc",
-                              "name": "Ground light",
-                              "theme": {
-                                "mode": "light"
-                              },
-                              "width": "fill_container",
-                              "height": "fill_container",
-                              "fill": "#ffffff",
-                              "children": [
-                                {
-                                  "type": "rectangle",
-                                  "id": "UrOtl",
-                                  "name": "Tone light",
-                                  "width": "fill_container",
-                                  "height": "fill_container",
-                                  "fill": "$text-body"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "R6vbT",
-                              "name": "Ground dark",
-                              "theme": {
-                                "mode": "dark"
-                              },
-                              "width": "fill_container",
-                              "height": "fill_container",
-                              "fill": "#000000",
-                              "children": [
-                                {
-                                  "type": "rectangle",
-                                  "id": "shsYx",
-                                  "name": "Tone dark",
-                                  "width": "fill_container",
-                                  "height": "fill_container",
-                                  "fill": "$text-body"
-                                }
-                              ]
-                            }
-                          ]
+                          "clip": true
                         },
                         {
                           "type": "text",
@@ -23171,7 +23045,7 @@
                           "fontFamily": "$font-mono",
                           "fontSize": 11,
                           "fontWeight": "300",
-                          "content": "#323232  |  #ffffffcc"
+                          "content": "#323232"
                         }
                       ]
                     },
@@ -23196,46 +23070,26 @@
                           "clip": true,
                           "children": [
                             {
-                              "type": "frame",
-                              "id": "mn2mw",
-                              "name": "Ground light",
+                              "type": "rectangle",
+                              "id": "z1Fi4L",
+                              "name": "Tone light",
                               "theme": {
                                 "mode": "light"
                               },
                               "width": "fill_container",
                               "height": "fill_container",
-                              "fill": "#ffffff",
-                              "children": [
-                                {
-                                  "type": "rectangle",
-                                  "id": "LzXXf",
-                                  "name": "Tone light",
-                                  "width": "fill_container",
-                                  "height": "fill_container",
-                                  "fill": "$text-muted"
-                                }
-                              ]
+                              "fill": "$text-muted"
                             },
                             {
-                              "type": "frame",
-                              "id": "JqS7W",
-                              "name": "Ground dark",
+                              "type": "rectangle",
+                              "id": "tlFW6",
+                              "name": "Tone dark",
                               "theme": {
                                 "mode": "dark"
                               },
                               "width": "fill_container",
                               "height": "fill_container",
-                              "fill": "#000000",
-                              "children": [
-                                {
-                                  "type": "rectangle",
-                                  "id": "bdDHR",
-                                  "name": "Tone dark",
-                                  "width": "fill_container",
-                                  "height": "fill_container",
-                                  "fill": "$text-muted"
-                                }
-                              ]
+                              "fill": "$text-muted"
                             }
                           ]
                         },
@@ -23278,52 +23132,9 @@
                           "stroke": "$border",
                           "strokeWidth": 1,
                           "strokeAlignment": "inner",
+                          "fill": "$text-subtle",
                           "cornerRadius": "$radius-m",
-                          "clip": true,
-                          "children": [
-                            {
-                              "type": "frame",
-                              "id": "Nwm6V",
-                              "name": "Ground light",
-                              "theme": {
-                                "mode": "light"
-                              },
-                              "width": "fill_container",
-                              "height": "fill_container",
-                              "fill": "#ffffff",
-                              "children": [
-                                {
-                                  "type": "rectangle",
-                                  "id": "z9GRan",
-                                  "name": "Tone light",
-                                  "width": "fill_container",
-                                  "height": "fill_container",
-                                  "fill": "$text-subtle"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "P0eEMw",
-                              "name": "Ground dark",
-                              "theme": {
-                                "mode": "dark"
-                              },
-                              "width": "fill_container",
-                              "height": "fill_container",
-                              "fill": "#000000",
-                              "children": [
-                                {
-                                  "type": "rectangle",
-                                  "id": "qLEMB",
-                                  "name": "Tone dark",
-                                  "width": "fill_container",
-                                  "height": "fill_container",
-                                  "fill": "$text-subtle"
-                                }
-                              ]
-                            }
-                          ]
+                          "clip": true
                         },
                         {
                           "type": "text",
@@ -23343,7 +23154,7 @@
                           "fontFamily": "$font-mono",
                           "fontSize": 11,
                           "fontWeight": "300",
-                          "content": "#bfbfbf  |  #ffffff40"
+                          "content": "#bfbfbf"
                         }
                       ]
                     },
@@ -23364,52 +23175,9 @@
                           "stroke": "$border",
                           "strokeWidth": 1,
                           "strokeAlignment": "inner",
+                          "fill": "$on-ink",
                           "cornerRadius": "$radius-m",
-                          "clip": true,
-                          "children": [
-                            {
-                              "type": "frame",
-                              "id": "hD5v5",
-                              "name": "Ground light",
-                              "theme": {
-                                "mode": "light"
-                              },
-                              "width": "fill_container",
-                              "height": "fill_container",
-                              "fill": "#ffffff",
-                              "children": [
-                                {
-                                  "type": "rectangle",
-                                  "id": "m6Q16l",
-                                  "name": "Tone light",
-                                  "width": "fill_container",
-                                  "height": "fill_container",
-                                  "fill": "$on-ink"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "QFnZj",
-                              "name": "Ground dark",
-                              "theme": {
-                                "mode": "dark"
-                              },
-                              "width": "fill_container",
-                              "height": "fill_container",
-                              "fill": "#000000",
-                              "children": [
-                                {
-                                  "type": "rectangle",
-                                  "id": "k0Ju4n",
-                                  "name": "Tone dark",
-                                  "width": "fill_container",
-                                  "height": "fill_container",
-                                  "fill": "$on-ink"
-                                }
-                              ]
-                            }
-                          ]
+                          "clip": true
                         },
                         {
                           "type": "text",
@@ -23471,52 +23239,9 @@
                           "stroke": "$border",
                           "strokeWidth": 1,
                           "strokeAlignment": "inner",
+                          "fill": "$accent",
                           "cornerRadius": "$radius-m",
-                          "clip": true,
-                          "children": [
-                            {
-                              "type": "frame",
-                              "id": "D6TEc0",
-                              "name": "Ground light",
-                              "theme": {
-                                "mode": "light"
-                              },
-                              "width": "fill_container",
-                              "height": "fill_container",
-                              "fill": "#ffffff",
-                              "children": [
-                                {
-                                  "type": "rectangle",
-                                  "id": "q2jxP5",
-                                  "name": "Tone light",
-                                  "width": "fill_container",
-                                  "height": "fill_container",
-                                  "fill": "$accent"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "n0Lij5",
-                              "name": "Ground dark",
-                              "theme": {
-                                "mode": "dark"
-                              },
-                              "width": "fill_container",
-                              "height": "fill_container",
-                              "fill": "#000000",
-                              "children": [
-                                {
-                                  "type": "rectangle",
-                                  "id": "E8fS4",
-                                  "name": "Tone dark",
-                                  "width": "fill_container",
-                                  "height": "fill_container",
-                                  "fill": "$accent"
-                                }
-                              ]
-                            }
-                          ]
+                          "clip": true
                         },
                         {
                           "type": "text",
@@ -23542,92 +23267,6 @@
                     },
                     {
                       "type": "frame",
-                      "id": "Y8VVE",
-                      "name": "Swatch accent-peak",
-                      "width": 232,
-                      "layout": "vertical",
-                      "gap": 10,
-                      "children": [
-                        {
-                          "type": "frame",
-                          "id": "HK8cJ",
-                          "name": "Chip accent-peak",
-                          "width": "fill_container",
-                          "height": 88,
-                          "stroke": "$border",
-                          "strokeWidth": 1,
-                          "strokeAlignment": "inner",
-                          "cornerRadius": "$radius-m",
-                          "clip": true,
-                          "children": [
-                            {
-                              "type": "frame",
-                              "id": "Z7zeS1",
-                              "name": "Ground light",
-                              "theme": {
-                                "mode": "light"
-                              },
-                              "width": "fill_container",
-                              "height": "fill_container",
-                              "fill": "#ffffff",
-                              "children": [
-                                {
-                                  "type": "rectangle",
-                                  "id": "zi0Fo",
-                                  "name": "Tone light",
-                                  "width": "fill_container",
-                                  "height": "fill_container",
-                                  "fill": "$accent-peak"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "uoH5T",
-                              "name": "Ground dark",
-                              "theme": {
-                                "mode": "dark"
-                              },
-                              "width": "fill_container",
-                              "height": "fill_container",
-                              "fill": "#000000",
-                              "children": [
-                                {
-                                  "type": "rectangle",
-                                  "id": "XCIvN",
-                                  "name": "Tone dark",
-                                  "width": "fill_container",
-                                  "height": "fill_container",
-                                  "fill": "$accent-peak"
-                                }
-                              ]
-                            }
-                          ]
-                        },
-                        {
-                          "type": "text",
-                          "id": "lAKyb",
-                          "name": "Token accent-peak",
-                          "fill": "$text",
-                          "fontFamily": "$font-sans",
-                          "fontSize": 13,
-                          "fontWeight": "normal",
-                          "content": "$accent-peak"
-                        },
-                        {
-                          "type": "text",
-                          "id": "uHR8X",
-                          "name": "Value accent-peak",
-                          "fill": "$text-muted",
-                          "fontFamily": "$font-mono",
-                          "fontSize": 11,
-                          "fontWeight": "300",
-                          "content": "#ffe680"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "frame",
                       "id": "BCZc0",
                       "name": "Swatch accent-blue",
                       "width": 232,
@@ -23643,52 +23282,9 @@
                           "stroke": "$border",
                           "strokeWidth": 1,
                           "strokeAlignment": "inner",
+                          "fill": "$accent-blue",
                           "cornerRadius": "$radius-m",
-                          "clip": true,
-                          "children": [
-                            {
-                              "type": "frame",
-                              "id": "vpuHq",
-                              "name": "Ground light",
-                              "theme": {
-                                "mode": "light"
-                              },
-                              "width": "fill_container",
-                              "height": "fill_container",
-                              "fill": "#ffffff",
-                              "children": [
-                                {
-                                  "type": "rectangle",
-                                  "id": "xKEfx",
-                                  "name": "Tone light",
-                                  "width": "fill_container",
-                                  "height": "fill_container",
-                                  "fill": "$accent-blue"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "H0CGK",
-                              "name": "Ground dark",
-                              "theme": {
-                                "mode": "dark"
-                              },
-                              "width": "fill_container",
-                              "height": "fill_container",
-                              "fill": "#000000",
-                              "children": [
-                                {
-                                  "type": "rectangle",
-                                  "id": "EGaHg",
-                                  "name": "Tone dark",
-                                  "width": "fill_container",
-                                  "height": "fill_container",
-                                  "fill": "$accent-blue"
-                                }
-                              ]
-                            }
-                          ]
+                          "clip": true
                         },
                         {
                           "type": "text",
@@ -23714,6 +23310,49 @@
                     },
                     {
                       "type": "frame",
+                      "id": "eBh37",
+                      "name": "Swatch signal-blue",
+                      "width": 232,
+                      "layout": "vertical",
+                      "gap": 10,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "K3U5j",
+                          "name": "Chip signal-blue",
+                          "width": "fill_container",
+                          "height": 88,
+                          "stroke": "$border",
+                          "strokeWidth": 1,
+                          "strokeAlignment": "inner",
+                          "fill": "$signal-blue",
+                          "cornerRadius": "$radius-m",
+                          "clip": true
+                        },
+                        {
+                          "type": "text",
+                          "id": "hP5QK",
+                          "name": "Token signal-blue",
+                          "fill": "$text",
+                          "fontFamily": "$font-sans",
+                          "fontSize": 13,
+                          "fontWeight": "normal",
+                          "content": "$signal-blue"
+                        },
+                        {
+                          "type": "text",
+                          "id": "kzKd2",
+                          "name": "Value signal-blue",
+                          "fill": "$text-muted",
+                          "fontFamily": "$font-mono",
+                          "fontSize": 11,
+                          "fontWeight": "300",
+                          "content": "#5b8cff"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
                       "id": "olaKd",
                       "name": "Swatch signal-red",
                       "width": 232,
@@ -23729,52 +23368,9 @@
                           "stroke": "$border",
                           "strokeWidth": 1,
                           "strokeAlignment": "inner",
+                          "fill": "$signal-red",
                           "cornerRadius": "$radius-m",
-                          "clip": true,
-                          "children": [
-                            {
-                              "type": "frame",
-                              "id": "F6b5z",
-                              "name": "Ground light",
-                              "theme": {
-                                "mode": "light"
-                              },
-                              "width": "fill_container",
-                              "height": "fill_container",
-                              "fill": "#ffffff",
-                              "children": [
-                                {
-                                  "type": "rectangle",
-                                  "id": "L80oAT",
-                                  "name": "Tone light",
-                                  "width": "fill_container",
-                                  "height": "fill_container",
-                                  "fill": "$signal-red"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "O7C8A",
-                              "name": "Ground dark",
-                              "theme": {
-                                "mode": "dark"
-                              },
-                              "width": "fill_container",
-                              "height": "fill_container",
-                              "fill": "#000000",
-                              "children": [
-                                {
-                                  "type": "rectangle",
-                                  "id": "d6PO0v",
-                                  "name": "Tone dark",
-                                  "width": "fill_container",
-                                  "height": "fill_container",
-                                  "fill": "$signal-red"
-                                }
-                              ]
-                            }
-                          ]
+                          "clip": true
                         },
                         {
                           "type": "text",
@@ -23815,52 +23411,9 @@
                           "stroke": "$border",
                           "strokeWidth": 1,
                           "strokeAlignment": "inner",
+                          "fill": "$signal-mint",
                           "cornerRadius": "$radius-m",
-                          "clip": true,
-                          "children": [
-                            {
-                              "type": "frame",
-                              "id": "MIJVy",
-                              "name": "Ground light",
-                              "theme": {
-                                "mode": "light"
-                              },
-                              "width": "fill_container",
-                              "height": "fill_container",
-                              "fill": "#ffffff",
-                              "children": [
-                                {
-                                  "type": "rectangle",
-                                  "id": "N4aUyS",
-                                  "name": "Tone light",
-                                  "width": "fill_container",
-                                  "height": "fill_container",
-                                  "fill": "$signal-mint"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "SVodE",
-                              "name": "Ground dark",
-                              "theme": {
-                                "mode": "dark"
-                              },
-                              "width": "fill_container",
-                              "height": "fill_container",
-                              "fill": "#000000",
-                              "children": [
-                                {
-                                  "type": "rectangle",
-                                  "id": "paDP0",
-                                  "name": "Tone dark",
-                                  "width": "fill_container",
-                                  "height": "fill_container",
-                                  "fill": "$signal-mint"
-                                }
-                              ]
-                            }
-                          ]
+                          "clip": true
                         },
                         {
                           "type": "text",
@@ -23901,52 +23454,9 @@
                           "stroke": "$border",
                           "strokeWidth": 1,
                           "strokeAlignment": "inner",
+                          "fill": "$led-off",
                           "cornerRadius": "$radius-m",
-                          "clip": true,
-                          "children": [
-                            {
-                              "type": "frame",
-                              "id": "WotZq",
-                              "name": "Ground light",
-                              "theme": {
-                                "mode": "light"
-                              },
-                              "width": "fill_container",
-                              "height": "fill_container",
-                              "fill": "#ffffff",
-                              "children": [
-                                {
-                                  "type": "rectangle",
-                                  "id": "TGvq3",
-                                  "name": "Tone light",
-                                  "width": "fill_container",
-                                  "height": "fill_container",
-                                  "fill": "$led-off"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "abEIJ",
-                              "name": "Ground dark",
-                              "theme": {
-                                "mode": "dark"
-                              },
-                              "width": "fill_container",
-                              "height": "fill_container",
-                              "fill": "#000000",
-                              "children": [
-                                {
-                                  "type": "rectangle",
-                                  "id": "r6U3y",
-                                  "name": "Tone dark",
-                                  "width": "fill_container",
-                                  "height": "fill_container",
-                                  "fill": "$led-off"
-                                }
-                              ]
-                            }
-                          ]
+                          "clip": true
                         },
                         {
                           "type": "text",
@@ -24008,52 +23518,9 @@
                           "stroke": "$border",
                           "strokeWidth": 1,
                           "strokeAlignment": "inner",
+                          "fill": "$orb-blue",
                           "cornerRadius": "$radius-m",
-                          "clip": true,
-                          "children": [
-                            {
-                              "type": "frame",
-                              "id": "CK1jM",
-                              "name": "Ground light",
-                              "theme": {
-                                "mode": "light"
-                              },
-                              "width": "fill_container",
-                              "height": "fill_container",
-                              "fill": "#ffffff",
-                              "children": [
-                                {
-                                  "type": "rectangle",
-                                  "id": "U6ha7",
-                                  "name": "Tone light",
-                                  "width": "fill_container",
-                                  "height": "fill_container",
-                                  "fill": "$orb-blue"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "K3YIt",
-                              "name": "Ground dark",
-                              "theme": {
-                                "mode": "dark"
-                              },
-                              "width": "fill_container",
-                              "height": "fill_container",
-                              "fill": "#000000",
-                              "children": [
-                                {
-                                  "type": "rectangle",
-                                  "id": "icUKC",
-                                  "name": "Tone dark",
-                                  "width": "fill_container",
-                                  "height": "fill_container",
-                                  "fill": "$orb-blue"
-                                }
-                              ]
-                            }
-                          ]
+                          "clip": true
                         },
                         {
                           "type": "text",
@@ -24094,52 +23561,9 @@
                           "stroke": "$border",
                           "strokeWidth": 1,
                           "strokeAlignment": "inner",
+                          "fill": "$orb-warm",
                           "cornerRadius": "$radius-m",
-                          "clip": true,
-                          "children": [
-                            {
-                              "type": "frame",
-                              "id": "Sa1fp",
-                              "name": "Ground light",
-                              "theme": {
-                                "mode": "light"
-                              },
-                              "width": "fill_container",
-                              "height": "fill_container",
-                              "fill": "#ffffff",
-                              "children": [
-                                {
-                                  "type": "rectangle",
-                                  "id": "l30Xm",
-                                  "name": "Tone light",
-                                  "width": "fill_container",
-                                  "height": "fill_container",
-                                  "fill": "$orb-warm"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "sn9Hi",
-                              "name": "Ground dark",
-                              "theme": {
-                                "mode": "dark"
-                              },
-                              "width": "fill_container",
-                              "height": "fill_container",
-                              "fill": "#000000",
-                              "children": [
-                                {
-                                  "type": "rectangle",
-                                  "id": "EOEXC",
-                                  "name": "Tone dark",
-                                  "width": "fill_container",
-                                  "height": "fill_container",
-                                  "fill": "$orb-warm"
-                                }
-                              ]
-                            }
-                          ]
+                          "clip": true
                         },
                         {
                           "type": "text",
@@ -24160,6 +23584,135 @@
                           "fontSize": 11,
                           "fontWeight": "300",
                           "content": "→ $accent"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "cZnyW",
+                      "name": "Swatch accent-blue-light",
+                      "width": 232,
+                      "layout": "vertical",
+                      "gap": 10,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "HvJ7y",
+                          "name": "Chip accent-blue-light",
+                          "width": "fill_container",
+                          "height": 88,
+                          "stroke": "$border",
+                          "strokeWidth": 1,
+                          "strokeAlignment": "inner",
+                          "fill": "$accent-blue-light",
+                          "cornerRadius": "$radius-m",
+                          "clip": true
+                        },
+                        {
+                          "type": "text",
+                          "id": "eTQyU",
+                          "name": "Token accent-blue-light",
+                          "fill": "$text",
+                          "fontFamily": "$font-sans",
+                          "fontSize": 13,
+                          "fontWeight": "normal",
+                          "content": "$accent-blue-light"
+                        },
+                        {
+                          "type": "text",
+                          "id": "fv2wv",
+                          "name": "Value accent-blue-light",
+                          "fill": "$text-muted",
+                          "fontFamily": "$font-mono",
+                          "fontSize": 11,
+                          "fontWeight": "300",
+                          "content": "#cfd9ff"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "tuYJR",
+                      "name": "Swatch accent-blue-pale",
+                      "width": 232,
+                      "layout": "vertical",
+                      "gap": 10,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "E7mMfv",
+                          "name": "Chip accent-blue-pale",
+                          "width": "fill_container",
+                          "height": 88,
+                          "stroke": "$border",
+                          "strokeWidth": 1,
+                          "strokeAlignment": "inner",
+                          "fill": "$accent-blue-pale",
+                          "cornerRadius": "$radius-m",
+                          "clip": true
+                        },
+                        {
+                          "type": "text",
+                          "id": "eI2KI",
+                          "name": "Token accent-blue-pale",
+                          "fill": "$text",
+                          "fontFamily": "$font-sans",
+                          "fontSize": 13,
+                          "fontWeight": "normal",
+                          "content": "$accent-blue-pale"
+                        },
+                        {
+                          "type": "text",
+                          "id": "GQ3LY",
+                          "name": "Value accent-blue-pale",
+                          "fill": "$text-muted",
+                          "fontFamily": "$font-mono",
+                          "fontSize": 11,
+                          "fontWeight": "300",
+                          "content": "#e8eefc"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "D2OyJF",
+                      "name": "Swatch accent-blue-deep",
+                      "width": 232,
+                      "layout": "vertical",
+                      "gap": 10,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "cBL9j",
+                          "name": "Chip accent-blue-deep",
+                          "width": "fill_container",
+                          "height": 88,
+                          "stroke": "$border",
+                          "strokeWidth": 1,
+                          "strokeAlignment": "inner",
+                          "fill": "$accent-blue-deep",
+                          "cornerRadius": "$radius-m",
+                          "clip": true
+                        },
+                        {
+                          "type": "text",
+                          "id": "EvZ1X",
+                          "name": "Token accent-blue-deep",
+                          "fill": "$text",
+                          "fontFamily": "$font-sans",
+                          "fontSize": 13,
+                          "fontWeight": "normal",
+                          "content": "$accent-blue-deep"
+                        },
+                        {
+                          "type": "text",
+                          "id": "j7FdVO",
+                          "name": "Value accent-blue-deep",
+                          "fill": "$text-muted",
+                          "fontFamily": "$font-mono",
+                          "fontSize": 11,
+                          "fontWeight": "300",
+                          "content": "#04276c"
                         }
                       ]
                     }
@@ -25182,8 +24735,8 @@
                                   "height": 32,
                                   "scriptUri": "assets/scripts/led-glyph.js",
                                   "inputs": {
-                                    "glyph": "disc",
-                                    "color": "$signal-red",
+                                    "glyph": "side",
+                                    "color": "$signal-blue",
                                     "off": "$led-off"
                                   }
                                 },
@@ -25245,6 +24798,119 @@
                               ]
                             }
                           ]
+                        },
+                        {
+                          "type": "variants",
+                          "id": "QH6w0",
+                          "name": "Kind Button",
+                          "layout": "vertical",
+                          "gap": 16,
+                          "reusable": {
+                            "kind": [
+                              "side project",
+                              "work",
+                              "startup",
+                              "lab"
+                            ]
+                          },
+                          "children": [
+                            {
+                              "id": "OHtmA",
+                              "type": "ref",
+                              "reusable": {
+                                "kind": "side project"
+                              },
+                              "ref": "P2T0A4",
+                              "variant": {
+                                "tone": "neutral"
+                              },
+                              "name": "Kind Button / side project",
+                              "descendants": {
+                                "N7lD7I": {
+                                  "inputs": {
+                                    "glyph": "side",
+                                    "color": "$signal-blue",
+                                    "off": "$led-off"
+                                  }
+                                },
+                                "LD91Y": {
+                                  "content": "Side project"
+                                }
+                              }
+                            },
+                            {
+                              "id": "BA8vc",
+                              "type": "ref",
+                              "reusable": {
+                                "kind": "work"
+                              },
+                              "ref": "P2T0A4",
+                              "variant": {
+                                "tone": "neutral"
+                              },
+                              "name": "Kind Button / work",
+                              "descendants": {
+                                "N7lD7I": {
+                                  "inputs": {
+                                    "glyph": "work",
+                                    "color": "$accent",
+                                    "off": "$led-off"
+                                  }
+                                },
+                                "LD91Y": {
+                                  "content": "Work"
+                                }
+                              }
+                            },
+                            {
+                              "id": "VsIEI",
+                              "type": "ref",
+                              "reusable": {
+                                "kind": "startup"
+                              },
+                              "ref": "P2T0A4",
+                              "variant": {
+                                "tone": "neutral"
+                              },
+                              "name": "Kind Button / startup",
+                              "descendants": {
+                                "N7lD7I": {
+                                  "inputs": {
+                                    "glyph": "startup",
+                                    "color": "$accent",
+                                    "off": "$led-off"
+                                  }
+                                },
+                                "LD91Y": {
+                                  "content": "Startup"
+                                }
+                              }
+                            },
+                            {
+                              "id": "I4kT4",
+                              "type": "ref",
+                              "reusable": {
+                                "kind": "lab"
+                              },
+                              "ref": "P2T0A4",
+                              "variant": {
+                                "tone": "neutral"
+                              },
+                              "name": "Kind Button / lab",
+                              "descendants": {
+                                "N7lD7I": {
+                                  "inputs": {
+                                    "glyph": "lab",
+                                    "color": "$signal-blue",
+                                    "off": "$led-off"
+                                  }
+                                },
+                                "LD91Y": {
+                                  "content": "Lab"
+                                }
+                              }
+                            }
+                          ]
                         }
                       ]
                     },
@@ -25273,40 +24939,94 @@
                           "fontFamily": "$font-mono",
                           "fontSize": 11,
                           "fontWeight": "300",
-                          "content": "action secondaire sur fond clair"
+                          "content": "action secondaire sur fond clair — state : default · hover (= focus) en $text"
                         },
                         {
-                          "type": "frame",
-                          "id": "pNyTN",
+                          "type": "variants",
+                          "id": "I54Aai",
                           "name": "Link Button",
-                          "reusable": true,
-                          "gap": 6,
-                          "padding": [
-                            10,
-                            0
-                          ],
+                          "gap": 24,
                           "alignItems": "center",
+                          "reusable": {
+                            "state": [
+                              "default",
+                              "hover"
+                            ]
+                          },
                           "children": [
                             {
-                              "type": "text",
-                              "id": "o23S5",
-                              "name": "Link Label",
-                              "fill": "$text-body",
-                              "fontFamily": "$font-sans",
-                              "fontSize": 12,
-                              "fontWeight": "normal",
-                              "letterSpacing": -0.6,
-                              "content": "See in production"
+                              "type": "frame",
+                              "id": "pNyTN",
+                              "name": "Link Button / default",
+                              "reusable": {
+                                "state": "default"
+                              },
+                              "gap": 6,
+                              "padding": [
+                                10,
+                                0
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "o23S5",
+                                  "name": "Link Label",
+                                  "fill": "$text-body",
+                                  "fontFamily": "$font-sans",
+                                  "fontSize": 12,
+                                  "fontWeight": "normal",
+                                  "letterSpacing": -0.6,
+                                  "content": "See in production"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "RmZ9I",
+                                  "name": "Link Arrow",
+                                  "fill": "$text-body",
+                                  "fontFamily": "$font-sans",
+                                  "fontSize": 12,
+                                  "fontWeight": "normal",
+                                  "content": "→"
+                                }
+                              ]
                             },
                             {
-                              "type": "text",
-                              "id": "RmZ9I",
-                              "name": "Link Arrow",
-                              "fill": "$text-body",
-                              "fontFamily": "$font-sans",
-                              "fontSize": 12,
-                              "fontWeight": "normal",
-                              "content": "→"
+                              "type": "frame",
+                              "id": "NKNcS",
+                              "name": "Link Button / hover",
+                              "reusable": {
+                                "state": "hover"
+                              },
+                              "gap": 6,
+                              "padding": [
+                                10,
+                                0
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "FAzwc",
+                                  "name": "Link Label",
+                                  "fill": "$text",
+                                  "fontFamily": "$font-sans",
+                                  "fontSize": 12,
+                                  "fontWeight": "normal",
+                                  "letterSpacing": -0.6,
+                                  "content": "See in production"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "MJJVJ",
+                                  "name": "Link Arrow",
+                                  "fill": "$text",
+                                  "fontFamily": "$font-sans",
+                                  "fontSize": 12,
+                                  "fontWeight": "normal",
+                                  "content": "→"
+                                }
+                              ]
                             }
                           ]
                         }
@@ -25337,19 +25057,20 @@
                           "fontFamily": "$font-mono",
                           "fontSize": 11,
                           "fontWeight": "300",
-                          "content": "dates, statut"
+                          "content": "année (YearLabel) : carte et en-tête de projet"
                         },
                         {
                           "type": "frame",
                           "id": "FbrnJ",
                           "name": "Tag",
+                          "height": 44,
                           "stroke": "$text",
-                          "strokeWidth": 0.5,
                           "strokeAlignment": "inner",
+                          "fill": "$ink",
                           "cornerRadius": "$radius-pill",
                           "reusable": true,
                           "padding": [
-                            8,
+                            6,
                             16
                           ],
                           "alignItems": "center",
@@ -25358,12 +25079,12 @@
                               "type": "text",
                               "id": "lohzH",
                               "name": "Tag Label",
-                              "fill": "$text",
+                              "fill": "$on-ink",
                               "fontFamily": "$font-sans",
-                              "fontSize": 10,
-                              "fontWeight": "normal",
-                              "letterSpacing": -0.3,
-                              "content": "2023 – 2026"
+                              "fontSize": 14,
+                              "fontWeight": "600",
+                              "letterSpacing": -0.4,
+                              "content": "2023–2026"
                             }
                           ]
                         }
@@ -25553,7 +25274,7 @@
                           "scriptUri": "assets/scripts/led-matrix.js",
                           "inputs": {
                             "color": "$accent",
-                            "peak": "$accent-peak",
+                            "peak": "$signal-mint",
                             "off": "$led-off"
                           }
                         }
@@ -26801,117 +26522,718 @@
                               ]
                             }
                           ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "r4S4z",
+                  "name": "Components Row 3",
+                  "width": "fill_container",
+                  "gap": 64,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "U8wQq",
+                      "name": "Hero Lead Cell",
+                      "layout": "vertical",
+                      "gap": 20,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "hGtVd",
+                          "name": "Hero Lead Cell Title",
+                          "fill": "$text",
+                          "fontFamily": "$font-sans",
+                          "fontSize": 13,
+                          "fontWeight": "normal",
+                          "content": "Hero Lead"
+                        },
+                        {
+                          "type": "text",
+                          "id": "yAbPB",
+                          "name": "Hero Lead Cell Note",
+                          "fill": "$text-muted",
+                          "fontFamily": "$font-mono",
+                          "fontSize": 11,
+                          "fontWeight": "300",
+                          "content": "active : 1 · 2 · 3"
                         },
                         {
                           "type": "variants",
-                          "id": "QH6w0",
-                          "name": "Kind Button",
+                          "id": "u2Qnw0",
+                          "name": "Hero Lead",
                           "layout": "vertical",
-                          "gap": 16,
+                          "gap": 40,
                           "reusable": {
-                            "kind": [
-                              "side project",
-                              "work",
-                              "startup",
-                              "lab"
+                            "active": [
+                              "1",
+                              "2",
+                              "3"
                             ]
                           },
                           "children": [
                             {
-                              "id": "OHtmA",
-                              "type": "ref",
+                              "type": "frame",
+                              "id": "OJokb",
+                              "name": "Hero Lead / 1",
+                              "width": 1280,
                               "reusable": {
-                                "kind": "side project"
+                                "active": "1"
                               },
-                              "ref": "P2T0A4",
-                              "variant": {
-                                "tone": "neutral"
-                              },
-                              "name": "Kind Button / side project",
-                              "descendants": {
-                                "N7lD7I": {
-                                  "inputs": {
-                                    "glyph": "side",
-                                    "color": "$signal-blue",
-                                    "off": "$led-off"
-                                  }
+                              "layout": "vertical",
+                              "gap": 32,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "F8B2Cg",
+                                  "name": "Lead Lines",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": 4,
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "Uj8At",
+                                      "name": "Lead Line 1",
+                                      "width": "fill_container",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "CuFqE",
+                                          "name": "Lead Span 1.1",
+                                          "fill": "$text",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 33,
+                                          "fontWeight": "300",
+                                          "letterSpacing": -1.5,
+                                          "lineHeight": 1.33,
+                                          "content": "I build software for the physical world: "
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "aynjM",
+                                          "name": "Lead Span 1.2",
+                                          "fill": "$accent-blue",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 33,
+                                          "fontWeight": "600",
+                                          "letterSpacing": -1.5,
+                                          "lineHeight": 1.33,
+                                          "content": "machines"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "f8MLnq",
+                                          "name": "Lead Span 1.3",
+                                          "fill": "$text",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 33,
+                                          "fontWeight": "300",
+                                          "letterSpacing": -1.5,
+                                          "lineHeight": 1.33,
+                                          "content": ", "
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "nlYUl",
+                                          "name": "Lead Span 1.4",
+                                          "fill": "$accent-blue",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 33,
+                                          "fontWeight": "600",
+                                          "letterSpacing": -1.5,
+                                          "lineHeight": 1.33,
+                                          "content": "chips"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "zxY92",
+                                          "name": "Lead Span 1.5",
+                                          "fill": "$text",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 33,
+                                          "fontWeight": "300",
+                                          "letterSpacing": -1.5,
+                                          "lineHeight": 1.33,
+                                          "content": " and "
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "iB31k",
+                                          "name": "Lead Span 1.6",
+                                          "fill": "$accent-blue",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 33,
+                                          "fontWeight": "600",
+                                          "letterSpacing": -1.5,
+                                          "lineHeight": 1.33,
+                                          "content": "sensors"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "RbGTX",
+                                          "name": "Lead Span 1.7",
+                                          "fill": "$text",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 33,
+                                          "fontWeight": "300",
+                                          "letterSpacing": -1.5,
+                                          "lineHeight": 1.33,
+                                          "content": "."
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "z4FWdr",
+                                          "x": -32,
+                                          "y": 15,
+                                          "name": "Lead Marker Slot 1",
+                                          "layoutPosition": "absolute",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "PfSBD",
+                                              "name": "Lead Marker 1",
+                                              "fill": "$accent-blue",
+                                              "fontFamily": "$font-mono",
+                                              "fontSize": 11,
+                                              "fontWeight": "300",
+                                              "lineHeight": 1,
+                                              "content": "[●]"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "M3U5E",
+                                      "name": "Lead Line 2",
+                                      "width": "fill_container",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "sgPHz",
+                                          "name": "Lead Span 2.1",
+                                          "fill": "$text-muted",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 33,
+                                          "fontWeight": "300",
+                                          "letterSpacing": -1.5,
+                                          "lineHeight": 1.33,
+                                          "content": "I work from product definition to production, with engineering rigor,"
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "O7LvUv",
+                                          "x": -32,
+                                          "y": 15,
+                                          "name": "Lead Marker Slot 2",
+                                          "layoutPosition": "absolute",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "Gkcem",
+                                              "name": "Lead Marker 2",
+                                              "fill": "$text-muted",
+                                              "fontFamily": "$font-mono",
+                                              "fontSize": 11,
+                                              "fontWeight": "300",
+                                              "lineHeight": 1,
+                                              "content": "[ ]"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "sFrOm",
+                                      "name": "Lead Line 3",
+                                      "width": "fill_container",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "OcSXs",
+                                          "name": "Lead Span 3.1",
+                                          "fill": "$text-muted",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 33,
+                                          "fontWeight": "300",
+                                          "letterSpacing": -1.5,
+                                          "lineHeight": 1.33,
+                                          "content": "in small teams and with AI agents."
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "Z2wkv",
+                                          "x": -32,
+                                          "y": 15,
+                                          "name": "Lead Marker Slot 3",
+                                          "layoutPosition": "absolute",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "HIMxU",
+                                              "name": "Lead Marker 3",
+                                              "fill": "$text-muted",
+                                              "fontFamily": "$font-mono",
+                                              "fontSize": 11,
+                                              "fontWeight": "300",
+                                              "lineHeight": 1,
+                                              "content": "[ ]"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
                                 },
-                                "LD91Y": {
-                                  "content": "Side project"
+                                {
+                                  "type": "rectangle",
+                                  "id": "vnfz2",
+                                  "name": "Schema LED Matrix",
+                                  "width": 536,
+                                  "height": 115,
+                                  "fill": {
+                                    "type": "shader",
+                                    "enabled": true,
+                                    "url": "assets/shaders/led-schemas.glsl",
+                                    "uniforms": {
+                                      "u_scene": 0,
+                                      "u_color": "$accent-blue",
+                                      "u_offset": 0,
+                                      "u_tile": 6.25
+                                    }
+                                  }
                                 }
-                              }
+                              ]
                             },
                             {
-                              "id": "BA8vc",
-                              "type": "ref",
+                              "type": "frame",
+                              "id": "uwq2o",
+                              "name": "Hero Lead / 2",
+                              "width": 1280,
                               "reusable": {
-                                "kind": "work"
+                                "active": "2"
                               },
-                              "ref": "P2T0A4",
-                              "variant": {
-                                "tone": "neutral"
-                              },
-                              "name": "Kind Button / work",
-                              "descendants": {
-                                "N7lD7I": {
-                                  "inputs": {
-                                    "glyph": "work",
-                                    "color": "$signal-orange",
-                                    "off": "$led-off"
-                                  }
+                              "layout": "vertical",
+                              "gap": 32,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "Xm3XN",
+                                  "name": "Lead Lines",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": 4,
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "d4HQiB",
+                                      "name": "Lead Line 1",
+                                      "width": "fill_container",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "L3wbN",
+                                          "name": "Lead Span 1.1",
+                                          "fill": "$text-muted",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 33,
+                                          "fontWeight": "300",
+                                          "letterSpacing": -1.5,
+                                          "lineHeight": 1.33,
+                                          "content": "I build software for the physical world: machines, chips and sensors."
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "d1Yxw",
+                                          "x": -32,
+                                          "y": 15,
+                                          "name": "Lead Marker Slot 1",
+                                          "layoutPosition": "absolute",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "ZiayU",
+                                              "name": "Lead Marker 1",
+                                              "fill": "$text-muted",
+                                              "fontFamily": "$font-mono",
+                                              "fontSize": 11,
+                                              "fontWeight": "300",
+                                              "lineHeight": 1,
+                                              "content": "[ ]"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "gYc2d",
+                                      "name": "Lead Line 2",
+                                      "width": "fill_container",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "M6Wof",
+                                          "name": "Lead Span 2.1",
+                                          "fill": "$text",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 33,
+                                          "fontWeight": "300",
+                                          "letterSpacing": -1.5,
+                                          "lineHeight": 1.33,
+                                          "content": "I work from "
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "v4VSDG",
+                                          "name": "Lead Span 2.2",
+                                          "fill": "$accent",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 33,
+                                          "fontWeight": "600",
+                                          "letterSpacing": -1.5,
+                                          "lineHeight": 1.33,
+                                          "content": "product definition"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "rvodK",
+                                          "name": "Lead Span 2.3",
+                                          "fill": "$text",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 33,
+                                          "fontWeight": "300",
+                                          "letterSpacing": -1.5,
+                                          "lineHeight": 1.33,
+                                          "content": " to "
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "rKQVc",
+                                          "name": "Lead Span 2.4",
+                                          "fill": "$accent",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 33,
+                                          "fontWeight": "600",
+                                          "letterSpacing": -1.5,
+                                          "lineHeight": 1.33,
+                                          "content": "production"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "S26cu6",
+                                          "name": "Lead Span 2.5",
+                                          "fill": "$text",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 33,
+                                          "fontWeight": "300",
+                                          "letterSpacing": -1.5,
+                                          "lineHeight": 1.33,
+                                          "content": ", with engineering rigor,"
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "uGJa1",
+                                          "x": -32,
+                                          "y": 15,
+                                          "name": "Lead Marker Slot 2",
+                                          "layoutPosition": "absolute",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "pvmf1",
+                                              "name": "Lead Marker 2",
+                                              "fill": "$accent",
+                                              "fontFamily": "$font-mono",
+                                              "fontSize": 11,
+                                              "fontWeight": "300",
+                                              "lineHeight": 1,
+                                              "content": "[●]"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "fKDdY",
+                                      "name": "Lead Line 3",
+                                      "width": "fill_container",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "okLix",
+                                          "name": "Lead Span 3.1",
+                                          "fill": "$text-muted",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 33,
+                                          "fontWeight": "300",
+                                          "letterSpacing": -1.5,
+                                          "lineHeight": 1.33,
+                                          "content": "in small teams and with AI agents."
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "WWm7b",
+                                          "x": -32,
+                                          "y": 15,
+                                          "name": "Lead Marker Slot 3",
+                                          "layoutPosition": "absolute",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "hkI7b",
+                                              "name": "Lead Marker 3",
+                                              "fill": "$text-muted",
+                                              "fontFamily": "$font-mono",
+                                              "fontSize": 11,
+                                              "fontWeight": "300",
+                                              "lineHeight": 1,
+                                              "content": "[ ]"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
                                 },
-                                "LD91Y": {
-                                  "content": "Work"
+                                {
+                                  "type": "rectangle",
+                                  "id": "d5dXtW",
+                                  "name": "Schema LED Matrix",
+                                  "width": 536,
+                                  "height": 115,
+                                  "fill": {
+                                    "type": "shader",
+                                    "enabled": true,
+                                    "url": "assets/shaders/led-schemas.glsl",
+                                    "uniforms": {
+                                      "u_scene": 1,
+                                      "u_color": "$accent",
+                                      "u_offset": 5,
+                                      "u_tile": 6.25
+                                    }
+                                  }
                                 }
-                              }
+                              ]
                             },
                             {
-                              "id": "VsIEI",
-                              "type": "ref",
+                              "type": "frame",
+                              "id": "H3JMyV",
+                              "name": "Hero Lead / 3",
+                              "width": 1280,
                               "reusable": {
-                                "kind": "startup"
+                                "active": "3"
                               },
-                              "ref": "P2T0A4",
-                              "variant": {
-                                "tone": "neutral"
-                              },
-                              "name": "Kind Button / startup",
-                              "descendants": {
-                                "N7lD7I": {
-                                  "inputs": {
-                                    "glyph": "startup",
-                                    "color": "$signal-orange",
-                                    "off": "$led-off"
-                                  }
+                              "layout": "vertical",
+                              "gap": 32,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "Y5BgmN",
+                                  "name": "Lead Lines",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": 4,
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "h8J3Pq",
+                                      "name": "Lead Line 1",
+                                      "width": "fill_container",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "CUlHZ",
+                                          "name": "Lead Span 1.1",
+                                          "fill": "$text-muted",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 33,
+                                          "fontWeight": "300",
+                                          "letterSpacing": -1.5,
+                                          "lineHeight": 1.33,
+                                          "content": "I build software for the physical world: machines, chips and sensors."
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "LwofV",
+                                          "x": -32,
+                                          "y": 15,
+                                          "name": "Lead Marker Slot 1",
+                                          "layoutPosition": "absolute",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "Z05ecU",
+                                              "name": "Lead Marker 1",
+                                              "fill": "$text-muted",
+                                              "fontFamily": "$font-mono",
+                                              "fontSize": 11,
+                                              "fontWeight": "300",
+                                              "lineHeight": 1,
+                                              "content": "[ ]"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "Sy2Jw",
+                                      "name": "Lead Line 2",
+                                      "width": "fill_container",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "F2KUgy",
+                                          "name": "Lead Span 2.1",
+                                          "fill": "$text-muted",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 33,
+                                          "fontWeight": "300",
+                                          "letterSpacing": -1.5,
+                                          "lineHeight": 1.33,
+                                          "content": "I work from product definition to production, with engineering rigor,"
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "B1D3t",
+                                          "x": -32,
+                                          "y": 15,
+                                          "name": "Lead Marker Slot 2",
+                                          "layoutPosition": "absolute",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "Bq3py",
+                                              "name": "Lead Marker 2",
+                                              "fill": "$text-muted",
+                                              "fontFamily": "$font-mono",
+                                              "fontSize": 11,
+                                              "fontWeight": "300",
+                                              "lineHeight": 1,
+                                              "content": "[ ]"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "g024nR",
+                                      "name": "Lead Line 3",
+                                      "width": "fill_container",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "cAMvw",
+                                          "name": "Lead Span 3.1",
+                                          "fill": "$text",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 33,
+                                          "fontWeight": "300",
+                                          "letterSpacing": -1.5,
+                                          "lineHeight": 1.33,
+                                          "content": "in "
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "IdAUk",
+                                          "name": "Lead Span 3.2",
+                                          "fill": "$signal-mint",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 33,
+                                          "fontWeight": "600",
+                                          "letterSpacing": -1.5,
+                                          "lineHeight": 1.33,
+                                          "content": "small teams"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "w3frf",
+                                          "name": "Lead Span 3.3",
+                                          "fill": "$text",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 33,
+                                          "fontWeight": "300",
+                                          "letterSpacing": -1.5,
+                                          "lineHeight": 1.33,
+                                          "content": " and with "
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "Xk7oG",
+                                          "name": "Lead Span 3.4",
+                                          "fill": "$signal-mint",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 33,
+                                          "fontWeight": "600",
+                                          "letterSpacing": -1.5,
+                                          "lineHeight": 1.33,
+                                          "content": "AI agents"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "R70Xdn",
+                                          "name": "Lead Span 3.5",
+                                          "fill": "$text",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 33,
+                                          "fontWeight": "300",
+                                          "letterSpacing": -1.5,
+                                          "lineHeight": 1.33,
+                                          "content": "."
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "utx74",
+                                          "x": -32,
+                                          "y": 15,
+                                          "name": "Lead Marker Slot 3",
+                                          "layoutPosition": "absolute",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "WlR8p",
+                                              "name": "Lead Marker 3",
+                                              "fill": "$signal-mint",
+                                              "fontFamily": "$font-mono",
+                                              "fontSize": 11,
+                                              "fontWeight": "300",
+                                              "lineHeight": 1,
+                                              "content": "[●]"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
                                 },
-                                "LD91Y": {
-                                  "content": "Startup"
-                                }
-                              }
-                            },
-                            {
-                              "id": "I4kT4",
-                              "type": "ref",
-                              "reusable": {
-                                "kind": "lab"
-                              },
-                              "ref": "P2T0A4",
-                              "variant": {
-                                "tone": "neutral"
-                              },
-                              "name": "Kind Button / lab",
-                              "descendants": {
-                                "N7lD7I": {
-                                  "inputs": {
-                                    "glyph": "lab",
-                                    "color": "$signal-blue",
-                                    "off": "$led-off"
+                                {
+                                  "type": "rectangle",
+                                  "id": "tv1M8",
+                                  "name": "Schema LED Matrix",
+                                  "width": 536,
+                                  "height": 115,
+                                  "fill": {
+                                    "type": "shader",
+                                    "enabled": true,
+                                    "url": "assets/shaders/led-schemas.glsl",
+                                    "uniforms": {
+                                      "u_scene": 2,
+                                      "u_color": "$signal-mint",
+                                      "u_offset": 0,
+                                      "u_tile": 6.25
+                                    }
                                   }
-                                },
-                                "LD91Y": {
-                                  "content": "Lab"
                                 }
-                              }
+                              ]
                             }
                           ]
                         }
@@ -27030,175 +27352,13 @@
                           "content": "I’m Samy, a\nproduct engineer."
                         },
                         {
-                          "type": "frame",
-                          "id": "uwq2o",
-                          "name": "Hero Lead",
-                          "layout": "vertical",
-                          "gap": 4,
-                          "children": [
-                            {
-                              "type": "frame",
-                              "id": "d4HQiB",
-                              "name": "Lead Line 1",
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "L3wbN",
-                                  "name": "Lead Span 1.1",
-                                  "fill": "$text-muted",
-                                  "fontFamily": "$font-sans",
-                                  "fontSize": 33,
-                                  "fontWeight": "300",
-                                  "content": "I build software for the physical world: machines, chips and sensors."
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "d1Yxw",
-                                  "name": "Lead Marker Slot 1",
-                                  "padding": [
-                                    4,
-                                    0,
-                                    0,
-                                    8
-                                  ],
-                                  "children": [
-                                    {
-                                      "type": "text",
-                                      "id": "ZiayU",
-                                      "name": "Lead Marker 1",
-                                      "fill": "$text-muted",
-                                      "fontFamily": "$font-mono",
-                                      "fontSize": 11,
-                                      "fontWeight": "300",
-                                      "content": "[ ]"
-                                    }
-                                  ]
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "gYc2d",
-                              "name": "Lead Line 2",
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "M6Wof",
-                                  "name": "Lead Span 2.1",
-                                  "fill": "$text",
-                                  "fontFamily": "$font-sans",
-                                  "fontSize": 33,
-                                  "fontWeight": "300",
-                                  "content": "I work from "
-                                },
-                                {
-                                  "type": "text",
-                                  "id": "v4VSDG",
-                                  "name": "Lead Span 2.2",
-                                  "fill": "$accent",
-                                  "fontFamily": "$font-sans",
-                                  "fontSize": 33,
-                                  "fontWeight": "600",
-                                  "letterSpacing": -1,
-                                  "content": "product definition"
-                                },
-                                {
-                                  "type": "text",
-                                  "id": "rvodK",
-                                  "name": "Lead Span 2.3",
-                                  "fill": "$text",
-                                  "fontFamily": "$font-sans",
-                                  "fontSize": 33,
-                                  "fontWeight": "300",
-                                  "content": " to "
-                                },
-                                {
-                                  "type": "text",
-                                  "id": "rKQVc",
-                                  "name": "Lead Span 2.4",
-                                  "fill": "$accent",
-                                  "fontFamily": "$font-sans",
-                                  "fontSize": 33,
-                                  "fontWeight": "600",
-                                  "letterSpacing": -1,
-                                  "content": "production"
-                                },
-                                {
-                                  "type": "text",
-                                  "id": "S26cu6",
-                                  "name": "Lead Span 2.5",
-                                  "fill": "$text",
-                                  "fontFamily": "$font-sans",
-                                  "fontSize": 33,
-                                  "fontWeight": "300",
-                                  "content": ", with engineering rigor,"
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "uGJa1",
-                                  "name": "Lead Marker Slot 2",
-                                  "padding": [
-                                    4,
-                                    0,
-                                    0,
-                                    8
-                                  ],
-                                  "children": [
-                                    {
-                                      "type": "text",
-                                      "id": "pvmf1",
-                                      "name": "Lead Marker 2",
-                                      "fill": "$accent",
-                                      "fontFamily": "$font-mono",
-                                      "fontSize": 11,
-                                      "fontWeight": "300",
-                                      "content": "[●]"
-                                    }
-                                  ]
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "fKDdY",
-                              "name": "Lead Line 3",
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "okLix",
-                                  "name": "Lead Span 3.1",
-                                  "fill": "$text-muted",
-                                  "fontFamily": "$font-sans",
-                                  "fontSize": 33,
-                                  "fontWeight": "300",
-                                  "content": "in small teams and with AI agents."
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "WWm7b",
-                                  "name": "Lead Marker Slot 3",
-                                  "padding": [
-                                    4,
-                                    0,
-                                    0,
-                                    8
-                                  ],
-                                  "children": [
-                                    {
-                                      "type": "text",
-                                      "id": "hkI7b",
-                                      "name": "Lead Marker 3",
-                                      "fill": "$text-muted",
-                                      "fontFamily": "$font-mono",
-                                      "fontSize": 11,
-                                      "fontWeight": "300",
-                                      "content": "[ ]"
-                                    }
-                                  ]
-                                }
-                              ]
-                            }
-                          ]
+                          "id": "rvpZz",
+                          "type": "ref",
+                          "ref": "u2Qnw0",
+                          "variant": {
+                            "active": "2"
+                          },
+                          "name": "Hero Lead"
                         }
                       ]
                     },
@@ -27389,432 +27549,11 @@
                             {
                               "id": "VIemC",
                               "type": "ref",
-                              "ref": "pNyTN",
+                              "ref": "I54Aai",
                               "name": "Encart Link",
                               "descendants": {
                                 "o23S5": {
                                   "content": "Read the case"
-                                }
-                              }
-                            }
-                          ]
-                        }
-                      ]
-                    },
-                    {
-                      "type": "frame",
-                      "id": "GRTnL",
-                      "name": "Mobile Stage /",
-                      "width": 402,
-                      "fill": "$bg",
-                      "cornerRadius": "$radius-l",
-                      "layout": "vertical",
-                      "gap": 40,
-                      "padding": [
-                        24,
-                        13,
-                        32,
-                        13
-                      ],
-                      "alignItems": "center",
-                      "clip": true,
-                      "children": [
-                        {
-                          "id": "WP85Q",
-                          "type": "ref",
-                          "ref": "hQ5jk",
-                          "name": "Mobile Nav"
-                        },
-                        {
-                          "type": "frame",
-                          "id": "V6T2q",
-                          "name": "Intro",
-                          "width": "fill_container",
-                          "layout": "vertical",
-                          "gap": 12,
-                          "padding": [
-                            0,
-                            15
-                          ],
-                          "children": [
-                            {
-                              "type": "text",
-                              "id": "itXzU",
-                              "name": "Intro Title",
-                              "width": "fill_container",
-                              "fill": "$accent",
-                              "fontFamily": "$font-sans",
-                              "fontSize": 33,
-                              "fontWeight": "normal",
-                              "letterSpacing": -1,
-                              "content": "I’m Samy, a product engineer.",
-                              "textGrowth": "fixed-width"
-                            },
-                            {
-                              "type": "text",
-                              "id": "w2oot",
-                              "name": "Intro Place",
-                              "fill": "$text-muted",
-                              "fontFamily": "$font-sans",
-                              "fontSize": 16,
-                              "fontWeight": "500",
-                              "content": "Based in Paris."
-                            },
-                            {
-                              "type": "text",
-                              "id": "GQeKA",
-                              "name": "Intro Body",
-                              "width": "fill_container",
-                              "fill": "$text",
-                              "fontFamily": "$font-sans",
-                              "fontSize": 16,
-                              "fontWeight": "300",
-                              "lineHeight": 1.3,
-                              "content": "Building functionality all the way through, implementing complex infrastructure and minimalist interface with all the tools needed : ts, js, ai, figma, nfc, vr.",
-                              "textGrowth": "fixed-width"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "n7spz",
-                          "name": "Work Group",
-                          "width": "fill_container",
-                          "layout": "vertical",
-                          "gap": 12,
-                          "children": [
-                            {
-                              "type": "frame",
-                              "id": "kFrr3",
-                              "name": "Work Heading Slot",
-                              "padding": [
-                                0,
-                                15,
-                                12,
-                                15
-                              ],
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "oTj86",
-                                  "name": "Work Group Heading",
-                                  "fill": "$text",
-                                  "fontFamily": "$font-sans",
-                                  "fontSize": 39,
-                                  "fontWeight": "300",
-                                  "content": "Work"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "t7Afx",
-                              "name": "Entry standard +",
-                              "width": "fill_container",
-                              "fill": "$surface-hover",
-                              "cornerRadius": "$radius-s",
-                              "layout": "vertical",
-                              "gap": 5,
-                              "padding": [
-                                11,
-                                17,
-                                10,
-                                15
-                              ],
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "bHLE0",
-                                  "name": "Entry Title",
-                                  "width": "fill_container",
-                                  "fill": "$text",
-                                  "fontFamily": "$font-sans",
-                                  "fontSize": 13,
-                                  "fontWeight": "normal",
-                                  "content": "standard +",
-                                  "textGrowth": "fixed-width"
-                                },
-                                {
-                                  "type": "text",
-                                  "id": "T1O3s",
-                                  "name": "Entry Description",
-                                  "width": "fill_container",
-                                  "fill": "$text-muted",
-                                  "fontFamily": "$font-sans",
-                                  "fontSize": 13,
-                                  "fontWeight": "normal",
-                                  "lineHeight": 1.4,
-                                  "content": "Founder of a design + additive manufacturing startup. Shipped product, design, infra. 2022–25.",
-                                  "textGrowth": "fixed-width"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "Pc9xa",
-                              "name": "Entry DDB",
-                              "width": "fill_container",
-                              "cornerRadius": "$radius-s",
-                              "layout": "vertical",
-                              "gap": 5,
-                              "padding": [
-                                11,
-                                17,
-                                10,
-                                15
-                              ],
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "Hf25L",
-                                  "name": "Entry Title",
-                                  "width": "fill_container",
-                                  "fill": "$text",
-                                  "fontFamily": "$font-sans",
-                                  "fontSize": 13,
-                                  "fontWeight": "normal",
-                                  "content": "DDB",
-                                  "textGrowth": "fixed-width"
-                                },
-                                {
-                                  "type": "text",
-                                  "id": "t2aIYP",
-                                  "name": "Entry Description",
-                                  "width": "fill_container",
-                                  "fill": "$text-muted",
-                                  "fontFamily": "$font-sans",
-                                  "fontSize": 13,
-                                  "fontWeight": "normal",
-                                  "lineHeight": 1.4,
-                                  "content": "Multi-brand social creative production.",
-                                  "textGrowth": "fixed-width"
-                                }
-                              ]
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "jN9ci",
-                          "name": "Lab Group",
-                          "width": "fill_container",
-                          "layout": "vertical",
-                          "gap": 12,
-                          "children": [
-                            {
-                              "type": "frame",
-                              "id": "bYmVn",
-                              "name": "Lab Heading Slot",
-                              "padding": [
-                                0,
-                                15,
-                                12,
-                                15
-                              ],
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "zEORz",
-                                  "name": "Lab Group Heading",
-                                  "fill": "$text",
-                                  "fontFamily": "$font-sans",
-                                  "fontSize": 39,
-                                  "fontWeight": "300",
-                                  "content": "Lab"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "FpHhy",
-                              "name": "Entry NFC physical certification",
-                              "width": "fill_container",
-                              "cornerRadius": "$radius-s",
-                              "layout": "vertical",
-                              "gap": 5,
-                              "padding": [
-                                11,
-                                17,
-                                10,
-                                15
-                              ],
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "P8GI0r",
-                                  "name": "Entry Title",
-                                  "width": "fill_container",
-                                  "fill": "$text",
-                                  "fontFamily": "$font-sans",
-                                  "fontSize": 13,
-                                  "fontWeight": "normal",
-                                  "content": "NFC physical certification",
-                                  "textGrowth": "fixed-width"
-                                },
-                                {
-                                  "type": "text",
-                                  "id": "eu2MY",
-                                  "name": "Entry Description",
-                                  "width": "fill_container",
-                                  "fill": "$text-muted",
-                                  "fontFamily": "$font-sans",
-                                  "fontSize": 13,
-                                  "fontWeight": "normal",
-                                  "lineHeight": 1.4,
-                                  "content": "standard + core certification system.",
-                                  "textGrowth": "fixed-width"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "Mdt3Q",
-                              "name": "Entry Server side tracking and metrics",
-                              "width": "fill_container",
-                              "cornerRadius": "$radius-s",
-                              "layout": "vertical",
-                              "gap": 5,
-                              "padding": [
-                                11,
-                                17,
-                                10,
-                                15
-                              ],
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "yqZR4",
-                                  "name": "Entry Title",
-                                  "width": "fill_container",
-                                  "fill": "$text",
-                                  "fontFamily": "$font-sans",
-                                  "fontSize": 13,
-                                  "fontWeight": "normal",
-                                  "content": "Server side tracking and metrics",
-                                  "textGrowth": "fixed-width"
-                                },
-                                {
-                                  "type": "text",
-                                  "id": "H39TL",
-                                  "name": "Entry Description",
-                                  "width": "fill_container",
-                                  "fill": "$text-muted",
-                                  "fontFamily": "$font-sans",
-                                  "fontSize": 13,
-                                  "fontWeight": "normal",
-                                  "lineHeight": 1.4,
-                                  "content": "standard + server side metrics system.",
-                                  "textGrowth": "fixed-width"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "dM8AH",
-                              "name": "Entry Vision +",
-                              "width": "fill_container",
-                              "cornerRadius": "$radius-s",
-                              "layout": "vertical",
-                              "gap": 5,
-                              "padding": [
-                                11,
-                                17,
-                                10,
-                                15
-                              ],
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "V4PZKp",
-                                  "name": "Entry Title",
-                                  "width": "fill_container",
-                                  "fill": "$text",
-                                  "fontFamily": "$font-sans",
-                                  "fontSize": 13,
-                                  "fontWeight": "normal",
-                                  "content": "Vision +",
-                                  "textGrowth": "fixed-width"
-                                },
-                                {
-                                  "type": "text",
-                                  "id": "H8iBHa",
-                                  "name": "Entry Description",
-                                  "width": "fill_container",
-                                  "fill": "$text-muted",
-                                  "fontFamily": "$font-sans",
-                                  "fontSize": 13,
-                                  "fontWeight": "normal",
-                                  "lineHeight": 1.4,
-                                  "content": "AR concept exploring attention as currency. 2021.",
-                                  "textGrowth": "fixed-width"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "VoY13",
-                              "name": "Entry Fondation Louis Vuitton",
-                              "width": "fill_container",
-                              "cornerRadius": "$radius-s",
-                              "layout": "vertical",
-                              "gap": 5,
-                              "padding": [
-                                11,
-                                17,
-                                10,
-                                15
-                              ],
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "N4Js3",
-                                  "name": "Entry Title",
-                                  "width": "fill_container",
-                                  "fill": "$text",
-                                  "fontFamily": "$font-sans",
-                                  "fontSize": 13,
-                                  "fontWeight": "normal",
-                                  "content": "Fondation Louis Vuitton",
-                                  "textGrowth": "fixed-width"
-                                },
-                                {
-                                  "type": "text",
-                                  "id": "UeChj",
-                                  "name": "Entry Description",
-                                  "width": "fill_container",
-                                  "fill": "$text-muted",
-                                  "fontFamily": "$font-sans",
-                                  "fontSize": 13,
-                                  "fontWeight": "normal",
-                                  "lineHeight": 1.4,
-                                  "content": "Real-time installation, student exhibition.",
-                                  "textGrowth": "fixed-width"
-                                }
-                              ]
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "fjPAR",
-                          "name": "Mobile Footer Slot",
-                          "width": "fill_container",
-                          "padding": [
-                            16,
-                            15,
-                            0,
-                            15
-                          ],
-                          "children": [
-                            {
-                              "id": "tSRPb",
-                              "type": "ref",
-                              "ref": "V1s8oj",
-                              "name": "Mobile Footer",
-                              "width": "fill_container",
-                              "descendants": {
-                                "ZCYjg": {
-                                  "gap": 12
                                 }
                               }
                             }
@@ -97850,20 +97589,7 @@
     },
     "surface-hover": {
       "type": "color",
-      "value": [
-        {
-          "value": "#ededed",
-          "theme": {
-            "mode": "light"
-          }
-        },
-        {
-          "value": "#ffffff1f",
-          "theme": {
-            "mode": "dark"
-          }
-        }
-      ]
+      "value": "#ededed"
     },
     "text": {
       "type": "color",
@@ -97884,20 +97610,7 @@
     },
     "text-body": {
       "type": "color",
-      "value": [
-        {
-          "value": "#323232",
-          "theme": {
-            "mode": "light"
-          }
-        },
-        {
-          "value": "#ffffffcc",
-          "theme": {
-            "mode": "dark"
-          }
-        }
-      ]
+      "value": "#323232"
     },
     "text-muted": {
       "type": "color",
@@ -97918,45 +97631,15 @@
     },
     "text-subtle": {
       "type": "color",
-      "value": [
-        {
-          "value": "#bfbfbf",
-          "theme": {
-            "mode": "light"
-          }
-        },
-        {
-          "value": "#ffffff40",
-          "theme": {
-            "mode": "dark"
-          }
-        }
-      ]
+      "value": "#bfbfbf"
     },
     "border": {
       "type": "color",
-      "value": [
-        {
-          "value": "#00000026",
-          "theme": {
-            "mode": "light"
-          }
-        },
-        {
-          "value": "#ffffff33",
-          "theme": {
-            "mode": "dark"
-          }
-        }
-      ]
+      "value": "#00000026"
     },
     "accent": {
       "type": "color",
       "value": "#ff8c00"
-    },
-    "accent-peak": {
-      "type": "color",
-      "value": "#ffe680"
     },
     "ink": {
       "type": "color",
@@ -97976,7 +97659,20 @@
     },
     "signal-mint": {
       "type": "color",
-      "value": "#46f0cf"
+      "value": [
+        {
+          "value": "#00ff8c",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#00ff8c",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
     },
     "orb-blue": {
       "type": "color",
@@ -97996,20 +97692,7 @@
     },
     "nav-fill": {
       "type": "color",
-      "value": [
-        {
-          "value": "#ffffffa6",
-          "theme": {
-            "mode": "light"
-          }
-        },
-        {
-          "value": "#ffffff24",
-          "theme": {
-            "mode": "dark"
-          }
-        }
-      ]
+      "value": "#ffffffa6"
     },
     "font-sans": {
       "type": "string",
@@ -98059,13 +97742,34 @@
       "type": "number",
       "value": 64
     },
-    "signal-orange": {
-      "type": "color",
-      "value": "#ff8c00"
-    },
     "signal-blue": {
       "type": "color",
-      "value": "#5b8cff"
+      "value": [
+        {
+          "value": "#5b8cff",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#5c4affff",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "accent-blue-light": {
+      "type": "color",
+      "value": "#cfd9ff"
+    },
+    "accent-blue-pale": {
+      "type": "color",
+      "value": "#e8eefc"
+    },
+    "accent-blue-deep": {
+      "type": "color",
+      "value": "#04276c"
     }
   },
   "fileToken": "89f6959f-c9a9-4fc1-b752-c47b211bf835",

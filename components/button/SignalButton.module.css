@@ -3,14 +3,14 @@
   align-items: center;
   gap: 6px;
   padding-block: 10px;
-  color: #323232;
+  color: var(--ds-text-body);
   font-size: 12px;
   letter-spacing: -0.6px;
 }
 
 .linkButton:hover,
 .linkButton:focus-visible {
-  color: #000;
+  color: var(--ds-text-light);
 }
 
 .signalButton {
@@ -19,10 +19,10 @@
   align-items: center;
   gap: 10px;
   min-height: 44px;
-  padding: 6px 16px 6px 6px;
-  border-radius: 40px;
-  background: #0a0a0c;
-  color: #fff;
+  padding: 6px var(--ds-space-3) 6px 6px;
+  border-radius: var(--ds-radius-pill);
+  background: var(--ds-ink);
+  color: var(--ds-on-ink);
   font-size: 14px;
   font-weight: 600;
   letter-spacing: -0.4px;
@@ -36,10 +36,10 @@
 }
 
 .action {
-  color: #46f0cf;
+  color: var(--ds-signal-mint);
 }
 
 .action:focus-visible {
-  outline: 2px solid #4e69c2;
+  outline: 2px solid var(--ds-accent-blue);
   outline-offset: 3px;
 }

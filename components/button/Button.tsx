@@ -19,9 +19,9 @@ type ButtonProps = {
 
 const TOKENS = {
   colors: {
-    gray100: '#ececec',
-    gray200: '#e0e0e0',
-    grayBlue: '#d1d7e2',
+    gray100: '#ededed',
+    gray200: '#ededed',
+    grayBlue: '#cfd9ff',
   },
   textInnerShadow: { blur: 0.3, color: '#000000', offsetX: 0, offsetY: 0 },
 } as const
@@ -29,7 +29,7 @@ const TOKENS = {
 const VARIANT_CONFIG = {
   primary: {
     defaultTextClass: 'text-[#323232]',
-    hoverTextClass: 'text-[#6a6a6a]',
+    hoverTextClass: 'text-[#afafaf]',
     borderClass: '',
     textInnerShadowOnHover: true,
     defaultGradient: `linear-gradient(to right, ${TOKENS.colors.gray100}, ${TOKENS.colors.gray200})`,

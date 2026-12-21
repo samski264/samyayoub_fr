@@ -4,9 +4,9 @@
   align-items: center;
   gap: 10px;
   min-height: 44px;
-  border-radius: 40px;
-  background: #0a0a0c;
-  color: #fff;
+  border-radius: var(--ds-radius-pill);
+  background: var(--ds-ink);
+  color: var(--ds-on-ink);
   font-size: 14px;
   font-weight: 600;
   letter-spacing: -0.4px;
@@ -14,7 +14,7 @@
 }
 
 .kind {
-  padding: 6px 16px 6px 6px;
+  padding: 6px var(--ds-space-3) 6px 6px;
 }
 
 .kind svg {
@@ -24,5 +24,5 @@
 }
 
 .year {
-  padding: 6px 16px;
+  padding: 6px var(--ds-space-3);
 }

@@ -138,7 +138,7 @@ function ProjectHoverPreview({
           transition: 'opacity 200ms ease, transform 200ms ease',
         }}
       >
-      <div className="relative h-[210px] w-full overflow-hidden bg-[#f0f0f0]">
+      <div className="relative h-[210px] w-full overflow-hidden bg-[#ededed]">
         {isVideo(image) ? (
           <video
             src={image}

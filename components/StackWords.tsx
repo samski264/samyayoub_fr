@@ -156,11 +156,11 @@ function StackCard({
           opacity: entered ? 1 : 0,
           transform: entered ? 'translateY(0) scale(1)' : 'translateY(8px) scale(0.96)',
           transition: 'opacity 200ms ease, transform 200ms ease',
-          background: 'rgba(255,255,255,0.74)',
+          background: 'rgba(255,255,255,0.8)',
           backdropFilter: 'url(#stack-glass) blur(4px) saturate(1.5)',
           WebkitBackdropFilter: 'blur(8px) saturate(1.5)',
           boxShadow:
-            'inset 1.5px 1.5px 0 rgba(255,255,255,0.55), inset 0 0 0 1px rgba(255,255,255,0.20), inset -1px -1px 0 rgba(255,255,255,0.06)',
+            'inset 1.5px 1.5px 0 rgba(255,255,255,0.65), inset 0 0 0 1px rgba(255,255,255,0.20), inset -1px -1px 0 rgba(255,255,255,0.08)',
         }}
       >
         <svg aria-hidden className="absolute h-0 w-0">
@@ -184,13 +184,13 @@ function StackCard({
             </filter>
           </defs>
         </svg>
-        <ul className="font-normal text-[13px] leading-[1.55] tracking-[-0.26px] text-[#6a6a6a]">
+        <ul className="font-normal text-[13px] leading-[1.55] tracking-[-0.26px] text-[#afafaf]">
           {tool.stacks.map((row) => (
             <li key={row.join('/')} className="flex items-center">
               {row.map((stack, index) => (
                 <span key={stack} className="flex items-center whitespace-nowrap">
                   {index > 0 && (
-                    <span aria-hidden className="px-[8px] text-[#b5b5b5]">
+                    <span aria-hidden className="px-[8px] text-[#afafaf]">
                       /
                     </span>
                   )}

@@ -3,9 +3,9 @@ import { DS } from "@/components/designSystem";
 import styles from "./labels.module.css";
 
 const KINDS = {
-  Startup: { glyph: "startup", color: DS.signalOrange },
+  Startup: { glyph: "startup", color: DS.accent },
   "Side project": { glyph: "side", color: DS.signalBlue },
-  Work: { glyph: "work", color: DS.signalOrange },
+  Work: { glyph: "work", color: DS.accent },
   Lab: { glyph: "lab", color: DS.signalBlue },
 } as const;
 

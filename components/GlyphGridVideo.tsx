@@ -13,12 +13,13 @@
  * page below the hero is not paying for it.
  */
 
+import { DS } from '@/components/designSystem'
 import { useEffect, useRef } from 'react'
 
 const VIDEO_DIR = '/video/std'
 const VIDEOS = ['post_2.mp4']
 /** Colour used under the glyphs until a video has decoded its first frame. */
-const FALLBACK_COLOR = '#56748b'
+const FALLBACK_COLOR = DS.accentBlue
 
 const GLYPHS = ['◊', '↔', '+', '→']
 const ATLAS_SIZE = 512
@@ -228,7 +229,7 @@ const rasterGlyphs = () => {
     const ctx = canvas.getContext('2d', { alpha: true })
     if (!ctx) throw new Error('2d context unavailable')
     ctx.clearRect(0, 0, ATLAS_SIZE, ATLAS_SIZE)
-    ctx.fillStyle = '#fff'
+    ctx.fillStyle = DS.bgLight
     ctx.font = `${ATLAS_SIZE * 0.8}px Gridular, sans-serif`
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
