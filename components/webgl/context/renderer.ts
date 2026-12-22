@@ -2,6 +2,7 @@ import { DS } from "@/components/designSystem";
 import { BLUR, DOWN, GLASS_BLUR, ORB, PANEL, PANEL_VERT, POST, POST_COPY, VERT } from "./shaders";
 import { guard, watchContext } from "./contextManager";
 import { idle, onWake } from "./idle";
+import { trace, vary } from "./perf";
 
 /**
  * Effects of the pointer, followed over the whole window so that layers on top don't block it.
@@ -804,7 +805,7 @@ export function createOrb(canvas: HTMLElement, hosted = false, dead?: () => void
   const gl = hosted ? null : (canvas as HTMLCanvasElement).getContext("webgl2", { antialias: false, depth: false });
   if (!hosted && !gl) return null;
 
-  let s = { ...crystal };
+  let s = vary({ ...crystal });
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   // Made in the first frame, and again in the first after the context is restored.
   let painter: OrbPainter | null = null;
@@ -1368,7 +1369,8 @@ export function createOrb(canvas: HTMLElement, hosted = false, dead?: () => void
       }
     },
     step,
-    set: (next) => {
+    set: (given) => {
+      const next = vary(given);
       if (next.pitch != null && next.pitch != s.pitch) {
         pitch = next.pitch;
         vp = 0;
@@ -1535,9 +1537,9 @@ let generations = 0;
 
 /**
  * The glass of the panels under `root` (see GlassPanel), drawn in `canvas`, then `layers` over it.
- * The canvas is shown, and the root marked `glass-on`, once it shows the orb: until then, and while
- * its context is lost, the page shows its CSS fallbacks. Stopped while the page is hidden; `dead`
- * when the context is lost for good (see watchContext).
+ * The canvas is shown once it shows the orb or a layer, and the root marked `glass-on` once it shows
+ * the orb: until then, and while its context is lost, the page shows its CSS fallbacks. Stopped while
+ * the page is hidden; `dead` when the context is lost for good (see watchContext).
  */
 export function createRenderer(
   root: HTMLElement,
@@ -1548,13 +1550,14 @@ export function createRenderer(
   const gl = canvas.getContext("webgl2", { antialias: false, depth: false });
   if (!gl) return null;
 
-  const s = { ...defaults };
+  const s = vary({ ...defaults });
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   // Made in the first frame, and again in the first after the context is restored.
   let down: GlassProgram, blur: GlassProgram, panel: GlassProgram;
   let stale = true;
-  // Whether the canvas shows the orb, as drawn last.
+  // Whether the canvas shows the orb, as drawn last; and whether it shows anything, layers included.
   let drawn = false;
+  let shown = false;
   let live: Orb | null = null;
   let unlisten = () => {};
   // The live orb drawn in this context, built on first use.
@@ -1626,11 +1629,13 @@ export function createRenderer(
     tw = th = 0;
   };
 
-  // Hidden while it shows nothing: the page's fallbacks show instead (see glass.css).
+  // Hidden while it shows nothing; the root marked only once it shows the orb, whose glass the panels
+  // then take: until then, the page shows their fallbacks (see glass.css).
   const mark = () => {
     const on = drawn && !lost;
     root.classList.toggle("glass-on", on);
-    canvas.style.visibility = on ? "" : "hidden";
+    canvas.style.visibility = shown && !lost ? "" : "hidden";
+    trace?.event(on ? "glass-on" : "glass-off");
   };
 
   const scan = () => {
@@ -1654,9 +1659,11 @@ export function createRenderer(
   // It scrolls with the page between two frames, so that the glass stays on its panels until it is
   // drawn again for where they are. Drawing a hosted orb, which is held on the screen, the canvas
   // is fixed there instead, while no glass is to be seen.
+  let followed = 0;
   const follow = (fixed = false) => {
+    followed = fixed ? 0 : -root.getBoundingClientRect().top;
     canvas.style.position = fixed ? "fixed" : "";
-    canvas.style.transform = fixed ? "" : `translateY(${-root.getBoundingClientRect().top}px)`;
+    canvas.style.transform = fixed ? "" : `translateY(${followed}px)`;
   };
 
   // A frame to draw. A hosted orb only schedules one, to move on: it is drawn if its image changed.
@@ -1723,6 +1730,9 @@ export function createRenderer(
       init();
       stale = false;
     }
+    trace?.begin(gl);
+    // For the trace: the hosted orb painted again in this frame.
+    let painted = false;
     const hosted = hosting();
     const w = canvas.width;
     const h = canvas.height;
@@ -1778,9 +1788,11 @@ export function createRenderer(
     }
     const [a, b] = targets;
 
-    // Clear, so that the orb's own canvas shows where there is no glass.
+    // Clear, so that the orb's own canvas, or the page, shows where there is no glass. Transparent:
+    // a layer may have set another colour.
     if (!hosted) {
       bind(null, w, h);
+      gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
     }
     // Blurred again for a hosted orb only when its image changed other than by its grain, which
@@ -1804,6 +1816,7 @@ export function createRenderer(
         orbPaint ??= orbPainter(gl);
         orbPaint.paint(f, orbT[0], f.w, f.h);
         orbDirty = false;
+        painted = true;
       }
       gl.bindFramebuffer(gl.READ_FRAMEBUFFER, orbT[0]);
       gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);
@@ -1870,9 +1883,9 @@ export function createRenderer(
       gl.disable(gl.SCISSOR_TEST);
     }
 
-    // Over the hosted orb, opaque: a layer may screen itself over it.
+    // Over the hosted orb, opaque: a layer may screen itself over it. Without an orb, over the page.
     layered = false;
-    if (hosted && layers.size) {
+    if (layers.size) {
       const view: [number, number, number, number] = [w, h, kx, ky];
       for (const l of layers) {
         bind(null, w, h);
@@ -1882,12 +1895,22 @@ export function createRenderer(
       }
     }
 
-    if (drawn != !!live) {
+    if (drawn != !!live || shown != (!!live || layers.size > 0)) {
       drawn = !!live;
+      shown = drawn || layers.size > 0;
       mark();
     }
     frames++;
     cpu += performance.now() - t0;
+    trace?.frame(gl, now, t0, quads, {
+      w,
+      h,
+      layers: layers.size,
+      painted,
+      blurred: blurAgain && quads.length > 0,
+      follow: followed,
+      light: hosted ? live!.frame().s.meshLightScroll : null,
+    });
   };
 
   function frame(now: number) {
@@ -2010,7 +2033,7 @@ export function createRenderer(
   const unwatch = watchContext(gl, {
     lost() {
       lost = true;
-      drawn = false;
+      drawn = shown = false;
       stop();
       mark();
     },
@@ -2032,7 +2055,7 @@ export function createRenderer(
 
   return {
     set(next) {
-      Object.assign(s, next);
+      Object.assign(s, vary(next));
       blurred = -1;
       resize();
       request();

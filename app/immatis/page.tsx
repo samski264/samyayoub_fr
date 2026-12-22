@@ -7,6 +7,7 @@ import SchemaFlow from './SchemaFlow'
 import LandscapeStrip from '@/components/importedDS/immatis_designSystem/LandscapeStrip'
 import Showcase from '@/components/importedDS/immatis_designSystem/Showcase'
 import Nav from '@/components/Nav'
+import Context from '@/components/webgl/context/Context'
 import { PageTransition } from '@/components/transition/ProjectTransition'
 import InfrastructureBricks, {
   type Brick,
@@ -65,6 +66,9 @@ export default function Immatis() {
   return (
     <PageTransition className="relative w-full overflow-x-hidden text-black">
       <Nav />
+
+      {/* The page's single WebGL context: the landscape strips are drawn in it, under the content, at 1 px per CSS px. */}
+      <Context host settings={{ dpr: 1 }} style={{ background: 'none', color: 'inherit' }}>
 
       <HeaderElement
         banner={
@@ -141,6 +145,7 @@ export default function Immatis() {
 
         <Footer />
       </div>
+      </Context>
     </PageTransition>
   )
 }

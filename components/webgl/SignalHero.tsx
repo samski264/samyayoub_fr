@@ -4,6 +4,7 @@ import { useEffect, useRef, type RefObject } from "react";
 import type { Orb } from "@/components/webgl/context/renderer";
 import { useContextLayers } from "@/components/webgl/context/Context";
 import { idle } from "@/components/webgl/context/idle";
+import { off } from "@/components/webgl/context/perf";
 import { ledPainter, type LedPainter } from "./ledPanel";
 import type { SchemaSettings } from "./controls/settings";
 
@@ -174,7 +175,7 @@ export default function SignalHero({
   const glass = useContextLayers();
 
   useEffect(() => {
-    if (!glass) return;
+    if (!glass || off("led")) return;
     // In the block's room when there is one, scrolling with the text; otherwise held on the screen.
     const room = slot;
     const still = matchMedia("(prefers-reduced-motion: reduce)");

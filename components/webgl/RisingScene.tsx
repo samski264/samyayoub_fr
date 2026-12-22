@@ -8,6 +8,7 @@ import {
 } from "react";
 import OrbBackdrop from "@/components/webgl/OrbBackdrop";
 import Context from "@/components/webgl/context/Context";
+import { trace } from "@/components/webgl/context/perf";
 import { OrbPointerProvider, useOrbPointer } from "@/components/webgl/OrbPointer";
 import {
   sink,
@@ -168,10 +169,9 @@ export default function RisingScene({ children }: Props) {
     let raf = 0;
     const read = () => {
       raf = 0;
-      setView({
-        scroll: Math.round((scrollY / innerHeight) * 2000) / 2000,
-        aspect: innerWidth / innerHeight,
-      });
+      const scroll = Math.round((scrollY / innerHeight) * 2000) / 2000;
+      trace?.scroll(scroll);
+      setView({ scroll, aspect: innerWidth / innerHeight });
     };
     const request = () => {
       if (!raf) raf = requestAnimationFrame(read);

@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useState } from "react";
 import { ContextPanel } from "@/components/webgl/context/Context";
+import { off } from "@/components/webgl/context/perf";
 import { ProjectCard, ProjectPart, ProjectTitle } from "@/components/transition/ProjectTransition";
 import type { CardProject } from "./cards";
 import { KindLabel } from "@/components/label/KindLabel";
@@ -104,7 +105,7 @@ export default function Card({ project, variant }: { project: CardProject; varia
         className={`${styles.card} ${styles[variant]}`}
         data-project-variant={variant}
         onPointerEnter={(event) => {
-          if (header || !preview || event.pointerType === "touch") return;
+          if (header || !preview || event.pointerType === "touch" || off("preview")) return;
           setHovered(window.matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)").matches);
         }}
         onPointerLeave={() => setHovered(false)}

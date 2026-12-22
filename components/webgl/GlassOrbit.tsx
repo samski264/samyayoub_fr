@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { outline, type Orb } from "@/components/webgl/context/renderer";
 import { idle } from "@/components/webgl/context/idle";
+import { off } from "@/components/webgl/context/perf";
 import type { OrbitSettings } from "./controls/settings";
 
 export { ORBIT, type OrbitSettings } from "./controls/settings";
@@ -54,7 +55,7 @@ export default function GlassOrbit({
   }, [settings]);
 
   useEffect(() => {
-    if (!orb) return;
+    if (!orb || off("orbit")) return;
     const still = matchMedia("(prefers-reduced-motion: reduce)");
     let pointer: [number, number] | null = null;
     let held: HTMLElement | null = null;

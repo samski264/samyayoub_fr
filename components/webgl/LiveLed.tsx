@@ -3,6 +3,7 @@
 import { useEffect, useRef, type ComponentProps } from "react";
 import LedGlyph, { isLit } from "@/components/webgl/LedGlyph";
 import { idle, onWake } from "@/components/webgl/context/idle";
+import { off } from "@/components/webgl/context/perf";
 import { DS } from "@/components/designSystem";
 
 // One loop for every matrix on the page: each is given the time and the time since the last frame,
@@ -48,7 +49,7 @@ export default function LiveLed(props: ComponentProps<typeof LedGlyph>) {
   const { glyph, color, grid, matrix = "round" } = props;
 
   useEffect(() => {
-    if (glyph !== "arrow" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (glyph !== "arrow" || off("led") || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const svg = root.current!.querySelector("svg")!;
     const target = svg.closest("a, button") ?? svg;
     const n = Math.max(5, Math.floor(grid));
