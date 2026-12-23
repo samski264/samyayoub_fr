@@ -1,6 +1,4 @@
-// Réglages live de la vue GPS. Le panneau les modifie, le shader les lit chaque frame.
-
-const listeners = new Set();
+// Réglages de la vue GPS. Le shader les lit chaque frame.
 
 export const gpsTune = {
   permanent: false,
@@ -16,18 +14,3 @@ export const gpsTune = {
   riseEnd: 0.41,
   near: 1.5,
 };
-
-export function onTune(listener) {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
-}
-
-export function setTune(partial) {
-  Object.assign(gpsTune, partial);
-  listeners.forEach((listener) => listener());
-}
-
-export function gpsSnapshot() {
-  const { permanent, ...values } = gpsTune;
-  return values;
-}

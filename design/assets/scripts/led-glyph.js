@@ -14,7 +14,7 @@ const on=(u,v)=>{const a=Math.abs(u),b=Math.abs(v);
 if(g==="disc")return Math.hypot(u,v)<0.8;
 if(g==="plus")return (a<0.17&&b<0.66)||(b<0.17&&a<0.66);
 return (b<0.13&&u>-0.66&&u<0.2)||(u>=0.05&&b<=0.76-u);};
-const out=[{type:"ellipse",name:"Signal Head",x:0,y:0,width:S,height:S,fill:"#0a0a0c"}];
+const out=[];
 for(let j=0;j<n;j++)for(let i=0;i<n;i++){const u=((i+.5)/n)*2-1,v=((j+.5)/n)*2-1;if(Math.hypot(u,v)>0.96)continue;const lit=M[g]?M[g][Math.floor((j+.5)/n*8)][Math.floor((i+.5)/n*8)]==="#":on(u,v);
 out.push({type:"rectangle",name:lit?"LED on":"LED off",x:o+i*P,y:o+j*P,width:D,height:D,fill:lit?pencil.input.color:pencil.input.off});}
 return out;

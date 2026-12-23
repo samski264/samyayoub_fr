@@ -27,6 +27,8 @@
 # Design exports and reference assets stay local; keep source files, scripts and shaders.
 /design/*
 !/design/samy.pen
+!/design/AGENTS.md
+!/design/DS.md
 !/design/scripts/
 !/design/shaders/
 !/design/assets/

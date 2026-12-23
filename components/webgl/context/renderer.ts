@@ -351,44 +351,6 @@ export const crystal: OrbSettings = {
   ...noPointer,
 };
 
-/** Melted ice: lumps and creases, dimples, strong blue and orange fringes. */
-export const ice: OrbSettings = {
-  ...crystal,
-  size: 0.62,
-  relief: 0.11,
-  scale: 0.85,
-  creases: 0.9,
-  octaves: 3,
-  flow: 0.06,
-  spin: 0.1,
-  dimples: 5,
-  dimpleSize: 0.2,
-  ior: 1.45,
-  dispersion: 0.16,
-  samples: 7,
-  absorb: 0.15,
-  tint: DS.accentBluePale,
-  reflect: 1.6,
-  specular: 2.5,
-  halo: 0.2,
-  exposure: 1.7,
-  light: -60,
-  mullions: 3,
-  soft: 0.3,
-  window: DS.accentBluePale,
-  windowPower: 1.1,
-  warm: DS.accent,
-  warmPower: 3,
-  ambient: DS.accentBlueDeep,
-  res: 0.35,
-  blur: 0.8,
-  blurMix: 0.45,
-  glow: 0.25,
-  aberration: 0.6,
-  grain: 0.16,
-  grainSize: 1,
-};
-
 /** What a frame of the orb is drawn from: its settings and the state they led to. */
 export type OrbFrame = {
   s: OrbSettings;

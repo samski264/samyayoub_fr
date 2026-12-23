@@ -1,17 +1,5 @@
 @import "tailwindcss";
 
-@property --rx {
-  syntax: '<length>';
-  inherits: false;
-  initial-value: 0px;
-}
-
-@property --ry {
-  syntax: '<length>';
-  inherits: false;
-  initial-value: 0px;
-}
-
 /* Radii and spacings of design/DS.md; its colours are set on <html> from components/designSystem.ts. */
 :root {
   --ds-radius-s: 9px;
@@ -60,13 +48,6 @@ body {
   background-repeat: no-repeat;
   background-attachment: fixed;
   background-color: transparent;
-}
-
-/* SchemaFlow: dashes drifting along the arrows (period = dasharray sum) */
-@keyframes schema-flow-dash {
-  to {
-    stroke-dashoffset: -24;
-  }
 }
 
 /*

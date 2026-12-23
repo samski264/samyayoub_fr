@@ -7,8 +7,6 @@ import { idle } from "@/components/webgl/context/idle";
 import { ledPainter, type LedPainter } from "./ledPanel";
 import type { SchemaSettings } from "./controls/settings";
 
-export { SCHEMAS, type SchemaSettings } from "./controls/settings";
-
 type RGB = number[];
 /** The cells being drawn: RGBA, a byte each, rows from the bottom. */
 /** `fine`: one tile per cell, where what is drawn is twice as long in cells. */

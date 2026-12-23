@@ -49,48 +49,6 @@
   opacity: calc(1 - var(--s) * var(--glass-enter-fade, 0));
 }
 
-@keyframes glass-in {
-  from {
-    --glass-scroll: -1;
-  }
-  to {
-    --glass-scroll: 0;
-  }
-}
-
-@keyframes glass-out {
-  from {
-    --glass-scroll: 0;
-  }
-  to {
-    --glass-scroll: 1;
-  }
-}
-
-/*
- * Entry: from the moment the panel's top reaches the bottom edge until --glass-enter-end % of its
- * crossing of the viewport. Exit (opt-in): while it leaves at the top; later in the list, so it wins.
- */
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .glass-scroll .glass-panel {
-      animation: glass-in linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover calc(var(--glass-enter-end, 20) * 1%);
-    }
-
-    .glass-scroll.glass-scroll-out .glass-panel {
-      animation:
-        glass-in linear both,
-        glass-out linear forwards;
-      animation-timeline: view(), view();
-      animation-range:
-        entry 0% cover calc(var(--glass-enter-end, 20) * 1%),
-        exit 0% exit 100%;
-    }
-  }
-}
-
 /* Surface highlights lit from the top left; in GLSL mode the shader draws them. */
 .glass-root:not(.glass-on) .glass-panel {
   box-shadow:

@@ -1,4 +1,3 @@
-import { animatedPreviews } from "@/components/projectPreviews";
 import type { ProjectKind } from "@/components/label/KindLabel";
 
 export type ProjectLink = { label: string; href: string };
@@ -53,7 +52,7 @@ export const IMMATIS: CardProject = {
   href: "/immatis",
   transitionId: "immatis",
   image: "/images/lab/immatis-moulins.png",
-  preview: animatedPreviews.immatis,
+  preview: "/video/immatis.mp4",
   links: [
     { label: "See in production", href: "https://immatis.com" },
     { label: "Github", href: "https://github.com/samski264/immatis" },
@@ -80,7 +79,7 @@ export const NFC: CardProject = {
   href: "/nfc",
   transitionId: "nfc",
   image: "/images/home/nfc_tag_exemple.png",
-  preview: animatedPreviews.nfc,
+  preview: "/video/nfc_tag_exemple.mp4",
 };
 
 export const FLV: CardProject = {
@@ -92,7 +91,7 @@ export const FLV: CardProject = {
   href: "/flv",
   transitionId: "flv",
   image: "/images/home/flv.png",
-  preview: animatedPreviews.flv,
+  preview: "/images/flv/out.gif",
 };
 
 export const VISION: CardProject = {
@@ -104,7 +103,7 @@ export const VISION: CardProject = {
   href: "/vision",
   transitionId: "vision",
   image: "/images/home/com.Samy_3.png",
-  preview: animatedPreviews.vision,
+  preview: "/video/com.Samy_3.mp4",
 };
 
 export const METRICS: CardProject = {

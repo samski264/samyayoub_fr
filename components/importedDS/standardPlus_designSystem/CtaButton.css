@@ -25,11 +25,6 @@ button.searchCtaButton:active {
   transition-duration: 0.2s;
 }
 
-button.searchCtaButton.whiteButton {
-  background: #F1F1F1;
-  color: #000000;
-}
-
 .searchCtaButtonArrow {
   height: 45px;
   width: 32px;

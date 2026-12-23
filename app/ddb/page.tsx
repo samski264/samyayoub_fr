@@ -7,7 +7,7 @@ import Footer from '@/components/Footer'
 import HeaderElement from '@/components/HeaderElement'
 import Card from '@/components/card/Card'
 import { DDB } from '@/components/card/cards'
-import Marquee from '@/components/Marquee'
+import Marquee from './Marquee'
 import Nav from '@/components/Nav'
 import { PageTransition } from '@/components/transition/ProjectTransition'
 
