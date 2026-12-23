@@ -30,9 +30,11 @@
 /*
  * Header variant: the mini glass over a project page's banner. 400 px of text, as on the hero card,
  * so its texts wrap the same and ride across unchanged. Its glass is CSS until a canvas draws it.
- * Two classes, over .glass-panel's own background.
+ * Two classes, over .glass-panel's own background; in a Context, over the home cards' fallback and
+ * .glass-panel's highlights while the canvas draws no glass.
  */
-.card.header {
+.card.header,
+:global(.glass-root:not(.glass-on)) .card.header {
   width: 100%;
   background: color-mix(in srgb, var(--ds-bg-light) 65%, transparent);
   backdrop-filter: blur(24px) saturate(1.5);

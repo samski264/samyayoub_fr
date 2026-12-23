@@ -5,6 +5,7 @@ import HeaderElement from '@/components/HeaderElement'
 import Card from '@/components/card/Card'
 import { STANDARD_PLUS } from '@/components/card/cards'
 import Nav from '@/components/Nav'
+import Context from '@/components/webgl/context/Context'
 import { PageTransition } from '@/components/transition/ProjectTransition'
 import CtaButton from '@/components/importedDS/standardPlus_designSystem/CtaButton'
 import InfrastructureBricks from '@/components/importedDS/standardPlus_designSystem/InfrastructureBricks'
@@ -18,6 +19,9 @@ export default function StandardPlus() {
   return (
     <PageTransition className="relative w-full overflow-x-hidden text-black">
       <Nav />
+
+      {/* The page's single WebGL context: the banner is drawn in it, under the content, at 2 px per CSS px at most. */}
+      <Context host settings={{ dpr: 2 }} style={{ background: 'none', color: 'inherit' }}>
 
       {/* HeaderElement — Figma node 187:2066 */}
       <HeaderElement
@@ -183,6 +187,7 @@ export default function StandardPlus() {
         <Footer />
 
       </div>
+      </Context>
     </PageTransition>
   )
 }

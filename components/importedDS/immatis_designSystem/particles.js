@@ -142,10 +142,12 @@ function compile(gl, type, src) {
 
 export function createProgram(gl, vs, fs, varyings) {
   const prg = gl.createProgram();
-  gl.attachShader(prg, compile(gl, gl.VERTEX_SHADER, vs));
-  gl.attachShader(prg, compile(gl, gl.FRAGMENT_SHADER, fs));
+  const shaders = [compile(gl, gl.VERTEX_SHADER, vs), compile(gl, gl.FRAGMENT_SHADER, fs)];
+  for (const shader of shaders) gl.attachShader(prg, shader);
   if (varyings) gl.transformFeedbackVaryings(prg, varyings, gl.SEPARATE_ATTRIBS);
   gl.linkProgram(prg);
+  // Marqués pour suppression : libérés avec le programme.
+  for (const shader of shaders) gl.deleteShader(shader);
   if (!gl.getProgramParameter(prg, gl.LINK_STATUS)) {
     throw new Error(gl.getProgramInfoLog(prg));
   }

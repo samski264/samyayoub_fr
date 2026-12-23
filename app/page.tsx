@@ -1,7 +1,7 @@
 "use client";
 
 import "@fontsource/ibm-plex-sans/latin-600.css";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Footer from "@/components/Footer";
 import Card from "@/components/card/Card";
 import { DDB, FLV, IMMATIS, METRICS, NFC, STANDARD_PLUS, VISION } from "@/components/card/cards";
@@ -38,6 +38,17 @@ function LabHome() {
   const [active, setActive] = useState(-1);
   const lines = useRef<(HTMLElement | null)[]>([]);
   const [slot, setSlot] = useState<HTMLDivElement | null>(null);
+
+  // The fonts of the projects are not preloaded (see app/layout.tsx): asked for here once the page
+  // is in, so that they are there when a project opens.
+  useEffect(() => {
+    const load = () => document.fonts.forEach((face) => void face.load().catch(() => {}));
+    if (document.readyState == "complete") load();
+    else {
+      addEventListener("load", load, { once: true });
+      return () => removeEventListener("load", load);
+    }
+  }, []);
 
   const intro = (
     <div className={home.intro}>

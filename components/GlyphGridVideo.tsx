@@ -9,12 +9,19 @@
  * on the rest of the page. Simulation stays on the CPU (well under a
  * millisecond at this count). The GPU only rasterises.
  *
- * The loop pauses while the banner is off-screen or the tab is hidden, so the
- * page below the hero is not paying for it.
+ * It is drawn in the page's single WebGL context, as a layer of the Context
+ * above (see useContextLayers), at the banner's box: none without one.
+ *
+ * The field stops while the banner is off-screen, the tab is hidden or the
+ * visitor has left the page alone (see idle), so the page below the hero is
+ * not paying for it.
  */
 
 import { DS } from '@/components/designSystem'
 import { useEffect, useRef } from 'react'
+import { useContextLayers } from '@/components/webgl/context/Context'
+import { idle, onWake } from '@/components/webgl/context/idle'
+import type { Layer } from '@/components/webgl/context/renderer'
 
 const VIDEO_DIR = '/video/std'
 const VIDEOS = ['post_2.mp4']
@@ -23,7 +30,6 @@ const FALLBACK_COLOR = DS.accentBlue
 
 const GLYPHS = ['◊', '↔', '+', '→']
 const ATLAS_SIZE = 512
-const MAX_PIXEL_DENSITY = 2
 /** Glyph pitch in px — small so the videos read through the glyph field. */
 const DEFAULT_CELL_SIZE = 6
 /** Glyph size relative to the cell (>1 lets neighbours overlap slightly). */
@@ -93,7 +99,9 @@ precision highp sampler2D;
 
 uniform sampler2DArray uGlyphs;
 uniform sampler2D uMosaic;
+// The banner's box in the page's canvas, in px: its size, and its bottom left.
 uniform vec2 uCanvasPx;
+uniform vec2 uOrigin;
 
 in vec2 vUV;
 in float vOpacity;
@@ -112,8 +120,8 @@ void main() {
   float mask = texture(uGlyphs, vec3(vUV, float(vGlyph))).a;
   float alpha = mask * clamp(vOpacity, 0.0, 1.0);
   vec2 screen = vec2(
-    gl_FragCoord.x / uCanvasPx.x,
-    1.0 - gl_FragCoord.y / uCanvasPx.y
+    (gl_FragCoord.x - uOrigin.x) / uCanvasPx.x,
+    1.0 - (gl_FragCoord.y - uOrigin.y) / uCanvasPx.y
   );
   vec3 color = grade(texture(uMosaic, screen).rgb);
   fragColor = vec4(color * alpha, alpha);
@@ -254,10 +262,12 @@ export default function GlyphGridVideo({
   fallbackColor = FALLBACK_COLOR,
 }: GlyphGridVideoProps) {
   const containerRef = useRef<HTMLDivElement | null>(null)
+  // The page's single WebGL context: the banner is drawn in it, under the content. None without it.
+  const glass = useContextLayers()
 
   useEffect(() => {
     const host = containerRef.current
-    if (!host) return
+    if (!host || !glass) return
 
     let disposed = false
     const perm = new Uint8Array(512)
@@ -267,11 +277,13 @@ export default function GlyphGridVideo({
     const videos: HTMLVideoElement[] = []
     const pictures: HTMLImageElement[] = []
     let readyTimeout: ReturnType<typeof setTimeout> | null = null
-    let raf = 0
-    let resizeObserver: ResizeObserver | null = null
     let intersectionObserver: IntersectionObserver | null = null
-    let canvas: HTMLCanvasElement | null = null
+    let remove = () => {}
+    let unwake = () => {}
+    // The page's context, and its generation (see Layer): the banner is made again in a new one.
     let gl: WebGL2RenderingContext | null = null
+    let made = -1
+    let layers: ImageData[] = []
 
     const signalReady = () => {
       if (disposed) return
@@ -316,9 +328,8 @@ export default function GlyphGridVideo({
     readyTimeout = setTimeout(signalReady, 4000)
 
     const destroy = () => {
-      if (raf) cancelAnimationFrame(raf)
-      raf = 0
-      resizeObserver?.disconnect()
+      remove()
+      unwake()
       intersectionObserver?.disconnect()
       window.removeEventListener('keydown', onKey)
       document.removeEventListener('visibilitychange', onVisibility)
@@ -330,19 +341,24 @@ export default function GlyphGridVideo({
         v.remove()
       })
       videos.length = 0
-      if (gl) {
-        const lose = gl.getExtension('WEBGL_lose_context')
-        lose?.loseContext()
+      // Gives back to the page's context what the banner made in it, if it still lives.
+      if (gl && !gl.isContextLost()) {
+        gl.deleteProgram(program)
+        gl.deleteTexture(glyphTex)
+        gl.deleteTexture(mosaicTex)
+        gl.deleteBuffer(quadBuf)
+        gl.deleteBuffer(instanceBuf)
+        gl.deleteVertexArray(vao)
       }
-      canvas?.remove()
-      canvas = null
       gl = null
     }
 
     let cols = 1
     let rows = 1
-    let cssW = 1
-    let cssH = 1
+    let cssW = 0
+    let cssH = 0
+    let bufW = 0
+    let bufH = 0
     let cellW = 1
     let cellH = 1
     let baseDraw = 1
@@ -371,6 +387,7 @@ export default function GlyphGridVideo({
 
     let mosaicTex: WebGLTexture | null = null
     let glyphTex: WebGLTexture | null = null
+    let quadBuf: WebGLBuffer | null = null
     let instanceBuf: WebGLBuffer | null = null
     let vao: WebGLVertexArrayObject | null = null
     let program: WebGLProgram | null = null
@@ -381,13 +398,14 @@ export default function GlyphGridVideo({
     let uBaseDraw: WebGLUniformLocation | null = null
     let uRows: WebGLUniformLocation | null = null
     let uCanvasPx: WebGLUniformLocation | null = null
+    let uOrigin: WebGLUniformLocation | null = null
 
     const onPointer = (event: PointerEvent) => {
-      // The project card sits above the banner, so the canvas itself rarely
-      // receives the pointer. Track it on the window, in canvas space, the
+      // The project card sits above the banner, so the banner itself rarely
+      // receives the pointer. Track it on the window, in the banner's space, the
       // same way the previous p5 sketch did.
-      if (!canvas || !onScreen) return
-      const rect = canvas.getBoundingClientRect()
+      if (!onScreen) return
+      const rect = host.getBoundingClientRect()
       const x = event.clientX - rect.left
       const y = event.clientY - rect.top
       if (!mouseSeen) {
@@ -403,26 +421,16 @@ export default function GlyphGridVideo({
       if (event.key === ' ') seedPerm(perm, Math.floor(Math.random() * 10000))
     }
 
-    const ensureLoop = () => {
-      if (disposed || raf || !onScreen || document.hidden) return
-      lastNow = performance.now()
-      accum = FRAME_MS
-      raf = requestAnimationFrame(loop)
+    // The videos play while the field moves: on screen, the tab shown, the visitor there.
+    const playVideos = () => {
+      const on = onScreen && !document.hidden && !idle()
       videos.forEach((v) => {
-        void v.play().catch(() => {})
+        if (on) void v.play().catch(() => {})
+        else v.pause()
       })
     }
 
-    const stopLoop = () => {
-      if (raf) cancelAnimationFrame(raf)
-      raf = 0
-      videos.forEach((v) => v.pause())
-    }
-
-    const onVisibility = () => {
-      if (document.hidden || !onScreen) stopLoop()
-      else ensureLoop()
-    }
+    const onVisibility = playVideos
 
     const allocGrid = (nextCols: number, nextRows: number) => {
       cols = nextCols
@@ -443,16 +451,13 @@ export default function GlyphGridVideo({
       }
     }
 
-    const resize = () => {
-      if (!gl || !canvas || !mosaicCtx) return
-      const w = host.clientWidth
-      const h = host.clientHeight
-      if (w <= 0 || h <= 0) return
-      const dpr = Math.min(window.devicePixelRatio || 1, MAX_PIXEL_DENSITY)
+    // The banner's size in CSS px, and in px of the page's canvas.
+    const resize = (w: number, h: number, pw: number, ph: number) => {
+      if (!gl || !mosaicCtx) return
       cssW = w
       cssH = h
-      canvas.width = Math.max(1, Math.round(w * dpr))
-      canvas.height = Math.max(1, Math.round(h * dpr))
+      bufW = pw
+      bufH = ph
 
       const nextCols = Math.max(1, Math.round(w / cellSize))
       const nextRows = Math.max(1, Math.round(h / cellSize))
@@ -467,8 +472,6 @@ export default function GlyphGridVideo({
       // texture every video frame. The source clip is 1080px; past ~2048
       // the glyphs cannot show more detail.
       const maxW = 2048
-      const bufW = canvas.width
-      const bufH = canvas.height
       const scale = bufW > maxW ? maxW / bufW : 1
       const mw = Math.max(1, Math.round(bufW * scale))
       const mh = Math.max(1, Math.round(bufH * scale))
@@ -479,7 +482,6 @@ export default function GlyphGridVideo({
         mosaicH = 0
       }
       paintMosaic(true)
-      draw()
     }
 
     const uploadMosaic = () => {
@@ -663,9 +665,9 @@ export default function GlyphGridVideo({
       }
     }
 
-    const draw = () => {
+    // At the banner's box in the page's canvas: (x, y) its bottom left, in px.
+    const draw = (x: number, y: number) => {
       if (!gl || !program || !vao || !instanceBuf || rows < 1) return
-      paintMosaic(false)
 
       gl.bindBuffer(gl.ARRAY_BUFFER, instanceBuf)
       // Orphan the previous buffer so this upload doesn't wait on the in-flight draw.
@@ -673,71 +675,33 @@ export default function GlyphGridVideo({
 
       gl.useProgram(program)
       gl.bindVertexArray(vao)
-      gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight)
+      gl.activeTexture(gl.TEXTURE0)
+      gl.bindTexture(gl.TEXTURE_2D_ARRAY, glyphTex)
+      gl.activeTexture(gl.TEXTURE1)
+      gl.bindTexture(gl.TEXTURE_2D, mosaicTex)
+      gl.enable(gl.BLEND)
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
+      gl.viewport(x, y, bufW, bufH)
       gl.uniform2f(uCssSize, cssW, cssH)
       gl.uniform2f(uCell, cellW, cellH)
       gl.uniform1f(uBaseDraw, baseDraw)
       gl.uniform1i(uRows, rows)
-      gl.uniform2f(uCanvasPx, gl.drawingBufferWidth, gl.drawingBufferHeight)
-      gl.clear(gl.COLOR_BUFFER_BIT)
+      gl.uniform2f(uCanvasPx, bufW, bufH)
+      gl.uniform2f(uOrigin, x, y)
       gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, cols * rows)
+      gl.bindVertexArray(null)
+      gl.activeTexture(gl.TEXTURE0)
     }
 
-    const loop = (now: number) => {
-      if (disposed) return
-      raf = requestAnimationFrame(loop)
-      const dt = Math.min(100, now - lastNow)
-      lastNow = now
-      accum += dt
-      if (accum < FRAME_MS) return
-      accum -= FRAME_MS
-      if (accum > FRAME_MS) accum = 0
-      step()
-      draw()
-    }
-
-    const boot = async () => {
-      try {
-        const face = new FontFace(
-          'Gridular',
-          'url(/font/Gridular-Regular.otf) format("opentype")',
-        )
-        const loaded = await face.load()
-        document.fonts.add(loaded)
-      } catch (err) {
-        console.warn('Gridular font failed to load, falling back', err)
-      }
-      if (disposed) return
-
-      let layers: ImageData[]
-      try {
-        layers = rasterGlyphs()
-      } catch (err) {
-        console.error(err)
-        return
-      }
-      if (disposed) return
-
-      canvas = document.createElement('canvas')
-      canvas.style.cssText = 'display:block;width:100%;height:100%;'
-      canvas.setAttribute('aria-hidden', 'true')
-      host.appendChild(canvas)
-
-      gl = canvas.getContext('webgl2', {
-        alpha: true,
-        antialias: false,
-        depth: false,
-        stencil: false,
-        premultipliedAlpha: true,
-        preserveDrawingBuffer: false,
-        powerPreference: 'high-performance',
-        desynchronized: true,
-      })
-      if (!gl || !mosaicCtx) {
-        console.error('WebGL2 unavailable for glyph banner')
-        return
-      }
-      const context = gl
+    // Made in the page's context at the first frame, then again in a new one (lost then restored,
+    // or another page's): what was made in the previous one went with it.
+    const make = (context: WebGL2RenderingContext) => {
+      gl = context
+      program = null
+      mosaicW = 0
+      mosaicH = 0
+      cssW = 0
+      cssH = 0
 
       try {
         program = linkProgram(context)
@@ -751,6 +715,7 @@ export default function GlyphGridVideo({
       uBaseDraw = context.getUniformLocation(program, 'uBaseDraw')
       uRows = context.getUniformLocation(program, 'uRows')
       uCanvasPx = context.getUniformLocation(program, 'uCanvasPx')
+      uOrigin = context.getUniformLocation(program, 'uOrigin')
       const uGlyphs = context.getUniformLocation(program, 'uGlyphs')
       const uMosaic = context.getUniformLocation(program, 'uMosaic')
 
@@ -797,6 +762,7 @@ export default function GlyphGridVideo({
       context.texParameteri(context.TEXTURE_2D, context.TEXTURE_MAG_FILTER, context.LINEAR)
       context.texParameteri(context.TEXTURE_2D, context.TEXTURE_WRAP_S, context.CLAMP_TO_EDGE)
       context.texParameteri(context.TEXTURE_2D, context.TEXTURE_WRAP_T, context.CLAMP_TO_EDGE)
+      context.activeTexture(context.TEXTURE0)
 
       const quad = new Float32Array([
         -0.5, -0.5, 0, 0,
@@ -806,7 +772,7 @@ export default function GlyphGridVideo({
         0.5, -0.5, 1, 0,
         0.5, 0.5, 1, 1,
       ])
-      const quadBuf = context.createBuffer()
+      quadBuf = context.createBuffer()
       context.bindBuffer(context.ARRAY_BUFFER, quadBuf)
       context.bufferData(context.ARRAY_BUFFER, quad, context.STATIC_DRAW)
 
@@ -834,37 +800,84 @@ export default function GlyphGridVideo({
       context.useProgram(program)
       context.uniform1i(uGlyphs, 0)
       context.uniform1i(uMosaic, 1)
-      context.disable(context.DEPTH_TEST)
-      context.disable(context.CULL_FACE)
-      context.enable(context.BLEND)
-      context.blendFunc(context.ONE, context.ONE_MINUS_SRC_ALPHA)
-      context.clearColor(0, 0, 0, 0)
+    }
 
-      const w = host.clientWidth || 600
-      const h = host.clientHeight || 200
-      allocGrid(
-        Math.max(1, Math.round(w / cellSize)),
-        Math.max(1, Math.round(h / cellSize)),
-      )
-      resize()
+    // In each frame of the page's canvas (see Layer): stepped at 60 frames a second at most, still
+    // once the visitor has left the page alone (see idle), the page then drawing it as it is.
+    const layer: Layer = (context, now, [w, h, kx, ky, over], generation) => {
+      if (generation !== made) {
+        make(context)
+        made = generation
+      }
+      if (!program) return false
+      const box = host.getBoundingClientRect()
+      if (box.width <= 0 || box.height <= 0) return false
+      if (box.bottom <= -over || box.top >= h / ky - over || box.right <= 0 || box.left >= w / kx) return false
+      const pw = Math.max(1, Math.round(box.width * kx))
+      const ph = Math.max(1, Math.round(box.height * ky))
+      if (box.width !== cssW || box.height !== cssH || pw !== bufW || ph !== bufH) {
+        resize(box.width, box.height, pw, ph)
+      }
+      const still = idle()
+      if (still) videos.forEach((v) => v.pause())
+      else {
+        accum += Math.min(100, now - lastNow)
+        if (accum >= FRAME_MS) {
+          accum -= FRAME_MS
+          if (accum > FRAME_MS) accum = 0
+          step()
+          paintMosaic(false)
+        }
+      }
+      lastNow = now
+      draw(Math.round(box.left * kx), Math.round(h - (box.bottom + over) * ky))
+      // Drawn in the canvas's margins too, without asking for frames there.
+      return !still && box.bottom > 0 && box.top < h / ky - 2 * over
+    }
+
+    const boot = async () => {
+      try {
+        const face = new FontFace(
+          'Gridular',
+          'url(/font/Gridular-Regular.otf) format("opentype")',
+        )
+        const loaded = await face.load()
+        document.fonts.add(loaded)
+      } catch (err) {
+        console.warn('Gridular font failed to load, falling back', err)
+      }
+      if (disposed) return
+
+      try {
+        layers = rasterGlyphs()
+      } catch (err) {
+        console.error(err)
+        return
+      }
+      if (disposed) return
+      if (!mosaicCtx) {
+        console.error('2d context unavailable for glyph banner')
+        return
+      }
 
       window.addEventListener('pointermove', onPointer, { passive: true })
       window.addEventListener('keydown', onKey)
       document.addEventListener('visibilitychange', onVisibility)
-      resizeObserver = new ResizeObserver(() => resize())
-      resizeObserver.observe(host)
+      unwake = onWake(playVideos)
       intersectionObserver = new IntersectionObserver(([entry]) => {
         const visible = entry.isIntersecting
         if (!visible && entry.boundingClientRect.height > 0) {
           onScreen = false
-          stopLoop()
+          playVideos()
         } else if (visible) {
           onScreen = true
-          ensureLoop()
+          playVideos()
         }
       })
       intersectionObserver.observe(host)
-      ensureLoop()
+      lastNow = performance.now()
+      accum = FRAME_MS
+      remove = glass.add(layer)
     }
 
     void boot()
@@ -874,7 +887,7 @@ export default function GlyphGridVideo({
       if (readyTimeout) clearTimeout(readyTimeout)
       destroy()
     }
-  }, [cellSize, images, fallbackColor])
+  }, [cellSize, images, fallbackColor, glass])
 
   return (
     <>

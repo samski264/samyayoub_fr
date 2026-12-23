@@ -24,7 +24,7 @@ const nextConfig: NextConfig = {
     viewTransition: true,
   },
   // Dev server opened from a phone on the local network.
-  allowedDevOrigins: ["192.168.1.25"],
+  allowedDevOrigins: ["192.168.1.25", "10.0.0.199"],
   async rewrites() {
     return [
       {

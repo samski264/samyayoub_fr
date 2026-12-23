@@ -11,9 +11,12 @@ const colors = Object.fromEntries(
   Object.entries(DS).map(([name, value]) => [`--ds-${name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`, value]),
 ) as CSSProperties;
 
+// Preloaded on every page: Surt and IBM Plex Mono, which the home shows. The others are asked for by
+// the pages that show them, so that they do not hold back the rest of the page elsewhere.
 const rand = localFont({
   variable: "--font-rand",
   display: "swap",
+  preload: false,
   src: [
     { path: "./font/Rand-Regular.otf", weight: "400", style: "normal" },
     { path: "./font/Rand-Medium.otf", weight: "500", style: "normal" },
@@ -23,6 +26,7 @@ const rand = localFont({
 const gridular = localFont({
   variable: "--font-gridular",
   display: "swap",
+  preload: false,
   src: "./font/Gridular-Regular.otf",
   weight: "400",
   style: "normal",
@@ -39,6 +43,7 @@ const surt = localFont({
 const ibmPlexSerif = localFont({
   variable: "--font-ibm-plex-serif",
   display: "swap",
+  preload: false,
   src: [
     { path: "./font/IBMPlexSerif-BoldItalic.ttf", weight: "700", style: "italic" },
   ],

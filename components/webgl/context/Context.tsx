@@ -25,8 +25,9 @@ type Props = ComponentPropsWithoutRef<"div"> & {
   /** Live orb under the glass. */
   backdrop?: Orb | null;
   /**
-   * The page's single WebGL context: with a hosted orb as backdrop (see OrbBackdrop), the WebGL
-   * drawn below is drawn in this canvas, as layers over the orb (see useContextLayers).
+   * The page's single WebGL context: the WebGL drawn below is drawn in this canvas, as layers (see
+   * useContextLayers), over the orb when a hosted one is the backdrop (see OrbBackdrop), else over the
+   * page.
    */
   host?: boolean;
 };

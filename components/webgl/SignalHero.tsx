@@ -4,6 +4,7 @@ import { useEffect, useRef, type RefObject } from "react";
 import type { Orb } from "@/components/webgl/context/renderer";
 import { useContextLayers } from "@/components/webgl/context/Context";
 import { idle } from "@/components/webgl/context/idle";
+import { off } from "@/components/webgl/context/perf";
 import { ledPainter, type LedPainter } from "./ledPanel";
 import type { SchemaSettings } from "./controls/settings";
 
@@ -172,7 +173,7 @@ export default function SignalHero({
   const glass = useContextLayers();
 
   useEffect(() => {
-    if (!glass) return;
+    if (!glass || off("led")) return;
     // In the block's room when there is one, scrolling with the text; otherwise held on the screen.
     const room = slot;
     const still = matchMedia("(prefers-reduced-motion: reduce)");
@@ -314,7 +315,7 @@ export default function SignalHero({
     // Screened over the orb.
     let painter: LedPainter | null = null;
     let made = -1;
-    const remove = glass.add((gl, now, [w, h, kx, ky], generation) => {
+    const remove = glass.add((gl, now, [w, h, kx, ky, over], generation) => {
       const d = schemas(now);
       if (!d) return false;
       if (generation != made) {
@@ -323,7 +324,7 @@ export default function SignalHero({
       }
       // Their first cell's corner, from the canvas's bottom left.
       const x = d.left * kx;
-      const y = h - d.bottom * ky;
+      const y = h - (d.bottom + over) * ky;
       const [x0, y0] = [Math.floor(x), Math.floor(y)];
       const clip = [
         x0,

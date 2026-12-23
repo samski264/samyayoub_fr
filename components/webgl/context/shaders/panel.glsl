@@ -1,6 +1,6 @@
 #version 300 es
 // Expand the quad for the outer halo before applying the panel's CSS transform.
-// All in CSS px, y down. uBox: size, transform origin. uPos: layout box position in the viewport.
+// All in CSS px, y down. uBox: size, transform origin. uPos: layout box position on the canvas.
 precision highp float;
 uniform sampler2D uTex;
 uniform vec2 uResolution,uView;

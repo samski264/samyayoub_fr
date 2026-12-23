@@ -12,6 +12,8 @@
 
 # testing
 /coverage
+# raw results of the performance bench (perf/README.md)
+/perf/results/
 
 # next.js
 /.next/

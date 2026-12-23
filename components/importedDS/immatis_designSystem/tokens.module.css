@@ -78,6 +78,12 @@
   background: #ffffff;
 }
 
+/* Dans un Context, la bande est dessinée dans le canvas de la page, sous le contenu : le fond la
+   cacherait. Elle peint elle-même son fond blanc. */
+:global(.glass-root) .depot {
+  background: none;
+}
+
 .canvas {
   position: absolute;
   inset: 0;

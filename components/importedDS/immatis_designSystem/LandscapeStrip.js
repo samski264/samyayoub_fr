@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useId, useRef } from "react";
+import { useContextLayers } from "@/components/webgl/context/Context";
+import { idle } from "@/components/webgl/context/idle";
 import { gpsTune } from "./gpsTune";
 import { stepTune } from "./stepTune";
 import styles from "./css/LandscapeStrip.module.css";
@@ -123,6 +125,8 @@ uniform vec4 uRect[4];
 uniform float uRadius[4];
 uniform vec2 uVeil;
 uniform int uBlurOn;
+uniform vec4 uClip;
+uniform vec2 uCorner;
 in vec2 vUv;
 out vec4 outColor;
 
@@ -136,21 +140,33 @@ float frost(vec2 p, vec4 r, float rad) {
   return 1.0 - smoothstep(-0.75, 0.75, dist);
 }
 
+// Dans la boîte qui rogne la bande sur la page, coins arrondis (elliptiques) compris : 1 dedans.
+// Le scissor rogne déjà les côtés.
+float clipped(vec2 p) {
+  if (uCorner.x < 0.5 || uCorner.y < 0.5) return 1.0;
+  vec2 r = min(uCorner, uClip.zw * 0.5);
+  vec2 q = abs(p - (uClip.xy + uClip.zw * 0.5)) - (uClip.zw * 0.5 - r);
+  if (q.x <= 0.0 || q.y <= 0.0) return 1.0;
+  float dist = (length(q / r) - 1.0) * min(r.x, r.y);
+  return 1.0 - smoothstep(-0.5, 0.5, dist);
+}
+
+// En pixels du canvas de la page, depuis son coin haut gauche.
 void main() {
-  vec3 sharp = texture(uSharp, vUv).rgb;
-  if (uBlurOn == 0) {
-    outColor = vec4(sharp, 1.0);
-    return;
-  }
   vec2 p = vec2(gl_FragCoord.x, uResolution.y - gl_FragCoord.y);
-  float mask = 0.0;
-  if (uVeil.y > 0.0) mask = 1.0 - smoothstep(uVeil.x, max(uVeil.y, uVeil.x + 1.0), p.y);
-  mask = max(mask, frost(p, uRect[0], uRadius[0]));
-  mask = max(mask, frost(p, uRect[1], uRadius[1]));
-  mask = max(mask, frost(p, uRect[2], uRadius[2]));
-  mask = max(mask, frost(p, uRect[3], uRadius[3]));
-  vec3 blurred = texture(uBlur, vUv).rgb;
-  outColor = vec4(mix(sharp, blurred, clamp(mask, 0.0, 1.0)), 1.0);
+  vec3 color = texture(uSharp, vUv).rgb;
+  if (uBlurOn != 0) {
+    float mask = 0.0;
+    if (uVeil.y > 0.0) mask = 1.0 - smoothstep(uVeil.x, max(uVeil.y, uVeil.x + 1.0), p.y);
+    mask = max(mask, frost(p, uRect[0], uRadius[0]));
+    mask = max(mask, frost(p, uRect[1], uRadius[1]));
+    mask = max(mask, frost(p, uRect[2], uRadius[2]));
+    mask = max(mask, frost(p, uRect[3], uRadius[3]));
+    color = mix(color, texture(uBlur, vUv).rgb, clamp(mask, 0.0, 1.0));
+  }
+  // Alpha prémultiplié, comme le canvas de la page.
+  float a = clipped(p);
+  outColor = vec4(color * a, a);
 }`;
 
 // Position affichée d'une particule : sa tuile défile et boucle sur la longueur totale.
@@ -342,32 +358,31 @@ void main() {
 export default function LandscapeStrip({ motion = null, abstract = false }) {
   const arrowFillId = `arrowFill${useId().replace(/:/g, "")}`;
   const rootRef = useRef(null);
-  const canvasRef = useRef(null);
   const roadRef = useRef(null);
   const arrowRef = useRef(null);
   const svgRef = useRef(null);
   // `motion` est un ref stable tenu par RouteStage : la boucle lit flight / rush sans re-render
   const motionRef = useRef(motion);
   motionRef.current = motion;
+  // Le contexte WebGL unique de la page : la bande y est dessinée, sous le contenu. Aucune sans lui.
+  const glass = useContextLayers();
 
   useEffect(() => {
+    if (!glass) return;
     const settings = abstract ? ABSTRACT_SETTINGS : SETTINGS;
     const root = rootRef.current;
-    const canvas = canvasRef.current;
-    // Opaque : WindowServer copie la surface au lieu de la recomposer pixel par pixel.
-    // Le fond de page est blanc, les trous des glyphes aussi.
-    const gl = canvas.getContext("webgl2", {
-      alpha: false,
-      antialias: false,
-      depth: false,
-      stencil: false,
-    });
-    if (!gl) return;
-    const vao = gl.createVertexArray();
-    gl.bindVertexArray(vao);
+    // Ce qui rogne la bande sur la page : le premier ancêtre qui masque son débordement (la
+    // bannière, le dépôt), coins arrondis compris. Le canvas de la page, lui, ne rogne rien.
+    let clipper = root.parentElement;
+    while (clipper && getComputedStyle(clipper).overflow === "visible") clipper = clipper.parentElement;
+    let corner = [0, 0];
 
     let disposed = false;
-    let raf = 0;
+    let remove = () => {};
+    // Le contexte de la page, et sa génération (voir Layer) : la bande est refaite dans un nouveau.
+    let gl = null;
+    let made = -1;
+    let resized = true;
     let state = null;
     let scroll = 0;
     const cursor = { x: -1e4, y: -1e4 };
@@ -390,14 +405,18 @@ export default function LandscapeStrip({ motion = null, abstract = false }) {
       mouse.y = localY * sy;
     };
 
-    const simPrg = createProgram(gl, SIM_VS, DISCARD_FS, ["vGrow"]);
-    const drawPrg = createProgram(gl, DRAW_VS, GRADED_FS);
-    const tf = gl.createTransformFeedback();
-    const maxPointSize = gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE)[1];
+    // Fait dans le contexte de la page, à la première image, puis de nouveau dans un contexte
+    // nouveau (perdu puis rendu, ou une autre page) : ce qui était fait dans le précédent est parti
+    // avec lui.
+    let vao, simPrg, drawPrg, tf, maxPointSize, simU, drawU;
+    let blurPrg, presentPrg, blitVao, blurU, presentU, roadTex;
+    let glyphs = null;
+    let scene = null;
+    let blurA = null;
+    let blurB = null;
 
     // Atlas ASCII rasterisé à ATLAS_SCALE x la taille device du glyphe (mipmaps : la taille
     // de base tombe sur un niveau exact, les glyphes grossis restent nets), régénéré au besoin
-    let glyphs = null;
     const ensureGlyphs = (px) => {
       const size = Math.max(2, Math.round(px));
       const ramp = settings.glyphs || "";
@@ -409,29 +428,52 @@ export default function LandscapeStrip({ motion = null, abstract = false }) {
 
     const uniforms = (prg, names) =>
       Object.fromEntries(names.map((n) => [n, gl.getUniformLocation(prg, n)]));
-    const simU = uniforms(simPrg, [
-      "mouse", "power", "arrow", "dt", "scroll", "loopLength", "pitch", "roadTex",
-    ]);
-    const drawU = uniforms(drawPrg, [
-      "resolution", "pointSize", "growAmount", "maxPointSize", "scroll", "loopLength", "pitch",
-      "uAscii", "uAsciiInvert", "uGlyphs", "uGlyphCount", "uFlight", "uGps", "uArrow", "uHeading",
-      "uBack", "uHorizon", "uAnchor", "uFill", "uRelief", "uRise0", "uRise1", "uNear", "uRef", "roadTex",
-      "uMouse", "uHover", "uTime", "uReach", "uCore", "uRippleFreq", "uRippleSpeed", "uRippleAmp", "uSwirl", "uGrow",
-      ...GRADE_UNIFORMS,
-    ]);
 
-    const blurPrg = createProgram(gl, BLIT_VS, BLUR_FS);
-    const presentPrg = createProgram(gl, BLIT_VS, PRESENT_FS);
-    const blitVao = gl.createVertexArray();
-    const blurU = uniforms(blurPrg, ["uTex", "uTexel"]);
-    const presentU = uniforms(presentPrg, [
-      "uSharp", "uBlur", "uResolution", "uRect", "uRadius", "uVeil", "uBlurOn",
-    ]);
-    gl.useProgram(blurPrg);
-    gl.uniform1i(blurU.uTex, 1);
-    gl.useProgram(presentPrg);
-    gl.uniform1i(presentU.uSharp, 1);
-    gl.uniform1i(presentU.uBlur, 3);
+    const make = (context) => {
+      gl = context;
+      state = glyphs = scene = blurA = blurB = null;
+      resized = true;
+      vao = gl.createVertexArray();
+      simPrg = createProgram(gl, SIM_VS, DISCARD_FS, ["vGrow"]);
+      drawPrg = createProgram(gl, DRAW_VS, GRADED_FS);
+      tf = gl.createTransformFeedback();
+      maxPointSize = gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE)[1];
+      simU = uniforms(simPrg, [
+        "mouse", "power", "arrow", "dt", "scroll", "loopLength", "pitch", "roadTex",
+      ]);
+      drawU = uniforms(drawPrg, [
+        "resolution", "pointSize", "growAmount", "maxPointSize", "scroll", "loopLength", "pitch",
+        "uAscii", "uAsciiInvert", "uGlyphs", "uGlyphCount", "uFlight", "uGps", "uArrow", "uHeading",
+        "uBack", "uHorizon", "uAnchor", "uFill", "uRelief", "uRise0", "uRise1", "uNear", "uRef", "roadTex",
+        "uMouse", "uHover", "uTime", "uReach", "uCore", "uRippleFreq", "uRippleSpeed", "uRippleAmp", "uSwirl", "uGrow",
+        ...GRADE_UNIFORMS,
+      ]);
+
+      blurPrg = createProgram(gl, BLIT_VS, BLUR_FS);
+      presentPrg = createProgram(gl, BLIT_VS, PRESENT_FS);
+      blitVao = gl.createVertexArray();
+      blurU = uniforms(blurPrg, ["uTex", "uTexel"]);
+      presentU = uniforms(presentPrg, [
+        "uSharp", "uBlur", "uResolution", "uRect", "uRadius", "uVeil", "uBlurOn", "uClip", "uCorner",
+      ]);
+      gl.useProgram(blurPrg);
+      gl.uniform1i(blurU.uTex, 1);
+      gl.useProgram(presentPrg);
+      gl.uniform1i(presentU.uSharp, 1);
+      gl.uniform1i(presentU.uBlur, 3);
+
+      roadTex = gl.createTexture();
+      gl.activeTexture(gl.TEXTURE2);
+      gl.bindTexture(gl.TEXTURE_2D, roadTex);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.useProgram(simPrg);
+      gl.uniform1i(simU.roadTex, 2);
+      gl.useProgram(drawPrg);
+      gl.uniform1i(drawU.roadTex, 2);
+    };
 
     const makeTarget = (w, h) => {
       const tex = gl.createTexture();
@@ -452,9 +494,6 @@ export default function LandscapeStrip({ motion = null, abstract = false }) {
       gl.deleteTexture(target.tex);
       gl.deleteFramebuffer(target.fbo);
     };
-    let scene = null;
-    let blurA = null;
-    let blurB = null;
     const ensureTargets = (w, h) => {
       if (!scene || scene.w !== w || scene.h !== h) {
         dropTarget(scene);
@@ -472,13 +511,15 @@ export default function LandscapeStrip({ motion = null, abstract = false }) {
     const rectData = new Float32Array(16);
     const radData = new Float32Array(4);
 
-    // Le flou des vitres et du haut de bande est peint ici. WindowServer ne reçoit
-    // qu'une surface opaque, sans backdrop-filter à recalculer à chaque image.
-    const present = (view, live) => {
-      const w = canvas.width;
-      const h = canvas.height;
-      const sx = view.width > 0 ? w / view.width : 1;
-      const sy = view.height > 0 ? h / view.height : 1;
+    // Le flou des vitres et du haut de bande est peint ici, sans backdrop-filter à recalculer à
+    // chaque image. Puis la scène, dans le canvas de la page (`w` × `h` pixels, `kx` × `ky` par
+    // px CSS) : à la place de la bande, rognée comme la page la rogne (`seen` en est la part
+    // visible, `edge` la boîte qui rogne, en px CSS de la fenêtre). Le flou n'est refait que pour
+    // une scène nouvelle (`fresh`).
+    let blurred = false;
+    const present = (view, live, [w, h, kx, ky, over], seen, edge, fresh) => {
+      // Pixels de la scène par px CSS : le flou garde son rayon.
+      const sy = view.height > 0 ? scene.h / view.height : 1;
       let count = 0;
       for (const node of document.querySelectorAll("[data-frost]")) {
         if (count >= 4) break;
@@ -493,11 +534,11 @@ export default function LandscapeStrip({ motion = null, abstract = false }) {
           continue;
         }
         const i = count * 4;
-        rectData[i] = (box.left - view.left) * sx;
-        rectData[i + 1] = (box.top - view.top) * sy;
-        rectData[i + 2] = box.width * sx;
-        rectData[i + 3] = box.height * sy;
-        radData[count] = (parseFloat(getComputedStyle(node).borderTopLeftRadius) || 0) * sx;
+        rectData[i] = box.left * kx;
+        rectData[i + 1] = (box.top + over) * ky;
+        rectData[i + 2] = box.width * kx;
+        rectData[i + 3] = box.height * ky;
+        radData[count] = (parseFloat(getComputedStyle(node).borderTopLeftRadius) || 0) * kx;
         count += 1;
       }
       for (let i = count; i < 4; i += 1) {
@@ -509,29 +550,41 @@ export default function LandscapeStrip({ motion = null, abstract = false }) {
       if ((live?.veil ?? 0) > 0.5) {
         const raw = 220 + ((window.innerWidth - 390) * 297) / 1338;
         const veilH = Math.min(517, Math.max(200, raw));
-        veilSolid = (veilH * 0.35 - view.top) * sy;
-        veilGone = (veilH * 0.97 - view.top) * sy;
+        veilSolid = (veilH * 0.35 + over) * ky;
+        veilGone = (veilH * 0.97 + over) * ky;
       }
-      const blurOn = count > 0 || veilGone > 0;
+      const blurOn = count > 0 || veilGone > (view.top + over) * ky;
       gl.bindVertexArray(blitVao);
       gl.disable(gl.BLEND);
-      if (blurOn) {
+      if (fresh) blurred = false;
+      if (blurOn && !blurred) {
+        blurred = true;
         const sigma = FROST_SIGMA * sy;
         gl.useProgram(blurPrg);
         gl.activeTexture(gl.TEXTURE1);
         gl.bindFramebuffer(gl.FRAMEBUFFER, blurA.fbo);
         gl.bindTexture(gl.TEXTURE_2D, scene.tex);
         gl.viewport(0, 0, blurA.w, blurA.h);
-        gl.uniform2f(blurU.uTexel, sigma / w, 0);
+        gl.uniform2f(blurU.uTexel, sigma / scene.w, 0);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
         gl.bindFramebuffer(gl.FRAMEBUFFER, blurB.fbo);
         gl.bindTexture(gl.TEXTURE_2D, blurA.tex);
         gl.viewport(0, 0, blurB.w, blurB.h);
-        gl.uniform2f(blurU.uTexel, 0, sigma / h);
+        gl.uniform2f(blurU.uTexel, 0, sigma / scene.h);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
       }
+      // La boîte de la bande et sa part visible, depuis le coin bas gauche du canvas.
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-      gl.viewport(0, 0, w, h);
+      gl.viewport(
+        Math.round(view.left * kx),
+        Math.round(h - (view.bottom + over) * ky),
+        Math.round(view.width * kx),
+        Math.round(view.height * ky)
+      );
+      const x0 = Math.floor(seen[0] * kx);
+      const y0 = Math.floor(h - (seen[3] + over) * ky);
+      gl.enable(gl.SCISSOR_TEST);
+      gl.scissor(x0, y0, Math.ceil(seen[2] * kx) - x0, Math.ceil(h - (seen[1] + over) * ky) - y0);
       gl.useProgram(presentPrg);
       gl.activeTexture(gl.TEXTURE1);
       gl.bindTexture(gl.TEXTURE_2D, scene.tex);
@@ -544,32 +597,33 @@ export default function LandscapeStrip({ motion = null, abstract = false }) {
       gl.uniform1fv(presentU.uRadius, radData);
       gl.uniform2f(presentU.uVeil, veilSolid, veilGone);
       gl.uniform1i(presentU.uBlurOn, blurOn ? 1 : 0);
+      gl.uniform4f(presentU.uClip, edge.left * kx, (edge.top + over) * ky, edge.width * kx, edge.height * ky);
+      gl.uniform2f(presentU.uCorner, corner[0] * kx, corner[1] * ky);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
-      gl.bindVertexArray(vao);
-      gl.enable(gl.BLEND);
-      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     };
-
-    const roadTex = gl.createTexture();
-    gl.activeTexture(gl.TEXTURE2);
-    gl.bindTexture(gl.TEXTURE_2D, roadTex);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    gl.useProgram(simPrg);
-    gl.uniform1i(simU.roadTex, 2);
-    gl.useProgram(drawPrg);
-    gl.uniform1i(drawU.roadTex, 2);
-
-    // Alpha prémultiplié (glyphes ASCII) ; sans effet sur les points opaques
-    gl.enable(gl.BLEND);
-    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
     const destroyState = () => {
       if (!state) return;
       [state.homeBuf, state.colorBuf, state.offsetBuf, ...state.grow].forEach((b) => gl.deleteBuffer(b));
       state = null;
+    };
+
+    // Rend au contexte de la page ce que la bande y a fait, s'il vit encore.
+    const drop = () => {
+      if (!gl || gl.isContextLost()) return;
+      destroyState();
+      if (glyphs) gl.deleteTexture(glyphs.tex);
+      gl.deleteTexture(roadTex);
+      gl.deleteTransformFeedback(tf);
+      gl.deleteProgram(simPrg);
+      gl.deleteProgram(drawPrg);
+      gl.deleteProgram(blurPrg);
+      gl.deleteProgram(presentPrg);
+      dropTarget(scene);
+      dropTarget(blurA);
+      dropTarget(blurB);
+      gl.deleteVertexArray(vao);
+      gl.deleteVertexArray(blitVao);
     };
 
     let assignment = [];
@@ -581,14 +635,13 @@ export default function LandscapeStrip({ motion = null, abstract = false }) {
       if (width < 2 || height < 2) return;
       const prev = state;
       destroyState();
-      // Écran rétina : le buffer en dpr 2 quadruple les pixels peints à chaque image.
-      // Le canvas CSS reste à la taille de la bande, le navigateur l'agrandit.
+      // Écran rétina : la scène en dpr 2 quadruplerait les pixels peints à chaque image. Elle
+      // reste à la taille de la bande, le canvas de la page l'agrandit.
       const dpr = 1;
-      // Changer canvas.width réinitialise l'état GL (blend, viewport) : on le restaure après.
-      canvas.width = Math.round(width * dpr);
-      canvas.height = Math.round(height * dpr);
-      gl.enable(gl.BLEND);
-      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      if (clipper) {
+        const [rx = 0, ry = rx] = getComputedStyle(clipper).borderTopLeftRadius.split(" ").map(parseFloat);
+        corner = [rx, ry];
+      }
 
       // Tuiles carrées de la hauteur de la bande, assez nombreuses pour couvrir la largeur + 1
       const tile = height;
@@ -670,6 +723,8 @@ export default function LandscapeStrip({ motion = null, abstract = false }) {
         cell: s,
         pointSize,
         resolution: [width, height],
+        // La scène hors écran, en pixels.
+        pixels: [Math.round(width * dpr), Math.round(height * dpr)],
         dense,
         homeBuf: createVBO(gl, home),
         colorBuf: createVBO(gl, color),
@@ -966,47 +1021,11 @@ export default function LandscapeStrip({ motion = null, abstract = false }) {
       gl.bufferSubData(gl.ARRAY_BUFFER, 0, state.offset);
     }
 
-    const frame = (now) => {
-      raf = requestAnimationFrame(frame);
-      const live = motionRef.current?.current;
-      if (gpsTune.permanent && live) {
-        live.gps = gpsTune.gps;
-        live.rush = gpsTune.rush;
-        live.flight = 0;
-        live.detail = gpsTune.dense;
-        live.interactive = gpsTune.gps < 0.04;
-        live.held = true;
-      } else if (live?.held) {
-        live.gps = 0;
-        live.rush = 1;
-        live.flight = 0;
-        live.detail = false;
-        live.interactive = true;
-        live.held = false;
-      }
-      if (live?.target && images) {
-        const target = live.target;
-        live.target = null;
-        const dense = !!live.detail;
-        if (
-          !state ||
-          Math.abs(target.w - state.resolution[0]) > 1 ||
-          Math.abs(target.h - state.resolution[1]) > 1 ||
-          dense !== !!state.dense
-        ) {
-          build(images, target, dense);
-        }
-      } else if (state && images && !!live?.detail !== !!state.dense) {
-        build(images, { w: state.resolution[0], h: state.resolution[1] }, !!live.detail);
-      }
-      if (!state) return;
-      const view = root.getBoundingClientRect();
-      if (view.width < 2 || view.height < 2) return;
-      syncPointer();
-      const gpsNow = live?.gps ?? 0;
-      if (gpsNow < 0.02 && mouse.power < 0.05 && contacts.size === 0 && now - last < 32) return;
+    // Un pas de la bande : sa simulation, puis sa scène hors écran.
+    const advance = (now, live) => {
       const dt = Math.min((now - last) / 1000, 0.05);
       last = now;
+      gl.bindVertexArray(vao);
       const flight = live?.flight ?? 0;
       const rush = live?.rush ?? 1;
       const gps = live?.gps ?? 0;
@@ -1048,9 +1067,8 @@ export default function LandscapeStrip({ motion = null, abstract = false }) {
       gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER, 0, null);
       gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK, null);
 
-      // Rendu hors écran. Le fond est blanc : avec un canvas opaque, WindowServer
-      // n'a plus à mélanger la surface avec la page à chaque image.
-      ensureTargets(canvas.width, canvas.height);
+      // Rendu hors écran, sur fond blanc.
+      ensureTargets(state.pixels[0], state.pixels[1]);
       gl.activeTexture(gl.TEXTURE1);
       gl.bindTexture(gl.TEXTURE_2D, null);
       gl.activeTexture(gl.TEXTURE2);
@@ -1110,10 +1128,78 @@ export default function LandscapeStrip({ motion = null, abstract = false }) {
       gl.enableVertexAttribArray(4);
       gl.vertexAttribPointer(4, 2, gl.FLOAT, false, 0, 0);
       gl.drawArrays(gl.POINTS, 0, state.count);
-      present(view, live);
+      shot = state;
 
       if (mouse.power > 0.02 || contacts.size) stirLandscape(dt);
       updateRoad(gps, arrow);
+    };
+
+    // La bande, dans chaque image du canvas de la page (voir Layer). Elle avance à 30 images/s,
+    // à chaque image quand le pointeur ou la vue GPS la travaille, et s'arrête quand le visiteur
+    // laisse la page (voir idle) : la page la redessine alors telle quelle.
+    let shot = null;
+    const layer = (context, now, [w, h, kx, ky, over], generation) => {
+      if (generation !== made) {
+        make(context);
+        made = generation;
+        shot = null;
+      }
+      const live = motionRef.current?.current;
+      if (gpsTune.permanent && live) {
+        live.gps = gpsTune.gps;
+        live.rush = gpsTune.rush;
+        live.flight = 0;
+        live.detail = gpsTune.dense;
+        live.interactive = gpsTune.gps < 0.04;
+        live.held = true;
+      } else if (live?.held) {
+        live.gps = 0;
+        live.rush = 1;
+        live.flight = 0;
+        live.detail = false;
+        live.interactive = true;
+        live.held = false;
+      }
+      if (resized && images) {
+        resized = false;
+        build(images, null, !!live?.detail);
+      }
+      if (live?.target && images) {
+        const target = live.target;
+        live.target = null;
+        const dense = !!live.detail;
+        if (
+          !state ||
+          Math.abs(target.w - state.resolution[0]) > 1 ||
+          Math.abs(target.h - state.resolution[1]) > 1 ||
+          dense !== !!state.dense
+        ) {
+          build(images, target, dense);
+        }
+      } else if (state && images && !!live?.detail !== !!state.dense) {
+        build(images, { w: state.resolution[0], h: state.resolution[1] }, !!live.detail);
+      }
+      if (!state) return false;
+      const view = root.getBoundingClientRect();
+      if (view.width < 2 || view.height < 2) return false;
+      // Sa part visible : dans la boîte qui la rogne, et dans le canvas.
+      const edge = clipper ? clipper.getBoundingClientRect() : view;
+      const left = Math.max(view.left, edge.left, 0);
+      const top = Math.max(view.top, edge.top, -over);
+      const right = Math.min(view.right, edge.right, w / kx);
+      const bottom = Math.min(view.bottom, edge.bottom, h / ky - over);
+      if (right <= left || bottom <= top) return false;
+      syncPointer();
+      const gps = live?.gps ?? 0;
+      const busy = gps >= 0.02 || mouse.power >= 0.05 || contacts.size > 0;
+      const still = idle();
+      const fresh = shot !== state || (!still && (busy || now - last >= 32));
+      if (fresh) advance(now, live);
+      present(view, live, [w, h, kx, ky, over], [left, top, right, bottom], edge, fresh);
+      gl.bindVertexArray(null);
+      gl.activeTexture(gl.TEXTURE0);
+      // Le canvas dépasse l’écran de `over` en haut et en bas : dessinée là aussi, sans y réclamer d’images.
+      return !still && bottom > 0 && top < h / ky - 2 * over;
     };
 
     // Écoute au niveau de la fenêtre : la zone de dépôt, le voile flouté et les textes passent
@@ -1130,39 +1216,27 @@ export default function LandscapeStrip({ motion = null, abstract = false }) {
       mouse.inside = false;
     };
 
-    const onResize = () => images && build(images, null, !!motionRef.current?.current?.detail);
+    // Refaite à la taille de la bande à sa prochaine image.
+    const onResize = () => (resized = true);
 
     Promise.all(LANDSCAPES.map(loadImage)).then((imgs) => {
       if (disposed) return;
       images = imgs;
-      build(images);
       window.addEventListener("pointermove", onMove);
       document.documentElement.addEventListener("pointerleave", onLeave);
       window.addEventListener("resize", onResize);
-      raf = requestAnimationFrame(frame);
+      remove = glass.add(layer);
     });
 
     return () => {
       disposed = true;
-      cancelAnimationFrame(raf);
+      remove();
       window.removeEventListener("pointermove", onMove);
       document.documentElement.removeEventListener("pointerleave", onLeave);
       window.removeEventListener("resize", onResize);
-      destroyState();
-      if (glyphs) gl.deleteTexture(glyphs.tex);
-      gl.deleteTexture(roadTex);
-      gl.deleteTransformFeedback(tf);
-      gl.deleteProgram(simPrg);
-      gl.deleteProgram(drawPrg);
-      gl.deleteProgram(blurPrg);
-      gl.deleteProgram(presentPrg);
-      dropTarget(scene);
-      dropTarget(blurA);
-      dropTarget(blurB);
-      gl.deleteVertexArray(vao);
-      gl.deleteVertexArray(blitVao);
+      drop();
     };
-  }, [abstract]);
+  }, [abstract, glass]);
 
   return (
     <div
@@ -1174,7 +1248,6 @@ export default function LandscapeStrip({ motion = null, abstract = false }) {
         "--arrow-light": lighten(SETTINGS.arrow, 0.45),
       }}
     >
-      <canvas ref={canvasRef} className={styles.layer} />
       {abstract ? null : (
       <svg ref={svgRef} className={styles.layer} aria-hidden="true">
         <path ref={roadRef} className={styles.road} />
