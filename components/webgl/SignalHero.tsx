@@ -317,7 +317,7 @@ export default function SignalHero({
     // Screened over the orb.
     let painter: LedPainter | null = null;
     let made = -1;
-    const remove = glass.add((gl, now, [w, h, kx, ky], generation) => {
+    const remove = glass.add((gl, now, [w, h, kx, ky, over], generation) => {
       const d = schemas(now);
       if (!d) return false;
       if (generation != made) {
@@ -326,7 +326,7 @@ export default function SignalHero({
       }
       // Their first cell's corner, from the canvas's bottom left.
       const x = d.left * kx;
-      const y = h - d.bottom * ky;
+      const y = h - (d.bottom + over) * ky;
       const [x0, y0] = [Math.floor(x), Math.floor(y)];
       const clip = [
         x0,

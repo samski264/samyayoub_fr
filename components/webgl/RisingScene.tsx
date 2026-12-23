@@ -75,8 +75,8 @@ export default function RisingScene({ children }: Props) {
   const tune = useSettings().rise;
   // Scroll, in screen heights, and the screen's width / height (rise mode).
   const [view, setView] = useState({ scroll: 0, aspect: 16 / 10 });
-  // The orb, and how far its turn to the end is (0..1).
-  const [orb, end] = useMemo<[OrbSettings, number]>(() => {
+  // The orb, how far its turn to the end is (0..1), and whether the top of the screen is still dark.
+  const [orb, end, dark] = useMemo<[OrbSettings, number, boolean]>(() => {
     // How far the tiles are shifted along the band, each way.
     const shift = (tune.columns + tune.scatter) / 2;
     // From under the screen, its highest tiles too, until the band's arched edges and its lowest
@@ -156,7 +156,8 @@ export default function RisingScene({ children }: Props) {
       // Going back up the page, the light flows back from the orb.
       meshLightScroll: view.scroll,
     };
-    return [settings, end];
+    // Dark until the band's highest tiles reach the top of the screen.
+    return [settings, end, start > shift];
   }, [tune, view]);
   const pointer = useOrbPointer();
   const endPointer = useMemo(
@@ -164,6 +165,16 @@ export default function RisingScene({ children }: Props) {
     [pointer, end],
   );
   const glassSettings = useMemo(() => glass(tune), [tune]);
+
+  // The dark behind the page too, while the orb draws it at the top of the screen: Safari gives the
+  // strip of its status bar, and what shows past the top of the page, that colour.
+  useEffect(() => {
+    if (!dark || !backdrop) return;
+    document.documentElement.style.backgroundColor = tune.bg;
+    return () => {
+      document.documentElement.style.backgroundColor = "";
+    };
+  }, [dark, backdrop, tune.bg]);
 
   useEffect(() => {
     let raf = 0;
@@ -191,7 +202,8 @@ export default function RisingScene({ children }: Props) {
       settings={glassSettings}
       backdrop={backdrop}
       host
-      className={styles.page}
+      // glass-scroll: the panels' scroll-driven entry, which also keeps Safari's scroll position fresh (see glass.css).
+      className={`${styles.page} glass-scroll`}
       style={{ background: tune.page }}
     >
       {children({

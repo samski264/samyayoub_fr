@@ -6,6 +6,8 @@ import { idleAfter, lab } from "../lab";
  * The renderer's frames past the idle threshold (none expected but the last one), the rAF loops
  * still asked for then, and the wake: from the input to the first frame drawn after it. Again on
  * the cards.
+ * Held: at rest, one frame at most and no loop left, as the page stops drawing 10 s after the last
+ * input; awake within 100 ms, under which an answer feels immediate.
  */
 
 /** Frames drawn past the threshold, and the wake (see the step `repos`). */
@@ -25,7 +27,8 @@ const idle = (data: StepData): Values => {
 /** Touches the page at the middle of `selector`'s element: the pointer brought there, or a finger. */
 async function touch(bench: Bench, selector: string) {
   const r = await bench.page.locator(selector).first().boundingBox();
-  const [x, y] = [r!.x + r!.width / 2, r!.y + Math.min(r!.height / 2, 40)];
+  // On the screen, where the element begins above it.
+  const [x, y] = [r!.x + r!.width / 2, Math.max(r!.y, 0) + Math.min(r!.height / 2, 40)];
   if (bench.profile.mouse) await bench.page.mouse.move(x, y, { steps: 5 });
   else await bench.page.touchscreen.tap(x, y);
 }
@@ -56,7 +59,7 @@ test("repos", async ({ bench }) => {
         await bench.page.waitForTimeout(1000);
       },
       // The rAF clock would keep the browser making frames: what is counted here is the renderer's.
-      { raf: false, summarize: idle },
+      { raf: false, summarize: idle, limits: { framesAfterIdle: { max: 1 }, loops: { max: 0 }, wake: { max: 100 } } },
     );
   }
 });

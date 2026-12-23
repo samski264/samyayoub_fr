@@ -1,6 +1,6 @@
 # Diagnostic du scroll sur Safari iOS
 
-Cette page couvre la partie 3 du plan : le premier diagnostic, sur l'iPhone réel. **La cadence et l'alignement se mesurent séparément** : une page peut défiler régulièrement avec un effet en retard. Le banc Playwright ([README.md](README.md)) ne remplace pas cette étape. Son WebKit tourne sur le Mac, sans doigt ni barre Safari.
+Cette page couvre la partie 3 du plan : le premier diagnostic, sur l'iPhone réel. **La cadence et l'alignement se mesurent séparément** : une page peut défiler régulièrement avec un effet en retard. Le banc ([README.md](README.md)) ne remplace pas cette étape. Son WebKit tourne sur le Mac, sans doigt ni barre Safari. Son projet `safari-mobile` rejoue les parcours au doigt dans le vrai Safari, mais sur le simulateur, avec le GPU du Mac.
 
 ## Préparer
 
@@ -78,7 +78,7 @@ pbpaste > perf/results/<label>/iphone-<modèle>/scroll/descente/1.json
 npm run perf:report -- perf/results/<label>
 ```
 
-Le rapport en tire `frames.align.*`, `sync.*` (de la lecture du scroll à la première image qui dessine la lumière correspondante), `frames.cpu.*` et `frames.gpu.*`. Ces dernières valent « indisponible » si Safari n'expose pas de minuteur GPU. La cadence se lit dans la vue Frames de Timelines.
+Le rapport en tire `frames.align.*`, `sync.*` (de la lecture du scroll à la première image qui dessine la lumière correspondante), `scroll.*` (les positions de scroll reçues pendant que la page bouge), `frames.cpu.*` et `frames.gpu.*`. Ces dernières valent « indisponible » si Safari n'expose pas de minuteur GPU. La cadence se lit dans la vue Frames de Timelines.
 
 Pour regarder une image précise, depuis la console :
 
@@ -91,6 +91,7 @@ frames.filter((f) => f.vvh !== frames[0].vvh)             // les images pendant 
 Comment lire le résultat :
 
 - **La soumission tarde** (`sync` au-delà d'une image, ou `align` grand) : examiner la chaîne scroll → React → rendu. Commencer par l'écart entre une lecture (`scrolls[i].t`) et l'image qui dessine sa valeur (`frames[j].light`).
+- **Le fond saccade pendant le scroll** (`scroll.gap` bien au-delà d'une image, `scroll.stale` loin de 0) : Safari ne donne plus la position de la page à chaque image. Le canvas glisse alors avec la page, puis revient d'un coup, de `scroll.jump` px. `align` ne le voit pas : il est mesuré au moment du dessin. Sur le simulateur, cela arrive pendant que la barre Safari se replie ou se déplie (`vh` change d'une image à l'autre), pas pendant l'élan seul. À confirmer sur l'iPhone avec les deux passages de l'étape 1, avec et sans mouvement de la barre.
 - **La soumission est à jour mais le verre saute à l'écran** (`sync` d'environ une image, `align` proche de 0) : le retard vient de la composition du canvas ou de la barre Safari. Comparer `follow`, `vh` et `vvh` d'une image à l'autre pendant le saut.
 
 ## 5. Vidéo, en dernier recours
@@ -115,10 +116,13 @@ Noter le réglage dans [devices.md](devices.md). Rejouer le parcours, désactive
 
 ## Simulateur iOS
 
-Le simulateur de Xcode sert à vérifier, dans Safari, sur plusieurs formats et versions d'iOS :
+Le banc rejoue ses parcours dans le Safari du simulateur, au doigt : voir [Safari sur le simulateur iOS](README.md#safari-sur-le-simulateur-ios).
 
-- le rendu ;
-- la rotation (⌘← et ⌘→) ;
-- la barre Safari.
+```bash
+PERF_SIMULATOR="iPhone 17" npm run perf -- scroll
+npm run perf:report -- perf/results/<label>
+```
 
-Il atteint `http://localhost:3100/` directement. Web Inspector s'y branche aussi, par Développement → *Simulator*. Le simulateur utilise le matériel du Mac : **ses temps ne qualifient aucun modèle d'iPhone**.
+À la main, le simulateur sert aussi à vérifier le rendu, la rotation (⌘← et ⌘→) et la barre Safari sur plusieurs formats et versions d'iOS. Il atteint `http://localhost:3100/` directement. Web Inspector s'y branche par Développement → *Simulator*.
+
+Le simulateur utilise le matériel du Mac : **ses temps ne qualifient aucun modèle d'iPhone**. Ce qu'il montre du comportement de Safari (positions de scroll perdues, barre) reste à confirmer sur l'iPhone réel.

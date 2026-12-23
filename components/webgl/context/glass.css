@@ -21,6 +21,19 @@
   display: block;
 }
 
+/*
+ * Taller than the screen, by a margin above and below: between two frames the canvas goes with the
+ * page, and what a fast scroll then brings to the screen's edge is already drawn there. In whole
+ * px of the canvas and of its blur, whatever the screen's density.
+ */
+@supports (top: round(1px, 1px)) {
+  .glass-canvas {
+    --glass-over: round(20lvh, 8px);
+    top: calc(-1 * var(--glass-over));
+    height: calc(100lvh + 2 * var(--glass-over));
+  }
+}
+
 /* -1 entering from below, 0 in view, 1 leaving at the top. */
 @property --glass-scroll {
   syntax: "<number>";
@@ -70,23 +83,32 @@
 /*
  * Entry: from the moment the panel's top reaches the bottom edge until --glass-enter-end % of its
  * crossing of the viewport. Exit (opt-in): while it leaves at the top; later in the list, so it wins.
+ * With reduced motion it runs too and moves nothing: while a scroll-driven animation runs, Safari
+ * (iOS 27) goes on giving the page its scroll position at every frame as its bar folds.
  */
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .glass-scroll .glass-panel {
-      animation: glass-in linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover calc(var(--glass-enter-end, 20) * 1%);
-    }
+@supports (animation-timeline: view()) {
+  .glass-scroll .glass-panel {
+    animation: glass-in linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover calc(var(--glass-enter-end, 20) * 1%);
+  }
 
-    .glass-scroll.glass-scroll-out .glass-panel {
-      animation:
-        glass-in linear both,
-        glass-out linear forwards;
-      animation-timeline: view(), view();
-      animation-range:
-        entry 0% cover calc(var(--glass-enter-end, 20) * 1%),
-        exit 0% exit 100%;
+  .glass-scroll.glass-scroll-out .glass-panel {
+    animation:
+      glass-in linear both,
+      glass-out linear forwards;
+    animation-timeline: view(), view();
+    animation-range:
+      entry 0% cover calc(var(--glass-enter-end, 20) * 1%),
+      exit 0% exit 100%;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .glass-scroll .glass-panel {
+      --glass-enter-y: 0;
+      --glass-enter-rotate: 0;
+      --glass-enter-scale: 0;
+      --glass-enter-fade: 0;
     }
   }
 }

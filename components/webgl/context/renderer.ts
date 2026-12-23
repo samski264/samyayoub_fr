@@ -1476,17 +1476,17 @@ export type Renderer = {
 
 /**
  * Drawn on the canvas, over the glass, in each of its frames: given its context with the canvas
- * bound, the time (ms, as rAF gives it), the canvas's size in px and its px per client px along x
- * and y, and the context's generation, which changes when it is lost and restored: what was made
+ * bound, the time (ms, as rAF gives it), the canvas's size in px, its px per client px along x
+ * and y and the client px it reaches above the screen, and the context's generation, which changes when it is lost and restored: what was made
  * in it is to be made again. It may leave blending and the scissor test on.
  * Whether it wants another frame: not for its motion of its own while the visitor is away (see
  * idle), drawn still meanwhile; the renderer goes on when they come back. The canvas is over the screen whenever it draws: a client point
- * (x, y) is at (x × kx, (clientHeight − y) × ky) from its bottom left.
+ * (x, y) is at (x × kx, h − (y + over) × ky) from its bottom left.
  */
 export type Layer = (
   gl: WebGL2RenderingContext,
   now: number,
-  view: [w: number, h: number, kx: number, ky: number],
+  view: [w: number, h: number, kx: number, ky: number, over: number],
   generation: number,
 ) => boolean;
 
@@ -1563,9 +1563,12 @@ export function createRenderer(
   // The live orb drawn in this context, built on first use.
   let orbCopy: OrbPainter | null = null;
   // A hosted orb: its painter, built on first use, and its image at its own resolution, painted
-  // again only when it changes, from which the canvas and the blur are drawn.
+  // again only when it changes, from which the canvas and the blur are drawn. With the canvas's
+  // margins, that image is `orbT` with its first and last rows drawn out over them, the orb itself
+  // painted in `orbIn`.
   let orbPaint: OrbPainter | null = null;
   let orbT: Target | null = null;
+  let orbIn: Target | null = null;
   let orbSize = [0, 0];
   let orbDirty = true;
   // Whether the orb wants frames, as its last step said.
@@ -1592,6 +1595,8 @@ export function createRenderer(
   let lastSig = "";
   // Device-pixel size of the canvas box and its real DPR, from the ResizeObserver.
   let box = [0, 0, 1];
+  // Client px the canvas reaches above the screen, and as many below (see glass.css).
+  let over = 0;
   const liquids = new Map<Element, Liquid>();
   let hovered: Element | null = null;
   // Pointer: last x, y, time (ms), smoothed velocity x, y (CSS px/s).
@@ -1621,7 +1626,7 @@ export function createRenderer(
     down = program(DOWN);
     blur = program(GLASS_BLUR);
     panel = program(PANEL, PANEL_VERT);
-    orbCopy = orbPaint = orbT = null;
+    orbCopy = orbPaint = orbT = orbIn = null;
     orbDirty = true;
     blurred = -1;
     generation = ++generations;
@@ -1745,7 +1750,7 @@ export function createRenderer(
     let sig = "";
     for (const [el, r] of panels) {
       const b = el.getBoundingClientRect();
-      if (b.bottom < 0 || b.top > ch || b.right < 0 || b.left > cw) continue;
+      if (b.bottom < -over || b.top > ch - over || b.right < 0 || b.left > cw) continue;
       const [cs, m, x, y, ox, oy] = place(el);
       const merge = parseFloat(cs.getPropertyValue("--orb-merge")) || 0;
       sig += cs.transform + cs.opacity + merge;
@@ -1802,25 +1807,37 @@ export function createRenderer(
       // Painted again only when it has changed, at its own resolution; sharp over the whole
       // canvas, and the source of the blur under the glass.
       const f = live!.frame();
-      if (!orbT || orbSize[0] != f.w || orbSize[1] != f.h) {
-        if (orbT) {
-          gl.deleteFramebuffer(orbT[0]);
-          gl.deleteTexture(orbT[1]);
-        }
-        orbT = fbo(gl, f.w, f.h);
-        orbSize = [f.w, f.h];
+      // The canvas's margin at the orb's resolution, and its image's height with both.
+      const my = Math.round((over * f.h) / (ch - 2 * over));
+      const fh = f.h + 2 * my;
+      if (!orbT || orbSize[0] != f.w || orbSize[1] != fh) {
+        for (const t of new Set([orbT, orbIn]))
+          if (t) {
+            gl.deleteFramebuffer(t[0]);
+            gl.deleteTexture(t[1]);
+          }
+        orbT = fbo(gl, f.w, fh);
+        orbIn = my ? fbo(gl, f.w, f.h) : orbT;
+        orbSize = [f.w, fh];
         orbDirty = true;
         blurred = -1;
       }
       if (orbDirty) {
         orbPaint ??= orbPainter(gl);
-        orbPaint.paint(f, orbT[0], f.w, f.h);
+        orbPaint.paint(f, orbIn![0], f.w, f.h);
+        if (my) {
+          gl.bindFramebuffer(gl.READ_FRAMEBUFFER, orbIn![0]);
+          gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, orbT[0]);
+          gl.blitFramebuffer(0, 0, f.w, f.h, 0, my, f.w, my + f.h, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+          gl.blitFramebuffer(0, 0, f.w, 1, 0, 0, f.w, my, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+          gl.blitFramebuffer(0, f.h - 1, f.w, f.h, 0, my + f.h, f.w, fh, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+        }
         orbDirty = false;
         painted = true;
       }
       gl.bindFramebuffer(gl.READ_FRAMEBUFFER, orbT[0]);
       gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);
-      gl.blitFramebuffer(0, 0, f.w, f.h, 0, 0, w, h, gl.COLOR_BUFFER_BIT, f.w == w && f.h == h ? gl.NEAREST : gl.LINEAR);
+      gl.blitFramebuffer(0, 0, f.w, fh, 0, 0, w, h, gl.COLOR_BUFFER_BIT, f.w == w && fh == h ? gl.NEAREST : gl.LINEAR);
       blurAgain = quads.length > 0 && f.version != blurred;
       if (blurAgain) {
         pass(down, orbT, a, qw, qh);
@@ -1833,7 +1850,7 @@ export function createRenderer(
       const qx = qw / cw;
       const qy = qh / ch;
       orbCopy ??= orbPainter(gl, true);
-      orbCopy.paint(live.frame(), a[0], qw, qh, [r.left * qx, (ch - r.bottom) * qy, r.width * qx, r.height * qy], pageColor);
+      orbCopy.paint(live.frame(), a[0], qw, qh, [r.left * qx, (ch - over - r.bottom) * qy, r.width * qx, r.height * qy], pageColor);
     }
 
     if (quads.length) {
@@ -1865,7 +1882,7 @@ export function createRenderer(
           gl.enable(gl.SCISSOR_TEST);
           gl.scissor(
             Math.floor(bb.left * kx) - 1,
-            Math.floor((ch - bb.bottom) * ky) - 1,
+            Math.floor((ch - over - bb.bottom) * ky) - 1,
             Math.ceil(bb.width * kx) + 2,
             Math.ceil(bb.height * ky) + 2,
           );
@@ -1873,7 +1890,7 @@ export function createRenderer(
         gl.uniform1f(panel.u.uHalo, halo);
         gl.uniformMatrix4fv(panel.u.uM, false, m);
         gl.uniform4fv(panel.u.uBox, size);
-        gl.uniform2f(panel.u.uPos, x, y);
+        gl.uniform2f(panel.u.uPos, x, y + over);
         gl.uniform3f(panel.u.uGlass, r, s.rim, a);
         gl.uniform4fv(panel.u.uLiquid, l);
         gl.uniform1f(panel.u.uMerge, merge);
@@ -1886,7 +1903,7 @@ export function createRenderer(
     // Over the hosted orb, opaque: a layer may screen itself over it. Without an orb, over the page.
     layered = false;
     if (layers.size) {
-      const view: [number, number, number, number] = [w, h, kx, ky];
+      const view: [number, number, number, number, number] = [w, h, kx, ky, over];
       for (const l of layers) {
         bind(null, w, h);
         if (l(gl, now, view, generation)) layered = true;
@@ -2001,6 +2018,7 @@ export function createRenderer(
     box = dp
       ? [dp.inlineSize, dp.blockSize, dp.inlineSize / css.inlineSize || 1]
       : [css.inlineSize * devicePixelRatio, css.blockSize * devicePixelRatio, devicePixelRatio];
+    over = -parseFloat(getComputedStyle(canvas).top) || 0;
     scan();
     resize();
   });

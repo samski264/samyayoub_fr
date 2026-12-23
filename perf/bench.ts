@@ -4,19 +4,23 @@ import os from "node:os";
 import path from "node:path";
 import { test as base, expect, type CDPSession, type Page, type TestInfo } from "@playwright/test";
 import type { Trace } from "@/components/webgl/context/trace";
-import { brake, scroll, type Ease, type Gesture } from "./gestures";
+import { chromiumFinger, scroll, type Ease, type Finger, type Gesture } from "./gestures";
+import { metrics, within } from "./metrics.mts";
 import { profiles, type Profile } from "./profiles";
 import { probe, type Entries, type Snapshot, type Ticks } from "./probe";
+import { simulate } from "./simulator";
 
 /*
  * The bench every path runs on: the page opened on a profile, with the probe and the page's own
  * trace (?perf=1), and its steps measured one by one, each saved raw as JSON under
- * results/<label>/<project>/<scenario>/<step>/, for report.mts.
+ * results/<label>/<project>/<scenario>/<step>/, for report.mts. A step may hold some of its
+ * metrics within limits: outside, the test fails.
  * Set from the environment:
  * - PERF_URL: the server to measure; by default the production build, served here (see the config);
  * - PERF_LABEL: the folder of the results; by default the commit, "-dirty" with changes not committed;
  * - PERF_TRACE=0: without the instrumentation (the trace and the probe's GPU share), to measure its cost;
- * - PERF_VARIANT: a diagnostic variant, as the address gives it (see components/webgl/context/perf.ts).
+ * - PERF_VARIANT: a diagnostic variant, as the address gives it (see components/webgl/context/perf.ts);
+ * - PERF_SIMULATOR: an iPhone of the iOS Simulator, by its name: the paths in its Safari (see simulator.ts).
  */
 
 const git = (args: string) => execSync(`git ${args}`, { encoding: "utf8" }).trim();
@@ -24,8 +28,12 @@ const sha = git("rev-parse --short HEAD") + (git("status --porcelain") ? "-dirty
 const label = process.env.PERF_LABEL || sha;
 const instrumented = process.env.PERF_TRACE != "0";
 const variant = process.env.PERF_VARIANT || null;
+const simulator = process.env.PERF_SIMULATOR || null;
 
 export type Values = Record<string, number | null>;
+
+/** By metric (see metrics.mts), what it may be at least, at most, or both. */
+export type Limits = Record<string, { min?: number; max?: number }>;
 
 export type Meta = {
   label: string;
@@ -64,6 +72,8 @@ export type StepData = {
   /** Chromium's counters over the step (DevTools protocol), durations in ms; null elsewhere. */
   cdp: Record<string, number> | null;
   trace: ReturnType<Trace["export"]> | null;
+  /** The limits the step was held within; none in the results from before there were any. */
+  limits?: Limits;
 };
 
 /** What the page holds, to compare at the same state: the probe's snapshot, the layers last drawn, the JS heap. */
@@ -78,6 +88,11 @@ type StepOptions = {
   summarize?: (data: StepData) => Values;
   /** Keeps what the page recorded since it loaded (the cold load), rather than starting afresh. */
   fromLoad?: boolean;
+  /**
+   * The step's metrics to hold within bounds: one outside, or without a value, fails the test,
+   * which goes on. Not without the instrumentation: that pass measures what it costs.
+   */
+  limits?: Limits;
 };
 
 // Chromium's counters kept: counts, and durations in s, given in ms.
@@ -91,10 +106,12 @@ export class Bench {
     readonly page: Page,
     readonly profile: Profile,
     private cdp: CDPSession | null,
+    private finger: Finger | null,
     private info: TestInfo,
-    private browser: { name: string; version: string },
+    /** `device` and `dpr`: what the browser runs on and its screen's density, when not the profile's on this machine. */
+    private browser: { name: string; version: string; device?: string; dpr?: number },
   ) {
-    this.gesture = profile.touch && cdp ? "touch" : profile.phone ? "script" : "wheel";
+    this.gesture = finger ? "touch" : profile.phone ? "script" : "wheel";
   }
 
   get instrumented() {
@@ -140,8 +157,8 @@ export class Bench {
     });
   }
 
-  /** Runs a step of the path, measured, and saves its data. */
-  async step(name: string, run: (step: Step) => Promise<void>, { raf = true, summarize, fromLoad = false }: StepOptions = {}) {
+  /** Runs a step of the path, measured, saves its data, and holds it within its limits. */
+  async step(name: string, run: (step: Step) => Promise<void>, { raf = true, summarize, fromLoad = false, limits = {} }: StepOptions = {}) {
     const values: Values = {};
     const startedAt = new Date().toISOString();
     await this.page.evaluate(
@@ -164,11 +181,17 @@ export class Bench {
       before: before.snapshot,
       after: after.snapshot,
       cdp: after.cdp && Object.fromEntries(COUNTERS.map((k) => [k, after.cdp![k] - (before.cdp?.[k] ?? 0)])),
+      limits: instrumented ? limits : {},
     };
     Object.assign(values, summarize?.(data));
     const dir = path.join(__dirname, "results", label, this.info.project.name, data.meta.scenario, name);
     mkdirSync(dir, { recursive: true });
     writeFileSync(path.join(dir, `${startedAt.replace(/[:.]/g, "-")}.json`), JSON.stringify(data));
+    const got = metrics(data);
+    for (const [metric, limit] of Object.entries(data.limits!)) {
+      const v = got[metric] ?? null;
+      expect.soft(within(v, limit), `${name}: ${metric} is ${v}, held within ${JSON.stringify(limit)}`).toBe(true);
+    }
     return data;
   }
 
@@ -178,7 +201,7 @@ export class Bench {
    */
   async scrollTo(y: number, ms: number, options?: { ease?: Ease; fling?: boolean }) {
     const from = await this.y();
-    await scroll(this.page, this.cdp, this.gesture, Math.round(y - from), ms, options);
+    await scroll(this.page, this.finger, this.gesture, Math.round(y - from), ms, options);
     if (options?.fling) return;
     await this.page.evaluate(async () => {
       let [last, still] = [scrollY, 0];
@@ -191,7 +214,7 @@ export class Bench {
   }
 
   async brake() {
-    await brake(this.page, this.cdp, this.gesture);
+    await this.finger?.brake();
   }
 
   /** The page's scroll, CSS px. */
@@ -265,7 +288,7 @@ export class Bench {
       version: this.browser.version,
       profile: this.profile.name,
       viewport: this.page.viewportSize()!,
-      dpr: this.profile.dpr,
+      dpr: this.browser.dpr ?? this.profile.dpr,
       gesture: this.gesture,
       instrumented,
       variant,
@@ -274,7 +297,7 @@ export class Bench {
       pass: this.info.repeatEachIndex,
       startedAt,
       sha,
-      os: `${os.platform()} ${os.release()}`,
+      os: [this.browser.device, `${os.platform()} ${os.release()}`].filter(Boolean).join(", "),
       gpu,
     };
   }
@@ -310,12 +333,25 @@ export const test = base.extend<Options & { bench: Bench }>({
   profile: [profiles.desktop, { option: true }],
   webgl2: [true, { option: true }],
   // Playwright's `use`, named otherwise: the React hooks rule takes it for React's.
-  bench: async ({ page, browser, browserName, profile, webgl2 }, provide, info) => {
-    await page.addInitScript(probe, { instrument: instrumented, webgl2 });
-    const cdp = browserName == "chromium" ? await page.context().newCDPSession(page) : null;
-    await cdp?.send("Performance.enable");
-    await provide(new Bench(page, profile, cdp, info, { name: browserName, version: browser.version() }));
-  },
+  bench: simulator
+    ? [
+        // Without Playwright's page or browser: naming one here would launch it.
+        async ({ profile, webgl2, reducedMotion, baseURL }, provide, info) => {
+          const script = `(${probe})(${JSON.stringify({ instrument: instrumented, webgl2 })})`;
+          const safari = await simulate(simulator, baseURL!, script, reducedMotion == "reduce");
+          await provide(new Bench(safari.page, profile, null, safari.finger, info, safari.browser));
+          await safari.close();
+        },
+        // Apart from the test's time: the first time, Xcode builds what drives the simulator.
+        { timeout: 300_000 },
+      ]
+    : async ({ page, browser, browserName, profile, webgl2 }, provide, info) => {
+        await page.addInitScript(probe, { instrument: instrumented, webgl2 });
+        const cdp = browserName == "chromium" ? await page.context().newCDPSession(page) : null;
+        await cdp?.send("Performance.enable");
+        const finger = cdp && profile.touch ? chromiumFinger(page, cdp) : null;
+        await provide(new Bench(page, profile, cdp, finger, info, { name: browserName, version: browser.version() }));
+      },
 });
 
 export { expect };

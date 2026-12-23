@@ -517,7 +517,7 @@ export default function LandscapeStrip({ motion = null, abstract = false }) {
     // visible, `edge` la boîte qui rogne, en px CSS de la fenêtre). Le flou n'est refait que pour
     // une scène nouvelle (`fresh`).
     let blurred = false;
-    const present = (view, live, [w, h, kx, ky], seen, edge, fresh) => {
+    const present = (view, live, [w, h, kx, ky, over], seen, edge, fresh) => {
       // Pixels de la scène par px CSS : le flou garde son rayon.
       const sy = view.height > 0 ? scene.h / view.height : 1;
       let count = 0;
@@ -535,7 +535,7 @@ export default function LandscapeStrip({ motion = null, abstract = false }) {
         }
         const i = count * 4;
         rectData[i] = box.left * kx;
-        rectData[i + 1] = box.top * ky;
+        rectData[i + 1] = (box.top + over) * ky;
         rectData[i + 2] = box.width * kx;
         rectData[i + 3] = box.height * ky;
         radData[count] = (parseFloat(getComputedStyle(node).borderTopLeftRadius) || 0) * kx;
@@ -550,10 +550,10 @@ export default function LandscapeStrip({ motion = null, abstract = false }) {
       if ((live?.veil ?? 0) > 0.5) {
         const raw = 220 + ((window.innerWidth - 390) * 297) / 1338;
         const veilH = Math.min(517, Math.max(200, raw));
-        veilSolid = veilH * 0.35 * ky;
-        veilGone = veilH * 0.97 * ky;
+        veilSolid = (veilH * 0.35 + over) * ky;
+        veilGone = (veilH * 0.97 + over) * ky;
       }
-      const blurOn = count > 0 || veilGone > view.top * ky;
+      const blurOn = count > 0 || veilGone > (view.top + over) * ky;
       gl.bindVertexArray(blitVao);
       gl.disable(gl.BLEND);
       if (fresh) blurred = false;
@@ -577,14 +577,14 @@ export default function LandscapeStrip({ motion = null, abstract = false }) {
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       gl.viewport(
         Math.round(view.left * kx),
-        Math.round(h - view.bottom * ky),
+        Math.round(h - (view.bottom + over) * ky),
         Math.round(view.width * kx),
         Math.round(view.height * ky)
       );
       const x0 = Math.floor(seen[0] * kx);
-      const y0 = Math.floor(h - seen[3] * ky);
+      const y0 = Math.floor(h - (seen[3] + over) * ky);
       gl.enable(gl.SCISSOR_TEST);
-      gl.scissor(x0, y0, Math.ceil(seen[2] * kx) - x0, Math.ceil(h - seen[1] * ky) - y0);
+      gl.scissor(x0, y0, Math.ceil(seen[2] * kx) - x0, Math.ceil(h - (seen[1] + over) * ky) - y0);
       gl.useProgram(presentPrg);
       gl.activeTexture(gl.TEXTURE1);
       gl.bindTexture(gl.TEXTURE_2D, scene.tex);
@@ -597,7 +597,7 @@ export default function LandscapeStrip({ motion = null, abstract = false }) {
       gl.uniform1fv(presentU.uRadius, radData);
       gl.uniform2f(presentU.uVeil, veilSolid, veilGone);
       gl.uniform1i(presentU.uBlurOn, blurOn ? 1 : 0);
-      gl.uniform4f(presentU.uClip, edge.left * kx, edge.top * ky, edge.width * kx, edge.height * ky);
+      gl.uniform4f(presentU.uClip, edge.left * kx, (edge.top + over) * ky, edge.width * kx, edge.height * ky);
       gl.uniform2f(presentU.uCorner, corner[0] * kx, corner[1] * ky);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
@@ -1138,7 +1138,7 @@ export default function LandscapeStrip({ motion = null, abstract = false }) {
     // à chaque image quand le pointeur ou la vue GPS la travaille, et s'arrête quand le visiteur
     // laisse la page (voir idle) : la page la redessine alors telle quelle.
     let shot = null;
-    const layer = (context, now, [w, h, kx, ky], generation) => {
+    const layer = (context, now, [w, h, kx, ky, over], generation) => {
       if (generation !== made) {
         make(context);
         made = generation;
@@ -1185,9 +1185,9 @@ export default function LandscapeStrip({ motion = null, abstract = false }) {
       // Sa part visible : dans la boîte qui la rogne, et dans le canvas.
       const edge = clipper ? clipper.getBoundingClientRect() : view;
       const left = Math.max(view.left, edge.left, 0);
-      const top = Math.max(view.top, edge.top, 0);
+      const top = Math.max(view.top, edge.top, -over);
       const right = Math.min(view.right, edge.right, w / kx);
-      const bottom = Math.min(view.bottom, edge.bottom, h / ky);
+      const bottom = Math.min(view.bottom, edge.bottom, h / ky - over);
       if (right <= left || bottom <= top) return false;
       syncPointer();
       const gps = live?.gps ?? 0;
@@ -1195,10 +1195,11 @@ export default function LandscapeStrip({ motion = null, abstract = false }) {
       const still = idle();
       const fresh = shot !== state || (!still && (busy || now - last >= 32));
       if (fresh) advance(now, live);
-      present(view, live, [w, h, kx, ky], [left, top, right, bottom], edge, fresh);
+      present(view, live, [w, h, kx, ky, over], [left, top, right, bottom], edge, fresh);
       gl.bindVertexArray(null);
       gl.activeTexture(gl.TEXTURE0);
-      return !still;
+      // Le canvas dépasse l’écran de `over` en haut et en bas : dessinée là aussi, sans y réclamer d’images.
+      return !still && bottom > 0 && top < h / ky - 2 * over;
     };
 
     // Écoute au niveau de la fenêtre : la zone de dépôt, le voile flouté et les textes passent

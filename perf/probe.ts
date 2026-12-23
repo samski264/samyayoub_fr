@@ -83,12 +83,6 @@ export function probe({ instrument, webgl2 }: ProbeOptions) {
   const caf = window.cancelAnimationFrame.bind(window);
 
   let ticks: Ticks | null = null;
-  const tick = (t: number) => {
-    if (!ticks) return;
-    ticks.t.push(t);
-    ticks.scrollY.push(scrollY);
-    raf(tick);
-  };
 
   const entries: Entries = { lcp: [], shifts: [], long: [], paint: [], unsupported: [] };
   const observe = (type: string, add: (e: PerformanceEntry) => void) => {
@@ -229,7 +223,14 @@ export function probe({ instrument, webgl2 }: ProbeOptions) {
       if (!keep) inputs = [];
       ticks = null;
       if (record) {
-        ticks = { t: [], scrollY: [] };
+        const into: Ticks = (ticks = { t: [], scrollY: [] });
+        // Stops with its own step: the last step's may still be waiting for its frame.
+        const tick = (t: number) => {
+          if (ticks != into) return;
+          into.t.push(t);
+          into.scrollY.push(scrollY);
+          raf(tick);
+        };
         raf(tick);
       }
     },

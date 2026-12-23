@@ -804,7 +804,7 @@ export default function GlyphGridVideo({
 
     // In each frame of the page's canvas (see Layer): stepped at 60 frames a second at most, still
     // once the visitor has left the page alone (see idle), the page then drawing it as it is.
-    const layer: Layer = (context, now, [w, h, kx, ky], generation) => {
+    const layer: Layer = (context, now, [w, h, kx, ky, over], generation) => {
       if (generation !== made) {
         make(context)
         made = generation
@@ -812,7 +812,7 @@ export default function GlyphGridVideo({
       if (!program) return false
       const box = host.getBoundingClientRect()
       if (box.width <= 0 || box.height <= 0) return false
-      if (box.bottom <= 0 || box.top >= h / ky || box.right <= 0 || box.left >= w / kx) return false
+      if (box.bottom <= -over || box.top >= h / ky - over || box.right <= 0 || box.left >= w / kx) return false
       const pw = Math.max(1, Math.round(box.width * kx))
       const ph = Math.max(1, Math.round(box.height * ky))
       if (box.width !== cssW || box.height !== cssH || pw !== bufW || ph !== bufH) {
@@ -830,8 +830,9 @@ export default function GlyphGridVideo({
         }
       }
       lastNow = now
-      draw(Math.round(box.left * kx), Math.round(h - box.bottom * ky))
-      return !still
+      draw(Math.round(box.left * kx), Math.round(h - (box.bottom + over) * ky))
+      // Drawn in the canvas's margins too, without asking for frames there.
+      return !still && box.bottom > 0 && box.top < h / ky - 2 * over
     }
 
     const boot = async () => {

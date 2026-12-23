@@ -30,6 +30,8 @@
     "@types/p5": "^1.7.7",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "appium": "^3.9.1",
+    "appium-xcuitest-driver": "^12.22.8",
     "eslint": "^9",
     "eslint-config-next": "16.2.6",
     "tailwindcss": "^4",
